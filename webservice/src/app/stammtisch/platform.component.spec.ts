@@ -52,7 +52,7 @@ describe('PlatformComponent', () => {
     cmp.newName = ' Neu ';
     cmp.adminEmail = 'chef@example.org';
     cmp.create();
-    expect(api['platformCreate']).toHaveBeenCalledWith({ name: 'Neu', adminEmail: 'chef@example.org' });
+    expect(api['platformCreate']).toHaveBeenCalledWith({ name: 'Neu', kind: 'full', adminEmail: 'chef@example.org' });
     expect(api['platformList']).toHaveBeenCalledTimes(2);
   });
 

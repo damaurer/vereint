@@ -18,8 +18,24 @@ Anleitungen im [Benutzerhandbuch](handbuch/README.md).
   eigene Gruppen pro Person.
   Der Betreiber schaltet das Eröffnen bewusst ein (`SIGNUP_ENABLED=true`,
   standardmäßig aus); Einladungslinks funktionieren auch ohne.
-- *Gruppeneinstellungen*: Name und Bild der Gruppe, Rollen und Berechtigungen,
-  Datenexport, Gruppe verlassen.
+- *Gruppeneinstellungen*: Name und Bild der Gruppe, Art der Gruppe, Rollen und
+  Berechtigungen, Datenexport, Gruppe verlassen.
+- **Art der Gruppe** (beim Eröffnen, beim Anlegen unter `/plattform` und später in
+  den Gruppeneinstellungen mit `stammtisch.manage` wählbar):
+  - *Mit Guthaben* (Standard, alle bisherigen Gruppen): alles.
+  - *Ohne Guthaben*: alles außer Guthaben, Kasse, Bezahlen und Runden.
+    Getränke werden weiter erfasst: Striche am Thekenterminal und Scannen bzw.
+    Auswahl aus dem Katalog im Event buchen nur Umsatz (`revenueOnly`) und
+    nichts vom Guthaben, außerhalb eines Events gibt es nur *Nur in die
+    Statistik*. Alles zählt in der Statistik.
+  - *Light*: nur Chat, Events und Moments (dazu Mitglieder, Einladungen,
+    Mitteilungen, Kalender und Freunde). Kein Katalog, keine Strichliste,
+    kein Guthaben, keine Statistik (es wird auch nichts erfasst).
+  - Die Navigation blendet fehlende Bereiche aus; ohne Guthaben steht unten
+    *Moments* statt *Guthaben*. Der Fachservice sperrt die Endpunkte mit
+    `403 group_feature_disabled`. Ein Wechsel der Art löscht nichts: Guthaben,
+    Buchungen, Katalog und Statistik bleiben gespeichert und sind nach einem
+    Wechsel zurück wieder da. Der Wechsel steht im Protokoll.
 - Die Plattform-Administration (Vereint-Team) legt unter `/plattform` Gruppen an,
   und archiviert sie.
 - Details: [docs/domains/stammtische.md](domains/stammtische.md)
@@ -38,7 +54,18 @@ Thekenterminals.
   *Mehr*, am Tablet dieselben Einträge in einer schmalen Leiste links, am
   Rechner eine Seitenleiste mit allen Bereichen.
 - Hell, Dunkel oder Systemeinstellung im Profil; Sprache Deutsch oder Englisch.
+- Angemeldet bleiben: Wer Vereint mindestens einmal in 30 Tagen öffnet, bleibt
+  angemeldet (spätestens nach einem Jahr ist ein neuer Login nötig). Abmelden
+  im Profil beendet die Sitzung sofort.
 - Freiwillige Zwei-Faktor-Anmeldung mit einer Authenticator-App, im Profil unter *Sicherheit*.
+- Startdialog *Vereint einrichten* beim ersten Öffnen nach der Anmeldung, einmal
+  pro Gerät (nicht im Kiosk-Modus): erklärt, dass Vereint auf den
+  Home-Bildschirm gehört (nur dort Push auf iPhone/iPad), bietet *Installieren*
+  bzw. die iPhone-Anleitung an und holt per Knopf die Erlaubnis für
+  Mitteilungen, Kamera (Strichcode scannen) und Standort (Moments). Was dort
+  nicht erlaubt wird, fragt Vereint beim Start nie wieder; der Browser fragt
+  erst, wenn die Funktion benutzt wird. Läuft Vereint schon installiert und ist
+  alles entschieden, erscheint der Dialog nicht.
 
 ## Events und Zusagen
 
@@ -47,7 +74,8 @@ Thekenterminals.
 - Eingeladene Mitglieder werden benachrichtigt und können in der App oder direkt
   aus der Push-Mitteilung zu- oder absagen. Wann eingeladen und erinnert wird,
   ist je Event einstellbar.
-- Jedes Event hat einen eigenen Chat für die Eingeladenen.
+- Jedes Event hat einen eigenen Chat für die Eingeladenen; alle Termine einer
+  Serie teilen sich einen Chat.
 - Wiederkehrende Events (Serien, angelehnt an RFC 5545 `RRULE`): täglich,
   werktags, wöchentlich an einem oder mehreren Wochentagen, alle N Tage/Wochen/
   Monate/Jahre, monatlich am Tag X oder am letzten Tag, monatlich am n-ten bzw.
@@ -56,16 +84,26 @@ Thekenterminals.
   Datum. Einzelne Termine auslassen, zusätzliche Termine ergänzen oder nur
   eigene, unregelmäßige Termine wählen. Vorschau der nächsten Termine schon
   beim Anlegen. Jeder Termin ist ein eigenes Event mit eigener Zu-/Absage,
-  eigenem Chat, eigener Erinnerung, eigener Statistik und eigenem Eintrag im
-  Kalender; alle Termine beginnen zur selben Ortszeit (Europe/Berlin, auch über
+  eigener Erinnerung, eigener Statistik und eigenem Eintrag im Kalender. Der
+  Chat gehört der ganzen Serie: Wer zu irgendeinem Termin eingeladen ist oder
+  einen ausrichtet, schreibt dort mit, auch nachdem die Serie mit „dieser und
+  alle folgenden“ geteilt wurde. Er bleibt offen, solange ein Termin nicht
+  abgesagt ist. Gäste eines Termins sehen nur Nachrichten ab ihrer Einladung; alle Termine beginnen zur selben Ortszeit (Europe/Berlin, auch über
   die Zeitumstellung). Angelegt werden die Termine der nächsten 12 Monate,
   höchstens 26 kommende je Serie; ein Hintergrundjob legt alle 6 Stunden nach.
   Die Einladung geht je Termin N Tage vorher hinaus (Standard 7).
+- In der Eventliste steht jede Serie nur einmal, mit dem Hinweis
+  **Wiederkehrend**: unter **Kommend** der laufende oder nächste Termin, unter
+  **Vergangen** der zuletzt vergangene. Die Vorstandsübersicht
+  (**Gastgeber · Events**) zeigt ebenfalls nur den aktuellen Termin je Serie,
+  mit Wiederholungssymbol. Der Kalender zeigt weiterhin jeden Termin, die
+  Eventseite die nächsten Termine der Serie.
 - Ändern wie im Kalender: **nur dieser Termin**, **dieser und alle folgenden**
   (die Serie wird geteilt) oder **alle kommenden Termine**. Vergangene und
   einzeln geänderte Termine bleiben unverändert. Fällt ein Termin durch eine
   neue Regel weg, wird er gelöscht; hat dort schon jemand geantwortet,
-  gechattet, gebucht oder einen Moment gestartet, wird er stattdessen abgesagt.
+  gebucht oder einen Moment gestartet, wird er stattdessen abgesagt (der Chat
+  gehört der Serie und bleibt).
   Absagen mit „dieser und alle folgenden“ beendet die Serie. Getränke und
   Speisen eines Termins lassen sich in alle folgenden übernehmen, neue Termine
   übernehmen sie vom letzten Termin. Einladungen können für alle folgenden
@@ -84,9 +122,11 @@ Thekenterminals.
 - Zähler für ungelesene Nachrichten am Chat-Eintrag, über alle eigenen Chats.
 - Live: Neue Nachrichten, Reaktionen und Mitteilungen erscheinen sofort, ohne Neuladen; Zähler gleichen sich über alle eigenen Geräte ab.
 - Haken wie bei bekannten Messengern an eigenen Nachrichten: einer = gesendet, zwei = zugestellt (auf einem Gerät angekommen), zwei farbige = gelesen. In Gruppen- und Event-Chats wechseln die Haken erst, wenn alle Empfänger so weit sind; ein Antippen bzw. Darüberfahren zeigt „Zugestellt an 3 von 5, gelesen von 2“.
+- Nachrichten-Info wie bei bekannten Messengern: Eine eigene Nachricht im Gruppen-, Event- oder Moment-Chat antippen (am Rechner auch Rechtsklick) und **Info** wählen. Die Info zeigt je Person, ob die Nachricht **gelesen**, **zugestellt** oder **noch nicht zugestellt** ist (ohne Uhrzeit, weil der Stand je Chat und nicht je Nachricht gespeichert wird). Nur die Absenderin sieht sie.
 - „… schreibt…“ über dem Eingabefeld, solange jemand im offenen Chat tippt (Gruppen-, Event-Chat und Direktnachrichten).
 - Offline schreiben: Ohne Netz wartet eine Nachricht mit Uhr-Symbol auf dem Gerät und geht automatisch hinaus, sobald das Netz zurück ist, auch nach einem Neuladen der App. Doppelt kommt sie dabei nie an. Lehnt der Server sie ab (z. B. Event abgesagt), lässt sie sich erneut senden oder verwerfen. Beim Abmelden wird die Warteschlange geleert.
 - Der Event-Chat auf der Eventseite ist derselbe Verlauf wie unter *Chat*, mit Reaktionen, Haken und Tipp-Anzeige.
+- Zu- und Absagen stehen im Event-Chat als Hinweiszeile, grün für „hat zugesagt“, rot für „hat abgesagt“ (bei Serien mit dem Termin). Sie lösen keinen Push aus und zählen nicht als ungelesen. Unter jeder Nachricht steht klein wie die Haken, ob die Person für den Termin, für den sie schrieb, zu- oder abgesagt hat (bei Serien der damals nächste Termin). Die Anzeige zeigt die aktuelle Antwort, fehlt ohne Zu- oder Absage (auch bei „Vielleicht“) und verschwindet, sobald der Termin vorbei ist.
 - Web-Push für neue Nachrichten im Gruppenchat und in Event-Chats (Absender und Text, je Chat eine Benachrichtigung). Pushes aus anderen Gruppen zeigen ihren Inhalt, und ein Tipp darauf wechselt in die Gruppe.
 - Direktnachrichten sind gruppenübergreifend: ein Gespräch je Person, schreiben
   darf man Freunden und Personen aus den eigenen Gruppen.
@@ -94,6 +134,24 @@ Thekenterminals.
   Web-Push aufs Handy (siehe [PWA und Push](frontend/angular-ssr-and-pwa.md)).
 - Nachrichten und Mitteilungen werden verschlüsselt gespeichert (siehe
   [Sicherheit und Verschlüsselung](betrieb/sicherheit-und-schluessel.md)).
+
+## Melden und Blockieren
+
+- Fremde Chatnachrichten, Direktnachrichten, Moments und Antworten auf Moments
+  lassen sich melden (Grund und freiwillige Notiz). Im Chat über die
+  Reaktions-Auswahl einer Nachricht (**Melden oder blockieren**), bei Moments
+  über **Melden**.
+- Meldungen zu Inhalten einer Gruppe gehen an ihre Verwaltung
+  (`chat.moderate` oder `members.manage`) unter **Vorstand → Meldungen**
+  (`/meldungen`, mit Zahl offener Meldungen). Meldungen zu Direktnachrichten
+  gehen an die Plattform-Administration (`/plattform/meldungen`). Bearbeiten:
+  Inhalt entfernen oder ohne Folgen schließen; beides steht im Audit-Log.
+- Blockieren gilt über alle Gruppen: Nachrichten, Moments und Antworten der
+  Person sind ausgeblendet, Push von ihr kommt nicht mehr, Direktnachrichten
+  und Freundschaftsanfragen sind in beide Richtungen gesperrt, eine
+  Freundschaft endet. Die Person erfährt es nicht. Aufheben im Profil unter
+  **Blockierte Personen**.
+- Fachliche Details: [docs/domains/melden-und-blockieren.md](domains/melden-und-blockieren.md)
 
 ## Kalender und Freunde
 
@@ -298,9 +356,34 @@ Thekenterminals.
   oder ältere Konten, neue AGB-Fassung), zeigt die App nach dem Login zuerst
   die Seite „Bitte stimme den AGB zu“; bis dahin sind nur Abmelden, Impressum
   und AGB erreichbar.
+- Das eigene Konto löscht man selbst unter *Profil → Konto löschen* (siehe
+  [Konto löschen](#konto-löschen)); AGB § 10 Abs. 3 nennt das.
 - Die Betreiberangaben sind noch Platzhalter; solange zeigen beide Seiten den
   Hinweis „Entwurf“. Datenschutzerklärung und Auftragsverarbeitung fehlen noch.
 - Details: [docs/domains/rechtliches.md](domains/rechtliches.md)
+
+## Konto löschen
+
+- Unter *Profil → Konto löschen* löscht jede Person ihr Konto selbst (#152),
+  wie es Google Play und der App Store verlangen.
+- Vorher zeigt die App: in welchen Gruppen die Mitgliedschaft endet, welche
+  Gruppen archiviert werden (keine weiteren aktiven Mitglieder), wo noch
+  Guthaben offen ist und ob das Login gleich mitgelöscht wird. Bestätigt wird
+  durch Eintippen von *LÖSCHEN*.
+- Wer in einer Gruppe mit weiteren Mitgliedern als Letzte Mitglieder oder
+  Rollen verwaltet, muss das erst übergeben; bis dahin lehnt Vereint ab.
+- Gelöscht werden in allen Gruppen: eigene Chat- und Direktnachrichten mit
+  Fotos und Videos, Direktchats (für beide Seiten), eigene Moments mit ihren
+  Chats, Antworten und Medien, Reaktionen, Freundschaften, Mitteilungen,
+  Push-Abos, Statistikeinträge, Zusagen zu künftigen Events und Serien,
+  Profilbild, Rollen und Rechte sowie das Login in Keycloak.
+- Erhalten bleiben Buchungen, Runden, Events, Thekensitzungen und das
+  Audit-Protokoll. Sie zeigen den Platzhalter *Gelöschtes Konto* ohne E-Mail;
+  das Kassenbuch der Gruppe bleibt so vollständig. Jede Gruppe mit Spuren des
+  Kontos bekommt einen Audit-Eintrag `ACCOUNT_DELETED`.
+- Ein gelöschtes Konto bleibt gesperrt und lässt sich nicht wieder aufnehmen.
+  In Backups stehen die Daten bis zu deren Ablauf.
+- Details: [docs/domains/auth-and-user-management.md](domains/auth-and-user-management.md#konto-löschen)
 
 ## Verwaltung
 

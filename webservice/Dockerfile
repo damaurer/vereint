@@ -55,7 +55,12 @@ WORKDIR /app
 # und bringen eigene, verwundbare Abhaengigkeiten mit; sie werden entfernt.
 # Sicherheitsupdates der Alpine-Pakete (z. B. musl, zlib) kommen oft vor dem
 # naechsten Node-Image; `apk upgrade` holt sie bei jedem Build.
-RUN apk upgrade --no-cache \
+# PAKETE_STAND (die CI setzt das Tagesdatum) macht den Build-Cache dieser
+# Schicht einmal am Tag ungueltig. Ohne ihn bliebe ein alter Stand der
+# Pakete im Cache haengen und `apk upgrade` liefe gar nicht erneut.
+ARG PAKETE_STAND=unbekannt
+RUN echo "Paketstand ${PAKETE_STAND}" \
+ && apk upgrade --no-cache \
  && addgroup -g 10001 -S vereint \
  && adduser -u 10001 -S -G vereint -h /app vereint \
  && rm -rf /usr/local/lib/node_modules /opt/yarn-* \

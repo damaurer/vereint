@@ -79,7 +79,10 @@
       "statementShort": "Statement",
       "book": "Book",
       "statEventsHint": "this month",
-      "statEntriesHint": "in total"
+      "statEntriesHint": "in total",
+      "recordHeading": "Record drinks",
+      "recordHint": "This group has no credit. Drinks are only recorded, nothing is charged.",
+      "record": "Record"
     },
     "events": {
       "eyebrow": "Member",
@@ -234,7 +237,25 @@
       "hint": "Protect your account with an authenticator app (e.g. Google Authenticator). Login then asks for your password and a 6-digit code. Optional, but recommended for board members and admins.",
       "setupTwoFactor": "Set up two-factor sign-in"
     },
-    "since": "since {date}"
+    "since": "since {date}",
+    "deletion": {
+      "title": "Delete account",
+      "hint": "Deletes your account in all groups for good. This cannot be undone.",
+      "open": "Delete account …",
+      "dialogTitle": "Delete your account for good?",
+      "removed": "Deleted: your chat and direct messages with photos and videos, your direct chats, Moments and replies, reactions, friendships, notifications, statistics, answers to upcoming events, your profile picture and your login.",
+      "kept": "Kept: bookings, rounds and entries in the groups' audit log. Instead of your name they only show “Deleted account”.",
+      "blocked": "You are the last person managing these groups: {groups}. Hand over management to another member first, then you can delete your account.",
+      "archived": "These groups have no other members and will be archived: {groups}.",
+      "left": "Your membership ends in: {groups}.",
+      "balance": "You still have a balance of {amount} in {group}. Settle it with the treasurer first; afterwards you can no longer see it.",
+      "platformAdmin": "You are an application admin. These rights end with your login.",
+      "loginManual": "Your login cannot be deleted automatically here. The operators remove it by hand.",
+      "confirmLabel": "Type {word} to confirm",
+      "confirmWord": "DELETE",
+      "confirm": "Delete account for good",
+      "deleting": "Deleting …"
+    }
   },
   "notifications": {
     "eyebrow": "Messages",
@@ -600,6 +621,14 @@
     "roundGive": {
       "title": "Buy a round",
       "description": "Buy a round or the whole evening from your own balance."
+    },
+    "reports": {
+      "title": "Reports",
+      "description": "Handle reported content of the group."
+    },
+    "platformReports": {
+      "title": "Direct message reports",
+      "description": "Handle reported direct messages."
     }
   },
   "chat": {
@@ -698,7 +727,7 @@
       "sendFailed": "Message could not be sent. Please try again.",
       "attachUnavailable": "Attachments are currently unavailable.",
       "readOnly": "You can no longer write in this chat.",
-      "readOnlyDirect": "You are neither friends nor share a group. The history stays readable, but you cannot send new messages.",
+      "readOnlyDirect": "You cannot send new messages to this person, for example because you are neither friends nor share a group. The history stays readable.",
       "attachMedia": "Attach photo or video",
       "removeMedia": "Remove attachment",
       "uploading": "Uploading… {percent} %",
@@ -732,6 +761,29 @@
       "photos": "{count} photos",
       "open": "Open photo in full size",
       "pendingCount": "{count} attachments"
+    },
+    "rsvp": {
+      "otherAccepted": "{name} is coming",
+      "otherDeclined": "{name} can't make it",
+      "ownAccepted": "You're coming",
+      "ownDeclined": "You can't make it",
+      "otherAcceptedFor": "{name} is coming on {date}",
+      "otherDeclinedFor": "{name} can't make it on {date}",
+      "ownAcceptedFor": "You're coming on {date}",
+      "ownDeclinedFor": "You can't make it on {date}",
+      "badgeAccepted": "Coming",
+      "badgeDeclined": "Not coming",
+      "previewAccepted": "{name} is coming",
+      "previewDeclined": "{name} can't make it"
+    },
+    "info": {
+      "open": "Info",
+      "title": "Message info",
+      "read": "Read",
+      "delivered": "Delivered",
+      "sent": "Not delivered yet",
+      "nobody": "Nobody else is in this chat.",
+      "hint": "Delivered means the message reached a device. Read means the chat was open there."
     }
   },
   "calendar": {
@@ -1931,7 +1983,6 @@
       "badge": "Series",
       "series": "Recurring",
       "nextDates": "Next dates of the series",
-      "moreDates": "More dates:",
       "detached": "This date was changed individually.",
       "scope": {
         "title": "Change recurring event",
@@ -2335,6 +2386,38 @@
         "disabled": "Notifications are off for this device.",
         "disableFailed": "Notifications could not be turned off. Please try again later."
       }
+    },
+    "setup": {
+      "title": "Set up Vereint",
+      "intro": "For Vereint to work properly on this device, the app needs a few permissions. You decide what to allow.",
+      "home": {
+        "title": "Add to your home screen",
+        "why": "Vereint is meant to live on your home screen. Only there does it start like an app without the browser bar and reliably send you notifications. On iPhone and iPad, notifications only work this way.",
+        "ios1": "In Safari, tap “Share” at the bottom (square with an arrow).",
+        "ios2": "Choose “Add to Home Screen” and tap “Add”.",
+        "ios3": "From now on, open Vereint from the new icon."
+      },
+      "push": {
+        "title": "Notifications",
+        "why": "For new chat messages, invitations and Moments, even when the app is closed.",
+        "needsInstall": "On iPhone and iPad only possible once Vereint is on your home screen."
+      },
+      "camera": {
+        "title": "Camera",
+        "why": "To scan barcodes when you book a drink."
+      },
+      "location": {
+        "title": "Location",
+        "why": "Only when you want to share your location with a Moment, for example for the world map."
+      },
+      "allow": "Allow",
+      "busy": "One moment …",
+      "granted": "Allowed",
+      "denied": "Blocked in the browser",
+      "later": "After installing",
+      "note": "Whatever you don't allow now, Vereint won't ask again at startup. The browser only asks again when you use that feature. You can change everything later in your profile or in the browser settings.",
+      "skip": "Later",
+      "done": "Done"
     }
   },
   "scan": {
@@ -2365,7 +2448,9 @@
       "balanceAfter": "Credit afterwards",
       "negative": "This takes your credit below zero. Please top it up with the board.",
       "pay": "Pay {price}",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "record": "Record",
+      "recordOnlyHint": "This group has no credit: the drink is only recorded, nothing is charged."
     },
     "paying": "Paying …",
     "done": {
@@ -2375,7 +2460,9 @@
       "undo": "Undo",
       "next": "Scan next drink",
       "toWallet": "Go to credit",
-      "noStatistics": "The purchase counts in no statistics."
+      "noStatistics": "The purchase counts in no statistics.",
+      "recordedTitle": "Recorded",
+      "recordedMessage": "{drink} was recorded."
     },
     "undone": {
       "title": "Purchase undone",
@@ -2585,6 +2672,24 @@
       "title": "Data export",
       "hint": "All data of this group as a JSON file.",
       "button": "Export data"
+    },
+    "kind": {
+      "label": "Kind of group",
+      "title": "Kind of group",
+      "changeHint": "Decides which areas the group has. Changing it deletes nothing: credit, bookings, catalogue and statistics stay stored and come back when you switch back.",
+      "changed": "The kind of group has been changed.",
+      "full": {
+        "title": "With credit",
+        "desc": "Everything: events, chat, moments, drinks, tally sheet, credit, payments, rounds and statistics."
+      },
+      "noCredit": {
+        "title": "Without credit",
+        "desc": "Everything except credit, payments and rounds. Drinks are still recorded (tally sheet, scanning) and count in the statistics."
+      },
+      "light": {
+        "title": "Light",
+        "desc": "Only chat, events and moments. No drinks, tally sheet, credit or statistics."
+      }
     }
   },
   "legal": {
@@ -2697,5 +2802,78 @@
       "flags": "Flags",
       "component": "Components"
     }
+  },
+  "moderation": {
+    "action": {
+      "report": "Report",
+      "reportOrBlock": "Report or block"
+    },
+    "reason": {
+      "spam": "Spam or advertising",
+      "harassment": "Harassment or insults",
+      "inappropriate": "Inappropriate content",
+      "other": "Something else"
+    },
+    "target": {
+      "chat_message": "Chat message",
+      "moment": "Moment",
+      "moment_response": "Reply to a Moment",
+      "direct_message": "Direct message"
+    },
+    "dialog": {
+      "title": "Report or block",
+      "about": "This is about content from {name}.",
+      "reason": "Why are you reporting this?",
+      "note": "Note (optional)",
+      "alsoBlock": "Also block {name}",
+      "person": "this person",
+      "blockHint": "You will no longer see blocked people in chats and Moments, and neither of you can send direct messages to the other. They are not told. You can undo this in your profile.",
+      "toGroup": "The report goes to the group's managers. They can see your name.",
+      "toPlatform": "The report goes to the application administrators. They can see your name.",
+      "onlyBlock": "Only block",
+      "send": "Report",
+      "sending": "Sending …"
+    },
+    "notice": {
+      "reported": "Thanks, the report was received.",
+      "blocked": "{name} is blocked.",
+      "reportedAndBlocked": "Thanks, the report was received and {name} is blocked."
+    },
+    "blocked": {
+      "title": "Blocked people",
+      "hint": "You no longer see messages, Moments and replies from these people. Direct messages are blocked both ways.",
+      "empty": "You haven't blocked anyone.",
+      "since": "since {date}",
+      "unblock": "Unblock"
+    },
+    "reports": {
+      "back": "Back",
+      "eyebrow": "Moderation",
+      "title": {
+        "group": "Group reports",
+        "platform": "Direct message reports"
+      },
+      "intro": {
+        "group": "Reported chat messages, Moments and replies from this group. Remove the content or close the report without action.",
+        "platform": "Reported direct messages from all groups. Remove the message or close the report without action."
+      },
+      "showResolved": "Show resolved reports",
+      "empty": "No reports.",
+      "byline": "Reported by {reporter}, content by {author}",
+      "unknown": "unknown",
+      "contentGone": "The content no longer exists.",
+      "note": "Note: {note}",
+      "dismiss": "Close without action",
+      "remove": "Remove content",
+      "resolved": {
+        "removed": "Content removed by {name} on {date}",
+        "dismissed": "Closed without action by {name} on {date}"
+      }
+    },
+    "board": {
+      "title": "Reports",
+      "desc": "Review and remove reported content"
+    },
+    "platformLink": "Handle direct message reports"
   }
 }

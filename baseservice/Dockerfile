@@ -30,8 +30,12 @@ WORKDIR /app
 # `pebble` (Service-Manager aus dem Ubuntu-Basisimage) wird nicht genutzt und
 # bringt eine Go-Laufzeit mit bekannten Schwachstellen mit; daher entfernt.
 # `apt-get upgrade` holt Sicherheitsupdates (z. B. apt selbst), die noch nicht
-# im Basis-Image stecken.
-RUN apt-get update \
+# im Basis-Image stecken. PAKETE_STAND (die CI setzt das Tagesdatum) macht
+# den Build-Cache dieser Schicht einmal am Tag ungueltig. Ohne ihn bliebe ein
+# alter Stand der Pakete im Cache haengen und das Upgrade liefe gar nicht erneut.
+ARG PAKETE_STAND=unbekannt
+RUN echo "Paketstand ${PAKETE_STAND}" \
+ && apt-get update \
  && apt-get upgrade -y --no-install-recommends \
  && apt-get install --no-install-recommends -y curl \
  && rm -rf /var/lib/apt/lists/* \

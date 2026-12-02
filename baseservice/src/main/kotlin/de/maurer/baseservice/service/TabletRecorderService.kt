@@ -1,5 +1,6 @@
 package de.maurer.baseservice.service
 
+import de.maurer.baseservice.domain.GroupFeature
 import de.maurer.baseservice.domain.EventDrinkEntity
 import de.maurer.baseservice.domain.EventEntity
 import de.maurer.baseservice.domain.EventFoodEntity
@@ -234,7 +235,12 @@ class TabletRecorderService(
                 eventDrink = eventDrink,
                 actor = actor,
                 idempotencyKey = idempotencyKey,
-                round = if (replay == null) roundService.claimFor(event, buyer, eventDrink) else null
+                // Runden gibt es nur mit Guthaben; nach einem Wechsel der Gruppenart bleiben alte Runden ungenutzt.
+                round = if (replay == null && access.hasFeature(GroupFeature.credit)) {
+                    roundService.claimFor(event, buyer, eventDrink)
+                } else {
+                    null
+                }
             )
         } else {
             val eventFoodId = Identifiers.parseUuid(request.eventFoodId, "eventFoodId")

@@ -36,7 +36,7 @@ object StammtischTestSupport {
     ): StammtischAccess {
         val roleRepository = lenientMock<StammtischRoleRepository>()
         org.mockito.Mockito.`when`(roleRepository.findAll()).thenReturn(systemRoles())
-        return StammtischAccess(roleRepository, userRoleRepository, userPermissionRepository)
+        return StammtischAccess(lenientMock(), roleRepository, userRoleRepository, userPermissionRepository)
     }
 
     /**

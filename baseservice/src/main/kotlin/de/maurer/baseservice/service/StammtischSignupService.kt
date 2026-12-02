@@ -52,6 +52,7 @@ class StammtischSignupService(
     fun signup(request: StammtischSignupRequest): StammtischSignupResponse {
         requireEnabled()
         val stammtischName = platformService.requireName(request.stammtischName)
+        val kind = platformService.requireKind(request.kind)
         val email = request.email?.trim()?.lowercase().orEmpty()
         val firstName = request.firstName?.trim().orEmpty()
         val lastName = request.lastName?.trim().orEmpty()
@@ -83,7 +84,7 @@ class StammtischSignupService(
                     ).also(termsConsent::record)
                 )
             }
-            val stammtisch = platformService.createStammtisch(stammtischName, user, user)
+            val stammtisch = platformService.createStammtisch(stammtischName, user, user, kind)
             log.info("stammtisch signup stammtisch={} user={}", stammtisch.id, user.id)
             return StammtischSignupResponse(email, user.displayName, stammtisch.id.toString(), stammtisch.name)
         } catch (ex: RuntimeException) {
@@ -101,6 +102,7 @@ class StammtischSignupService(
     fun openOwn(request: OpenStammtischRequest, principal: UserPrincipal): StammtischMembershipDto {
         requireEnabled()
         val name = platformService.requireName(request.name)
+        val kind = platformService.requireKind(request.kind)
         termsConsent.require(request.acceptTerms)
         val user = TenantContext.runWithoutTenant { userService.getOrCreateUser(principal) }
         val owned = tenantTransactions.readAsSystem { stammtischRepository.countByCreatedByAndArchivedFalse(user.id) }
@@ -109,11 +111,12 @@ class StammtischSignupService(
         }
         termsConsent.record(user)
         val consented = tenantTransactions.asSystem { userRepository.saveAndFlush(user) }
-        val stammtisch = platformService.createStammtisch(name, consented, consented)
+        val stammtisch = platformService.createStammtisch(name, consented, consented, kind)
         return StammtischMembershipDto(
             id = stammtisch.id.toString(),
             name = stammtisch.name,
-            roles = setOf("admin", "member")
+            roles = setOf("admin", "member"),
+            kind = stammtisch.kind.name
         )
     }
 

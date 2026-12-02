@@ -1,5 +1,6 @@
 package de.maurer.baseservice.service
 
+import de.maurer.baseservice.domain.GroupKind
 import de.maurer.baseservice.domain.StammtischRoleEntity
 import de.maurer.baseservice.domain.UserEntity
 import de.maurer.baseservice.dto.SaveStammtischRoleRequest
@@ -7,6 +8,7 @@ import de.maurer.baseservice.dto.StammtischDto
 import de.maurer.baseservice.dto.StammtischMembershipDto
 import de.maurer.baseservice.dto.StammtischRoleDto
 import de.maurer.baseservice.dto.StammtischRolesDto
+import de.maurer.baseservice.dto.UpdateGroupKindRequest
 import de.maurer.baseservice.dto.UpdateStammtischRequest
 import de.maurer.baseservice.error.AccessDeniedException
 import de.maurer.baseservice.error.ErrorCode
@@ -54,7 +56,9 @@ class StammtischService(
     fun myStammtische(principal: UserPrincipal): List<StammtischMembershipDto> {
         val caller = userService.getOrCreateUser(principal)
         return memberships.memberships(caller.id).map {
-            StammtischMembershipDto(it.stammtischId.toString(), it.stammtischName, it.roles, it.boardRole, it.imageVersion)
+            StammtischMembershipDto(
+                it.stammtischId.toString(), it.stammtischName, it.roles, it.boardRole, it.imageVersion, it.kind.name
+            )
         }
     }
 
@@ -70,8 +74,33 @@ class StammtischService(
             myPermissions = access.permissionsOf(principal, caller),
             createdAt = stammtisch.createdAt,
             imageVersion = stammtisch.imageVersion.takeIf { stammtisch.imageKey != null },
-            statisticsEnabled = stammtisch.statisticsEnabled
+            statisticsEnabled = stammtisch.statisticsEnabled,
+            kind = stammtisch.kind.name,
+            features = stammtisch.kind.features.map { it.name }.toSet()
         )
+    }
+
+    /**
+     * Gruppenart ändern (Recht `stammtisch.manage`). Es wird nichts gelöscht:
+     * Guthaben, Buchungen, Katalog und Statistik bleiben gespeichert und sind
+     * nach einem Wechsel zurück wieder da.
+     */
+    fun changeKind(request: UpdateGroupKindRequest, principal: UserPrincipal): StammtischDto {
+        val caller = userService.getOrCreateUser(principal)
+        require(principal, caller, Permission.STAMMTISCH_MANAGE)
+        val kind = GroupKind.fromValue(request.kind)
+            ?: throw InvalidRequestException(Msg("error.stammtisch.kindInvalid", request.kind.orEmpty()), ErrorCode.INVALID_REQUEST)
+        val stammtisch = currentEntity()
+        val previous = stammtisch.kind
+        if (previous != kind) {
+            stammtisch.kind = kind
+            stammtischRepository.save(stammtisch)
+            access.invalidateKind(stammtisch.id)
+            auditService.recordStammtischChange(
+                caller, AuditService.ACTION_STAMMTISCH_KIND_CHANGED, stammtisch.id, "kind: ${previous.name} -> ${kind.name}"
+            )
+        }
+        return current(principal)
     }
 
     fun rename(request: UpdateStammtischRequest, principal: UserPrincipal): StammtischDto {

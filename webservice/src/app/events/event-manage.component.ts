@@ -49,6 +49,7 @@ import type {
 import { StateComponent } from '../ui/state.component';
 import { TranslatePipe } from '../i18n';
 import { translate } from '../i18n/i18n.service';
+import { injectGroupFeatures } from '../stammtisch/group-features';
 
 interface ManageHeader {
   event: EventDetail;
@@ -162,7 +163,7 @@ type ManageTab = (typeof MANAGE_TABS)[number];
             }
 
             <nav class="manage-tabs" role="tablist" [attr.aria-label]="'events.manage.tabs.label' | t">
-              @for (item of tabs; track item) {
+              @for (item of tabs(); track item) {
                 <button
                   type="button"
                   role="tab"
@@ -236,13 +237,15 @@ type ManageTab = (typeof MANAGE_TABS)[number];
                   }
                 </select>
               </label>
-              <label class="manage-field manage-check">
-                <input type="checkbox" name="statisticsEnabled" data-testid="event-statistics-switch" [(ngModel)]="form.statisticsEnabled" />
-                <span>
-                  {{ 'events.statistics.switch' | t }}<br />
-                  <small>{{ 'events.statistics.hint' | t }}</small>
-                </span>
-              </label>
+              @if (group.has('statistics')) {
+                <label class="manage-field manage-check">
+                  <input type="checkbox" name="statisticsEnabled" data-testid="event-statistics-switch" [(ngModel)]="form.statisticsEnabled" />
+                  <span>
+                    {{ 'events.statistics.switch' | t }}<br />
+                    <small>{{ 'events.statistics.hint' | t }}</small>
+                  </span>
+                </label>
+              }
               <button type="submit" class="member-button" [disabled]="busy()">{{ 'events.manage.details.save' | t }}</button>
             </form>
 
@@ -720,7 +723,11 @@ export class EventManageComponent implements OnInit, OnDestroy {
 
   protected eventId = this.route.snapshot.paramMap.get('eventId') ?? '';
   protected readonly statusValues = EVENT_STATUS_VALUES;
-  protected readonly tabs = MANAGE_TABS;
+  protected readonly group = injectGroupFeatures();
+  /** Ohne Getränke (Light-Gruppe) entfällt der Reiter „Getränke & Speisen“. */
+  protected readonly tabs = computed(() =>
+    MANAGE_TABS.filter((item) => item !== 'drinks' || this.group.features().includes('drinks')),
+  );
   protected readonly tab = signal<ManageTab>('details');
 
   protected readonly header = new AsyncState<ManageHeader>();
@@ -864,8 +871,9 @@ export class EventManageComponent implements OnInit, OnDestroy {
     this.sections.run(
       forkJoin({
         participants: this.service.listParticipants(this.eventId),
-        drinks: this.service.listDrinks(this.eventId),
-        food: this.service.listEventFood(this.eventId),
+        // Light-Gruppen haben keine Getränke; der Fachservice antwortet dann mit 403.
+        drinks: this.service.listDrinks(this.eventId).pipe(catchError(() => of([]))),
+        food: this.service.listEventFood(this.eventId).pipe(catchError(() => of([]))),
         invites: this.service.listInvites(this.eventId),
         messages: this.service.listMessages(this.eventId),
         // Auswahllisten: fehlen sie, bleibt die Verwaltung trotzdem nutzbar.

@@ -875,7 +875,29 @@ export interface ChatMessageDto {
   receipt?: MessageReceipt | null;
   /** Fotos und Videos der Nachricht. */
   media?: ChatMedia[];
+  /** Hinweiszeile statt Nachricht: Zu- oder Absage. */
+  kind?: ChatNoteKind | null;
+  /** Bei Zu-/Absagen im Chat einer Serie: Beginn des Termins. */
+  rsvpEventStartsAt?: string | null;
+  /** Antwort der Absenderin auf den Termin, für den sie schrieb (bis er vorbei ist). */
+  senderRsvp?: 'accepted' | 'declined' | null;
 }
+
+/** Nachrichten-Info: Stand einer eigenen Nachricht je Person. */
+export interface MessageInfo {
+  messageId: string;
+  recipients: MessageInfoRecipient[];
+}
+
+/** `read` = gelesen, `delivered` = zugestellt, `sent` = noch nicht zugestellt. */
+export interface MessageInfoRecipient {
+  userId: string;
+  displayName: string;
+  status: 'read' | 'delivered' | 'sent';
+}
+
+/** Zu- oder Absage als Hinweiszeile im Event-Chat. */
+export type ChatNoteKind = 'rsvp_accepted' | 'rsvp_declined';
 
 /** Foto oder Video einer Chatnachricht; `url` ist der berechtigungsgeprüfte Abruf. */
 export interface ChatMedia {
@@ -920,6 +942,7 @@ export interface ConversationSummary {
     createdAt: string;
     /** Foto/Video in der Nachricht (Vorschau „📷 Foto“). */
     mediaKind?: 'image' | 'video' | null;
+    kind?: ChatNoteKind | null;
   } | null;
   unreadCount: number;
   pinned: PinnedNote | null;
@@ -1284,4 +1307,76 @@ export interface StatisticsSettings {
 
 export interface StatisticsDeleted {
   deleted: number;
+}
+
+/** Gründe für eine Meldung (#153). */
+export type ReportReason = 'spam' | 'harassment' | 'inappropriate' | 'other';
+
+export interface CreateReportPayload {
+  reason: ReportReason;
+  note?: string;
+}
+
+export interface ReportCreated {
+  id: string;
+  /** `group`: Verwaltung der Gruppe; `platform`: Anwendungs-Administration. */
+  handledBy: 'group' | 'platform';
+}
+
+export interface BlockedUser {
+  userId: string;
+  displayName: string;
+  since: string;
+}
+
+/** Meldung in der Liste der Verwaltung. */
+export interface ContentReport {
+  id: string;
+  targetType: 'chat_message' | 'moment' | 'moment_response' | 'direct_message';
+  targetId: string;
+  contextId: string | null;
+  targetUserId: string | null;
+  targetUserName: string | null;
+  reporterName: string;
+  reason: ReportReason;
+  note: string | null;
+  excerpt: string | null;
+  status: 'open' | 'resolved';
+  resolution: 'removed' | 'dismissed' | null;
+  resolvedByName: string | null;
+  resolvedAt: string | null;
+  createdAt: string;
+  contentAvailable: boolean;
+}
+
+/** Eine Gruppe in der Vorschau der Kontolöschung. */
+export interface AccountDeletionGroup {
+  id: string;
+  name: string;
+}
+
+/** Offenes Guthaben in einer Gruppe. */
+export interface AccountDeletionBalance {
+  groupId: string;
+  groupName: string;
+  currency: string;
+  creditBalance: string;
+}
+
+/** `GET /api/v1/users/me/deletion`: was eine Kontolöschung bewirken würde. */
+export interface AccountDeletionPreview {
+  /** Gruppen, in denen man als Letzte verwaltet: Löschen erst nach Übergabe. */
+  blockingGroups: AccountDeletionGroup[];
+  /** Gruppen ohne weitere Mitglieder: werden archiviert. */
+  archivedGroups: AccountDeletionGroup[];
+  leftGroups: AccountDeletionGroup[];
+  balances: AccountDeletionBalance[];
+  /** Ob das Login gleich mit gelöscht wird. */
+  loginDeletion: boolean;
+  platformAdmin: boolean;
+}
+
+/** `POST /api/v1/users/me/deletion`. */
+export interface AccountDeleted {
+  loginDeleted: boolean;
 }

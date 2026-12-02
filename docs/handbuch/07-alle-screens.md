@@ -26,6 +26,8 @@ Am **Handy** hat jede Seite drei feste Teile:
 
 Am **Rechner** ersetzt eine **Seitenleiste** links die untere Leiste. Sie gliedert alle Bereiche in **Gruppe**, **Mein Konto**, **Theke** und **Verwaltung**; ungelesene Mitteilungen und Chats tragen rote Zahlen. Das **Thekenterminal** läuft quer auf dem Tablet und hat einen eigenen Aufbau (siehe [Thekenterminal](#thekenterminal)).
 
+Beim ersten Öffnen nach der Anmeldung zeigt jedes Gerät einmal den Dialog **Vereint einrichten** mit dem Hinweis zum Home-Bildschirm und je einem Knopf **Erlauben** für Mitteilungen, Kamera und Standort (siehe [Erste Schritte](01-erste-schritte.md#vereint-einrichten-beim-ersten-öffnen)).
+
 Was jemand sieht, hängt von den Rollen in der offenen Gruppe ab. Bereiche ohne Berechtigung erscheinen nicht. Ruft jemand eine solche Seite trotzdem auf, erscheint [Kein Zugriff](#kein-zugriff-und-nicht-gefunden).
 
 ---
@@ -40,7 +42,7 @@ Die erste Seite für alle mit Konto.
 
 - **Sprache** oben: **Deutsch** oder **English**, gilt sofort für die Anmeldeseite.
 - **Benutzername oder E-Mail** und **Passwort**. **Zeigen** blendet das Passwort im Klartext ein, um Tippfehler zu finden.
-- **Angemeldet bleiben**: Das Gerät merkt sich die Anmeldung. Nur auf dem eigenen Gerät anhaken.
+- Ein Häkchen „Angemeldet bleiben“ gibt es nicht: Vereint hält dich angemeldet, solange du die App mindestens einmal in 30 Tagen nutzt. Auf einem fremden Gerät meldest du dich danach mit **Abmelden** ab.
 - **Anmelden** führt zur Startseite, bei mehreren Gruppen vorher zu [Gruppe wählen](#gruppe-wählen).
 - **Noch keine Gruppe?** erklärt die zwei Wege hinein: per Einladungslink oder mit **Eigene Gruppe eröffnen**.
 - Unten: **Impressum** und **AGB**.
@@ -225,6 +227,7 @@ Alle Events der Gruppe, zu denen du eingeladen bist oder die du selbst angelegt 
 - Jede Karte zeigt Titel, Status, Datum, Uhrzeit und Ort:
   - **Aktiv**: Der Abend läuft, die Theke ist offen. Hast du zugesagt, steht „Du bist dabei“.
   - **Offen**: Du hast noch nicht geantwortet. **Zusagen** und **Absagen** stehen direkt in der Karte.
+- Wiederkehrende Events stehen nur einmal da, mit dem Hinweis **Wiederkehrend**: unter **Kommend** der laufende oder nächste Termin, unter **Vergangen** der zuletzt vergangene. Alle Termine stehen im [Kalender](#kalender).
 - Ein Tipp auf die Karte öffnet das [Event](#event).
 
 <br clear="right">
@@ -268,7 +271,7 @@ Danach verwaltest du das Event unter [Event verwalten](#event-verwalten).
 
 <img src="screens/event-chat.png" alt="Event-Chat" width="300" align="right">
 
-Der Chat aller Eingeladenen eines Events, etwa für Fahrgemeinschaften oder Absprachen.
+Der Chat aller Eingeladenen eines Events, etwa für Fahrgemeinschaften oder Absprachen. Bei wiederkehrenden Events teilen sich alle Termine diesen einen Chat.
 
 - Kopfzeile mit dem Eventnamen.
 - Läuft gerade ein Moment, steht oben ein Hinweis („Moment läuft: …“) mit **Ansehen**.

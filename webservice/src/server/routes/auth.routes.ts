@@ -222,6 +222,9 @@ async function respondWithIdentity(req: Request, res: Response): Promise<void> {
             // Das Bild der gewählten Gruppe steht an ihrer Mitgliedschaft.
             imageVersion:
               decision.memberships?.find((membership) => membership.id === decision.stammtischId)?.imageVersion ?? null,
+            // Gruppenart und ihre Bereiche steuern Navigation und Seiten (GroupKind im Fachservice).
+            kind: decision.groupKind ?? 'full',
+            features: decision.groupFeatures ?? ['credit', 'drinks', 'statistics'],
           }
         : null,
       memberships: decision?.memberships ?? [],

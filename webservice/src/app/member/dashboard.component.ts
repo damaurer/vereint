@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { forkJoin, map, switchMap } from 'rxjs';
-import { describeApiError } from '../api/api-client.service';
+import { catchError, forkJoin, map, of, switchMap, throwError } from 'rxjs';
+import { ApiError, describeApiError } from '../api/api-client.service';
 import { AsyncState } from './async-state';
 import { MemberApiService, type RsvpAnswer } from './member-api.service';
 import { eventStatusLabel, formatDateTime, formatEventWhen, formatMoney } from './member-format';
@@ -17,10 +17,12 @@ import {
 import { StateComponent } from '../ui/state.component';
 import { TranslatePipe } from '../i18n';
 import { translate } from '../i18n/i18n.service';
+import { GROUP_FEATURE_DISABLED, injectGroupFeatures } from '../stammtisch/group-features';
 
 interface DashboardView {
   profile: MemberProfile;
-  balance: MemberBalance;
+  /** Fehlt in Gruppen ohne Guthaben. */
+  balance: MemberBalance | null;
   events: EventSummary[];
 }
 
@@ -69,20 +71,30 @@ interface DashboardView {
           />
 
           <div class="dash-top">
-            <section class="dash-block" [attr.aria-label]="'member.dashboard.balanceHeading' | t">
-              <vereint-balance-card
-                [label]="'member.dashboard.balanceHeading' | t"
-                [amount]="formatMoney(view.balance.creditBalance, view.balance.currency)"
-                [negative]="isNegative(view.balance.creditBalance)"
-              >
+            @if (view.balance; as balance) {
+              <section class="dash-block" [attr.aria-label]="'member.dashboard.balanceHeading' | t">
+                <vereint-balance-card
+                  [label]="'member.dashboard.balanceHeading' | t"
+                  [amount]="formatMoney(balance.creditBalance, balance.currency)"
+                  [negative]="isNegative(balance.creditBalance)"
+                >
+                  <a class="member-button dash-pay" routerLink="/scan">
+                    <vereint-icon name="camera" /> {{ 'member.dashboard.book' | t }}
+                  </a>
+                  <a class="dash-more" routerLink="/wallet">
+                    {{ 'member.dashboard.statementShort' | t }} <vereint-icon name="chevron-right" />
+                  </a>
+                </vereint-balance-card>
+              </section>
+            } @else if (group.has('drinks')) {
+              <section class="dash-block dash-record" data-testid="dash-record" [attr.aria-label]="'member.dashboard.recordHeading' | t">
+                <h2 class="dash-heading">{{ 'member.dashboard.recordHeading' | t }}</h2>
+                <p class="member-muted">{{ 'member.dashboard.recordHint' | t }}</p>
                 <a class="member-button dash-pay" routerLink="/scan">
-                  <vereint-icon name="camera" /> {{ 'member.dashboard.book' | t }}
+                  <vereint-icon name="camera" /> {{ 'member.dashboard.record' | t }}
                 </a>
-                <a class="dash-more" routerLink="/wallet">
-                  {{ 'member.dashboard.statementShort' | t }} <vereint-icon name="chevron-right" />
-                </a>
-              </vereint-balance-card>
-            </section>
+              </section>
+            }
 
             <section class="dash-block" aria-labelledby="dash-next">
               <div class="dash-head-row">
@@ -151,12 +163,14 @@ interface DashboardView {
               [hint]="'member.dashboard.statEventsHint' | t"
               link="/events"
             />
-            <vereint-stat-card
-              [label]="'member.dashboard.statEntries' | t"
-              [value]="view.balance.entryCount"
-              [hint]="'member.dashboard.statEntriesHint' | t"
-              link="/wallet"
-            />
+            @if (view.balance; as balance) {
+              <vereint-stat-card
+                [label]="'member.dashboard.statEntries' | t"
+                [value]="balance.entryCount"
+                [hint]="'member.dashboard.statEntriesHint' | t"
+                link="/wallet"
+              />
+            }
           </div>
 
         }
@@ -300,6 +314,7 @@ interface DashboardView {
 })
 export class DashboardComponent implements OnInit, OnDestroy {
   private readonly api = inject(MemberApiService);
+  protected readonly group = injectGroupFeatures();
 
   protected readonly load = new AsyncState<DashboardView>();
   /** Eigene Antwort zum nächsten Termin: `null` = nicht eingeladen oder keine Antwort möglich. */
@@ -371,7 +386,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
       this.api.loadProfile().pipe(
         switchMap((profile) =>
           forkJoin({
-            balance: this.api.getBalance(profile.id),
+            // Gruppen ohne Guthaben (ohne Guthaben, Light) haben kein Konto.
+            balance: this.group.has('credit')
+              ? this.api.getBalance(profile.id).pipe(
+                  catchError((error: unknown) =>
+                    error instanceof ApiError && error.code === GROUP_FEATURE_DISABLED ? of(null) : throwError(() => error),
+                  ),
+                )
+              : of(null),
             events: this.api.listEvents(),
           }).pipe(map((rest) => ({ profile, ...rest }))),
         ),

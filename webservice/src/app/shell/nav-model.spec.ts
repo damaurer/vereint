@@ -108,4 +108,34 @@ describe('nav-model', () => {
     expect(ids(buildMoreNav(null))).not.toContain('tablet');
     expect(buildPanelNav(null)).toEqual([]);
   });
+
+  it('hides credit pages in a group without credit and moves Moments into the bottom bar', () => {
+    const noCredit = session({
+      permissions: [TABLET_PERMISSION],
+      stammtisch: { id: 's-1', name: 'Ohne', kind: 'noCredit', features: ['drinks', 'statistics'] },
+    });
+    expect(ids(buildPrimaryNav(noCredit))).toEqual(['home', 'events', 'chat', 'moments']);
+    const more = ids(buildMoreNav(noCredit));
+    expect(more).not.toContain('moments');
+    expect(more).not.toContain('wallet');
+    expect(more).not.toContain('purchases');
+    expect(more).toContain('scan');
+    expect(more).toContain('catalog');
+    expect(more).toContain('tablet');
+    expect(more).toContain('statistik');
+  });
+
+  it('keeps only chat, events and moments in a light group', () => {
+    const light = session({
+      permissions: [TABLET_PERMISSION],
+      stammtisch: { id: 's-2', name: 'Light', kind: 'light', features: [] },
+    });
+    expect(ids(buildPrimaryNav(light))).toEqual(['home', 'events', 'chat', 'moments']);
+    const sectioned = buildNavSections(light).flatMap((section) => ids(section.items));
+    for (const hidden of ['wallet', 'scan', 'purchases', 'catalog', 'sublists', 'statistik', 'tablet']) {
+      expect(sectioned).not.toContain(hidden);
+    }
+    expect(sectioned).toContain('calendar');
+    expect(sectioned).toContain('meine-statistik');
+  });
 });

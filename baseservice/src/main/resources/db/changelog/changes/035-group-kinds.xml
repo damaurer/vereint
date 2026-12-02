@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <preConditions>
+        <or>
+            <dbms type="postgresql"/>
+            <dbms type="h2"/>
+        </or>
+    </preConditions>
+
+    <!-- 390. Gruppenart: full (alles), noCredit (ohne Guthaben, Getränke werden
+         nur erfasst) oder light (nur Chat, Events und Moments). Bestehende
+         Gruppen bleiben full. Die Art blendet Funktionen aus und sperrt ihre
+         Endpunkte; Daten werden dabei nie gelöscht (GroupKind). -->
+    <changeSet id="390-group-kinds" author="claude">
+        <addColumn tableName="stammtische">
+            <column name="kind" type="VARCHAR(16)" defaultValue="full">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <sql>ALTER TABLE stammtische ADD CONSTRAINT ck_stammtische_kind CHECK (kind IN ('full', 'noCredit', 'light'))</sql>
+        <rollback>
+            <sql>ALTER TABLE stammtische DROP CONSTRAINT ck_stammtische_kind</sql>
+            <dropColumn tableName="stammtische" columnName="kind"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

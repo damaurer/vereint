@@ -4,11 +4,13 @@ import {
   ActivatedRouteSnapshot,
   CanActivateFn,
   GuardResult,
+  Router,
   RouterStateSnapshot,
 } from '@angular/router';
 import { AuthNavigationService } from './auth-navigation.service';
 import { AuthService } from './auth.service';
-import { AppContext, UserRole } from './auth.types';
+import { AppContext, GroupFeature, UserRole } from './auth.types';
+import { hasGroupFeature } from '../stammtisch/group-kind';
 import { KioskModeService } from '../kiosk/kiosk-mode.service';
 import { TermsStatusService } from '../legal/terms-status.service';
 
@@ -145,6 +147,29 @@ export const contextGuard: CanActivateFn = async (
   const roles = session.roles ?? [];
   if (required.length === 0 || required.some((role) => roles.includes(role))) return true;
   return navigation.forbiddenUrlTree();
+};
+
+/**
+ * Bereich der Gruppenart (`data.groupFeature`): Guthaben, Getränke oder
+ * Statistik. Hat die gewählte Gruppe ihn nicht (Gruppe ohne Guthaben,
+ * Light-Gruppe), geht es zum Start.
+ */
+export const groupFeatureGuard: CanActivateFn = async (
+  route: ActivatedRouteSnapshot,
+  state: RouterStateSnapshot,
+): Promise<GuardResult> => {
+  if (!isBrowser()) return true;
+
+  const auth = inject(AuthService);
+  const navigation = inject(AuthNavigationService);
+  const router = inject(Router);
+  const session = await auth.getSession();
+  if (!session) return navigation.redirectToLogin(state.url);
+  const feature = route.data['groupFeature'] as GroupFeature | undefined;
+  if (!feature || hasGroupFeature(session, feature)) return true;
+  // Im Kiosk-Modus führt jeder Weg zurück zum Terminal; dort zeigt die Seite den Fehler.
+  if (inject(KioskModeService).active()) return true;
+  return router.createUrlTree(['/dashboard']);
 };
 
 /** Plattformverwaltung: nur Plattform-Admins (Keycloak-Realmrolle `admin`). */

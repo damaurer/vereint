@@ -11,6 +11,9 @@ import { BoardApiService } from './board-api.service';
 import type { AuditLogEntry, EventSummary } from '../api/api.types';
 import { StateComponent } from '../ui/state.component';
 import { TranslatePipe } from '../i18n';
+import { ModerationApiService } from '../moderation/moderation-api.service';
+import { collapseSeries } from '../events/series-list';
+import { injectGroupFeatures } from '../stammtisch/group-features';
 
 interface BoardView {
   events: EventSummary[];
@@ -42,11 +45,13 @@ interface BoardView {
         <p>{{ 'board.overview.intro' | t }}</p>
 
         <nav class="board-panels" [attr.aria-label]="'board.overview.panelsNav' | t">
-          <a class="board-panel" routerLink="/board/treasury">
-            <vereint-icon class="board-panel-icon" name="treasury" />
-            <span class="board-panel-title">{{ 'board.overview.treasuryTitle' | t }}</span>
-            <span class="board-panel-desc">{{ 'board.overview.treasuryDesc' | t }}</span>
-          </a>
+          @if (group.has('credit')) {
+            <a class="board-panel" routerLink="/board/treasury">
+              <vereint-icon class="board-panel-icon" name="treasury" />
+              <span class="board-panel-title">{{ 'board.overview.treasuryTitle' | t }}</span>
+              <span class="board-panel-desc">{{ 'board.overview.treasuryDesc' | t }}</span>
+            </a>
+          }
           <a class="board-panel" routerLink="/board/communications">
             <vereint-icon class="board-panel-icon" name="megaphone" />
             <span class="board-panel-title">{{ 'board.overview.commsTitle' | t }}</span>
@@ -57,16 +62,28 @@ interface BoardView {
             <span class="board-panel-title">{{ 'board.overview.momentConfigTitle' | t }}</span>
             <span class="board-panel-desc">{{ 'board.overview.momentConfigDesc' | t }}</span>
           </a>
+          <a class="board-panel" routerLink="/meldungen">
+            <vereint-icon class="board-panel-icon" name="megaphone" />
+            <span class="board-panel-title">
+              {{ 'moderation.board.title' | t }}
+              @if (openReports() > 0) {
+                <span class="board-panel-count">{{ openReports() }}</span>
+              }
+            </span>
+            <span class="board-panel-desc">{{ 'moderation.board.desc' | t }}</span>
+          </a>
           <button type="button" class="board-panel" (click)="inviteOpen.set(true)">
             <vereint-icon class="board-panel-icon" name="users" />
             <span class="board-panel-title">{{ 'board.overview.inviteTitle' | t }}</span>
             <span class="board-panel-desc">{{ 'board.overview.inviteDesc' | t }}</span>
           </button>
-          <button type="button" class="board-panel" (click)="kioskDevicesOpen.set(true)">
-            <vereint-icon class="board-panel-icon" name="lock" />
-            <span class="board-panel-title">{{ 'board.overview.kioskDevicesTitle' | t }}</span>
-            <span class="board-panel-desc">{{ 'board.overview.kioskDevicesDesc' | t }}</span>
-          </button>
+          @if (group.has('drinks')) {
+            <button type="button" class="board-panel" (click)="kioskDevicesOpen.set(true)">
+              <vereint-icon class="board-panel-icon" name="lock" />
+              <span class="board-panel-title">{{ 'board.overview.kioskDevicesTitle' | t }}</span>
+              <span class="board-panel-desc">{{ 'board.overview.kioskDevicesDesc' | t }}</span>
+            </button>
+          }
         </nav>
         <app-admin-invite-modal [open]="inviteOpen()" (closed)="inviteOpen.set(false)" />
         <app-board-kiosk-devices-modal [open]="kioskDevicesOpen()" (closed)="kioskDevicesOpen.set(false)" />
@@ -97,7 +114,12 @@ interface BoardView {
               @for (event of view.events; track event.id) {
                 <li class="member-list-item board-row">
                   <span class="board-row-text">
-                    <span class="member-list-title">{{ event.title }}</span>
+                    <span class="member-list-title">
+                      @if (event.seriesId) {
+                        <vereint-icon name="repeat" [label]="'events.recurrence.series' | t" data-testid="board-series" />
+                      }
+                      {{ event.title }}
+                    </span>
                     <span class="member-list-meta">
                       {{ formatShortDate(event.startsAt) }} · {{ eventStatusLabel(event.status) }}
                     </span>
@@ -187,6 +209,17 @@ interface BoardView {
         font-weight: 700;
         color: var(--color-text);
       }
+      .board-panel-count {
+        display: inline-block;
+        min-width: 1.4rem;
+        margin-left: var(--space-1);
+        padding: 0 0.4rem;
+        border-radius: 999px;
+        background: var(--color-danger);
+        color: #fff;
+        font-size: 0.8rem;
+        text-align: center;
+      }
       .board-panel-desc {
         font-size: 0.85rem;
         color: var(--color-text-muted);
@@ -227,10 +260,14 @@ interface BoardView {
 })
 export class BoardComponent implements OnInit, OnDestroy {
   private readonly api = inject(BoardApiService);
+  protected readonly group = injectGroupFeatures();
 
   protected readonly load = new AsyncState<BoardView>();
   protected readonly inviteOpen = signal(false);
   protected readonly kioskDevicesOpen = signal(false);
+  private readonly moderation = inject(ModerationApiService);
+  /** Offene Meldungen der Gruppe (#153), als Zahl am Panel „Meldungen“. */
+  protected readonly openReports = signal(0);
   protected readonly eventStatusLabel = eventStatusLabel;
   protected readonly formatDateTime = formatDateTime;
   protected readonly formatShortDate = formatShortDate;
@@ -241,6 +278,10 @@ export class BoardComponent implements OnInit, OnDestroy {
   /** Ordnet den Eventstatus einer Badge-Farbe der geteilten Primitive zu. */
   ngOnInit(): void {
     this.reload();
+    this.moderation.openReportCount().subscribe({
+      next: (count) => this.openReports.set(count.open),
+      error: () => this.openReports.set(0),
+    });
   }
 
   ngOnDestroy(): void {
@@ -251,7 +292,8 @@ export class BoardComponent implements OnInit, OnDestroy {
     // Die Audit-Antwort ist paginiert; für die Übersicht werden die Zeilen abgebildet.
     this.load.run(
       forkJoin({
-        events: this.api.listEvents(),
+        // Von einer Serie steht nur der aktuelle Termin in der Übersicht.
+        events: this.api.listEvents().pipe(map((events) => collapseSeries(events))),
         audit: this.api.listAuditLogs().pipe(map((page) => page.content)),
       }),
     );

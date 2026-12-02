@@ -12,6 +12,7 @@ import { ThemeService, type ThemePreference } from '../shell/theme.service';
 import { PwaSettingsComponent } from '../pwa/pwa-settings.component';
 import { I18nService, TranslatePipe } from '../i18n';
 import { StatisticsSettingsComponent } from '../statistics/statistics-settings.component';
+import { AccountDeletionComponent } from './account-deletion.component';
 
 /**
  * Persönliches Profil eines Mitglieds (TICKET-024, Redesign TICKET-033).
@@ -21,6 +22,8 @@ import { StatisticsSettingsComponent } from '../statistics/statistics-settings.c
  * von Anzeigename und E-Mail. Rollen, Status und Berechtigungen sind reine
  * Anzeige; ihre Vergabe erfolgt ausschließlich administrativ im Fachservice.
  */
+import { BlockedUsersComponent } from '../moderation/blocked-users.component';
+
 @Component({
   selector: 'app-member-profile',
   imports: [
@@ -31,6 +34,8 @@ import { StatisticsSettingsComponent } from '../statistics/statistics-settings.c
     TranslatePipe,
     PwaSettingsComponent,
     StatisticsSettingsComponent,
+    BlockedUsersComponent,
+    AccountDeletionComponent,
   ],
   templateUrl: './profile.component.html',
   styles: [

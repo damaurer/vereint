@@ -27,6 +27,10 @@ export interface AccessDecision {
   /** Stammtisch, für den Rollen und Rechte gelten; fehlt ohne Auswahl. */
   stammtischId?: string;
   stammtischName?: string;
+  /** Art der gewählten Gruppe: `full`, `noCredit` oder `light`. */
+  groupKind?: string;
+  /** Bereiche der gewählten Gruppe (`credit`, `drinks`, `statistics`). */
+  groupFeatures?: string[];
   /** Plattform-Admin (Keycloak-Realmrolle `admin`): legt Stammtische an. */
   platformAdmin?: boolean;
   memberships?: StammtischMembership[];
@@ -39,6 +43,8 @@ export interface StammtischMembership {
   boardRole?: BoardRole | null;
   /** Version des Gruppenbilds (`/api/v1/stammtische/{id}/image?v=…`); `null` = kein Bild. */
   imageVersion?: number | null;
+  /** Gruppenart: `full`, `noCredit` oder `light`. */
+  kind?: string;
 }
 
 export interface UserProfile {
@@ -111,7 +117,13 @@ export interface AuthMeResponse {
   roles: UserRole[];
   boardRole: BoardRole | null;
   permissions: string[];
-  stammtisch: { id: string; name: string; imageVersion?: number | null } | null;
+  stammtisch: {
+    id: string;
+    name: string;
+    imageVersion?: number | null;
+    kind?: string;
+    features?: string[];
+  } | null;
   memberships: StammtischMembership[];
   platformAdmin: boolean;
   appContexts: AppContext[];

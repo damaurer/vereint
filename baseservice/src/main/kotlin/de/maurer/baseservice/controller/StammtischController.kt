@@ -10,6 +10,7 @@ import de.maurer.baseservice.dto.StammtischRoleDto
 import de.maurer.baseservice.dto.StammtischRolesDto
 import de.maurer.baseservice.dto.StammtischSignupRequest
 import de.maurer.baseservice.dto.StammtischSignupResponse
+import de.maurer.baseservice.dto.UpdateGroupKindRequest
 import de.maurer.baseservice.dto.UpdatePlatformStammtischRequest
 import de.maurer.baseservice.dto.UpdateStammtischRequest
 import de.maurer.baseservice.security.AuthContext
@@ -74,6 +75,14 @@ class StammtischController(
     @Operation(summary = "Stammtisch umbenennen", description = "Erfordert stammtisch.manage")
     fun rename(@Valid @RequestBody request: UpdateStammtischRequest): ResponseEntity<StammtischDto> =
         ResponseEntity.ok(stammtischService.rename(request, authContext.getRequiredPrincipal()))
+
+    @PutMapping("/stammtisch/kind")
+    @Operation(
+        summary = "Gruppenart ändern",
+        description = "full, noCredit oder light; erfordert stammtisch.manage. Blendet Bereiche aus oder ein, löscht nichts"
+    )
+    fun changeKind(@Valid @RequestBody request: UpdateGroupKindRequest): ResponseEntity<StammtischDto> =
+        ResponseEntity.ok(stammtischService.changeKind(request, authContext.getRequiredPrincipal()))
 
     @PostMapping("/stammtisch/leave")
     @Operation(summary = "Stammtisch verlassen", description = "Beendet die eigene Mitgliedschaft; Buchungen bleiben erhalten")
