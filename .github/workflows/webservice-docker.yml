@@ -97,6 +97,10 @@ jobs:
       - name: Docker Buildx einrichten
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
+      - name: Tagesdatum fuer frische Systempakete
+        id: stand
+        run: echo "datum=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+
       - name: Image fuer den Scan bauen
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -104,6 +108,8 @@ jobs:
           file: webservice/Dockerfile
           load: true
           tags: webservice:scan
+          build-args: |
+            PAKETE_STAND=${{ steps.stand.outputs.datum }}
           cache-from: type=gha,scope=webservice
           cache-to: type=gha,scope=webservice,mode=max
 
@@ -148,6 +154,10 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Tagesdatum fuer frische Systempakete
+        id: stand
+        run: echo "datum=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+
       - name: Multi-Arch-Image nach GitHub Packages pushen
         id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -162,6 +172,7 @@ jobs:
           # ("Vereint QS"), damit die installierte QS-App erkennbar bleibt.
           build-args: |
             APP_STAGE=${{ github.ref_name == 'qs' && 'qs' || 'prod' }}
+            PAKETE_STAND=${{ steps.stand.outputs.datum }}
           cache-from: type=gha,scope=webservice
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
