@@ -19,6 +19,7 @@ Deine Vorstandsbereiche findest du am Handy unter **Mehr**, Abschnitt **Verwaltu
 | ein vorgeschlagenes Getränk freigeben | **Getränkekatalog** → Vorschlag → **Freigeben** |
 | ein Getränk anlegen oder den Preis ändern | **Getränkekatalog** → **Getränk anlegen** oder **Bearbeiten** |
 | die Spalten und Preise der Strichliste festlegen | **Getränkekatalog** → **Strich-Kategorien** |
+| eintragen, wie viele Flaschen noch da sind | **Getränkekatalog** → **Bestand** |
 | ein Getränk aus der gemeinsamen Datenbank holen | **Getränkekatalog** → **Aus der Getränkedatenbank** → **Übernehmen** |
 | ein eigenes Getränk mit anderen Gruppen teilen | **Getränkekatalog** → Getränk → **Bearbeiten** → **In die Getränkedatenbank teilen** |
 | ein neues Mitglied einladen | **Vorstand** → **Mitglied einladen** (siehe [Leitfaden Administration](04-administration.md#neue-mitglieder-einladen)) |
@@ -213,6 +214,16 @@ Unter **Getränkekatalog → Strich-Kategorien** legst du fest, welche Spalten d
 Getränke ohne Kategorie und Speisen stehen am Terminal in der Spalte **Sonstiges** mit ihrem eigenen Preis.
 
 <br clear="right">
+
+### Getränkebestand
+
+Unter **Getränkekatalog → Bestand** trägst du ein, wie viele Flaschen eines Getränks noch da sind, zum Beispiel nach dem Einkauf oder dem Zählen im Kühlschrank. Zahl eingeben, **Speichern**, fertig.
+
+- Jede Buchung zieht eine Flasche ab: ein Strich am Thekenterminal oder im Kiosk-Modus, ein Kauf per Strichcode oder aus dem Katalog, eine Runde und ein Kauf mit Guthaben ohne Event.
+- Wird eine Buchung zurückgenommen (Rückgängig am Terminal oder am Handy, Korrektur in der Kasse), kommt die Flasche wieder dazu.
+- Bei **0** ist das Getränk **ausverkauft**. Es lässt sich dann nirgends mehr buchen, bis du den Bestand wieder auffüllst. Am Terminal ist es ausgegraut, im Katalog und beim Bezahlen steht „Ausverkauft“.
+- Ein **leeres Feld** oder **Nicht zählen** heißt: Der Bestand wird für dieses Getränk nicht gezählt, es ist unbegrenzt buchbar. So ist jedes Getränk, bis du zum ersten Mal einen Bestand einträgst.
+- Fremdgetränke (nur für die Statistik) kommen nicht aus dem Vorrat der Gruppe und ändern den Bestand nicht.
 
 <img src="bilder/v-getraenkedatenbank.png" alt="Getränkedatenbank" width="300" align="right">
 

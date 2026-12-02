@@ -47,6 +47,7 @@ Jeder Strich gehört zu einem bestimmten Getränk, damit Bestand und Auswertung 
 
 - Enthält die Kategorie im Event **nur ein Getränk**, bucht der Tipp sofort.
 - Enthält sie **mehrere**, fragt das Terminal kurz nach: Getränk antippen, fertig. Der Preis ist bei allen derselbe, nämlich der Kategoriepreis.
+- Zählt der Vorstand den **Bestand**, steht bei knappen Getränken „Noch 3“. Ein **ausverkauftes** Getränk ist ausgegraut und lässt sich nicht antippen; ist alles in der Spalte ausverkauft, meldet das Terminal „… ist ausverkauft“. Wird ein Strich rückgängig gemacht, ist die Flasche wieder verfügbar.
 
 ### Spalte „Sonstiges“
 

@@ -48,7 +48,8 @@ class EventDrinkService(
     private val drinkSublistRepository: DrinkSublistRepository,
     private val drinkSublistItemRepository: DrinkSublistItemRepository,
     private val access: StammtischAccess,
-    private val userService: UserService
+    private val userService: UserService,
+    private val drinkStock: DrinkStockService
 ) {
 
     @Transactional(readOnly = true)
@@ -295,7 +296,8 @@ class EventDrinkService(
             updatedAt = eventDrink.updatedAt,
             effectivePrice = EventDrinkPricing.resolve(eventDrink).unitPrice,
             tallyCategoryId = EventDrinkPricing.activeCategory(eventDrink)?.id?.toString(),
-            tallyCategoryName = EventDrinkPricing.activeCategory(eventDrink)?.name
+            tallyCategoryName = EventDrinkPricing.activeCategory(eventDrink)?.name,
+            stock = drink?.let { drinkStock.stockOf(listOf(it.id))[it.id] }
         )
     }
 }

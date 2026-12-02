@@ -39,6 +39,15 @@ Die Getränkeverwaltung in **Vereint** bildet das Sortiment einer Gruppe ab: vom
 - Der Name ist je Gruppe eindeutig (ohne Groß-/Kleinschreibung). Löschen archiviert die Kategorie (`archived = true`) und löst die Zuordnung der Getränke; alte Buchungen verweisen weiter auf sie.
 - Preisänderungen wirken ab der nächsten Buchung; gebuchte Einträge und ihre Belege bleiben unverändert.
 
+### 4. Getränkebestand
+- Tabelle `drink_stock` (Migration `036-drink-stock.xml`, `stammtisch_id` + RLS): je Getränk der Gruppe höchstens eine Zeile mit `quantity >= 0`. **Ohne Zeile wird nicht gezählt** (unbegrenzt); so verhalten sich alle bestehenden Getränke wie bisher.
+- Eigene Tabelle statt Spalte in `drink_catalog`, damit Katalogänderungen (optimistische Sperre über `version`) und Buchungen sich nicht gegenseitig überschreiben.
+- Setzen nur mit `catalog.approve`: `PUT /api/v1/drinks/{id}/stock` mit `{"quantity": 24}`; `{"quantity": null}` löscht die Zeile (unbegrenzt). Jede Änderung steht im Audit-Log (`DRINK_STOCK_SET`, alt/neu). UI: `/catalog/stock`.
+- `DrinkStockService` hängt in `LedgerService.appendWrite`, also an **jeder** Buchung mit Getränk: ein Kauf (`purchase`) zieht 1 ab, eine Gegenbuchung (`correction` auf einen Kauf) legt 1 zurück. Das deckt Strich am Terminal/Kiosk, Barcode- und Katalogkauf im Event, Runden, Guthabenkauf ohne Event, Rückgängig (Terminal und eigene) und Korrekturen der Kasse ab. Wiederholungen mit demselben Idempotency-Key buchen nicht erneut ab.
+- Bei Bestand 0 wird der Kauf mit `409 drink_out_of_stock` abgelehnt. Die Zeile wird beim Buchen gesperrt (`PESSIMISTIC_WRITE`), damit zwei gleichzeitige Käufe nicht dieselbe letzte Flasche buchen.
+- Fremdgetränke (`ForeignDrinkService`) sind keine Buchung und ändern den Bestand nicht.
+- `stock` (`null` = unbegrenzt) steht in `DrinkDto`, `DrinkSummaryDto`, `EventDrinkDto`, `TabletBoardDrinkDto` und `PurchasableDrinkDto`.
+
 ---
 
 ## ⚙️ Technische Sicht (Architecture & Implementation)

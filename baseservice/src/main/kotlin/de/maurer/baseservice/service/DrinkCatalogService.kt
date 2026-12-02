@@ -41,7 +41,8 @@ class DrinkCatalogService(
     private val drinkLibraryRepository: DrinkLibraryRepository,
     private val tallyCategoryRepository: TallyCategoryRepository,
     private val access: StammtischAccess,
-    private val userService: UserService
+    private val userService: UserService,
+    private val drinkStock: DrinkStockService
 ) {
 
     @Transactional(readOnly = true)
@@ -63,7 +64,8 @@ class DrinkCatalogService(
             else -> drinkCatalogRepository.findByStatusOrderByNameAsc(DrinkStatus.approved)
         }
 
-        return drinks.map { toSummaryDto(it) }
+        val stock = drinkStock.stockOf(drinks.map { it.id })
+        return drinks.map { toSummaryDto(it, stock[it.id]) }
     }
 
     @Transactional(readOnly = true)
@@ -422,11 +424,12 @@ class DrinkCatalogService(
             kcalPerServing = drink.kcalPerServing,
             tallyCategoryId = activeTallyCategory(drink)?.id?.toString(),
             tallyCategoryName = activeTallyCategory(drink)?.name,
-            tallyCategoryPrice = activeTallyCategory(drink)?.price
+            tallyCategoryPrice = activeTallyCategory(drink)?.price,
+            stock = drinkStock.stockOf(listOf(drink.id))[drink.id]
         )
     }
 
-    private fun toSummaryDto(drink: DrinkCatalogEntity): DrinkSummaryDto =
+    private fun toSummaryDto(drink: DrinkCatalogEntity, stock: Int?): DrinkSummaryDto =
         DrinkSummaryDto(
             id = drink.id.toString(),
             name = drink.name,
@@ -439,7 +442,8 @@ class DrinkCatalogService(
             catalogVersion = drink.catalogVersion,
             tallyCategoryId = activeTallyCategory(drink)?.id?.toString(),
             tallyCategoryName = activeTallyCategory(drink)?.name,
-            tallyCategoryPrice = activeTallyCategory(drink)?.price
+            tallyCategoryPrice = activeTallyCategory(drink)?.price,
+            stock = stock
         )
 
     private fun toBarcodeDto(barcode: DrinkBarcodeEntity): DrinkBarcodeDto =

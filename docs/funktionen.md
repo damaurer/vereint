@@ -230,6 +230,13 @@ Thekenterminals.
 - Je Event eine Auswahl aus dem Katalog (Subliste) mit eigenen Preisen.
 - Jedes Getränk kann einer Strich-Kategorie zugeordnet werden; deren Preis
   überschreibt im Event den Preis des Getränks (siehe Thekenterminal).
+- **Getränkebestand** je Gruppe: Unter *Getränkekatalog → Bestand* trägt der
+  Vorstand ein, wie viele Flaschen eines Getränks noch da sind. Jeder Kauf
+  zieht eine ab (Strich am Terminal/Kiosk, Barcode oder Katalog im Event,
+  Runde, Guthabenkauf ohne Event), jede Rücknahme oder Korrektur legt sie
+  zurück. Bei 0 ist das Getränk **ausverkauft** und lässt sich nicht mehr
+  buchen; Terminal, Katalog und Bezahlseite zeigen das an. Ohne Eintrag wird
+  nicht gezählt (unbegrenzt). Fremdgetränke berühren den Bestand nicht.
 - Gemeinsame **Getränkedatenbank** aller Gruppen (ohne Preise und Bilder): unter
   *Aus der Getränkedatenbank* übernimmt man ein Getränk und setzt den eigenen
   Preis; eigene freigegebene Getränke lassen sich dorthin teilen. *Barcode
