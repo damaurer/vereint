@@ -7,3 +7,13 @@
 # und es gibt noch kein Keycloak-Release mit Guava >= 33.7.2. Läuft Ende 2026
 # ab, damit der Fund nach dem nächsten Keycloak-Update wieder geprüft wird.
 CVE-2026-102554 exp:2026-12-31
+
+# keycloak: sqlite-libs 3.34.1 im offiziellen Keycloak-Image 26.8.2-3 (UBI 9).
+# Die Bibliothek nutzt dort nur die RPM-Paketdatenbank; Keycloak selbst
+# verwendet kein SQLite (Datenbank ist Postgres), und das Image enthaelt kein
+# `sqlite3`-Programm (fuer CVE-2026-119586 noetig). Im Micro-Image gibt es
+# keinen Paketmanager fuer ein eigenes Update. Laeuft Ende 2026 ab, damit der
+# Fund mit dem naechsten Keycloak-Image wieder geprueft wird.
+CVE-2026-119373 exp:2026-12-31
+CVE-2026-119379 exp:2026-12-31
+CVE-2026-119586 exp:2026-12-31
