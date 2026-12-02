@@ -84,7 +84,7 @@ Rechte für die Verwaltung je Gruppe:
 | `members.invite` | Einladungslinks erstellen und widerrufen |
 | `members.manage` | Mitglieder bearbeiten und sperren, Vorstandsamt setzen |
 | `roles.manage` | Rollen anlegen, ändern, zuweisen |
-| `stammtisch.manage` | Gruppe umbenennen, Bild setzen, Daten exportieren |
+| `stammtisch.manage` | Gruppe umbenennen, Bild setzen, Art der Gruppe ändern, Daten exportieren |
 | `moments.manage` | Moment-Typen und Reaktionen verwalten |
 | `kiosk.manage` | Kiosk-Geräte sehen und aus der Ferne entsperren |
 | `notifications.broadcast` | Mitteilungen an Mitglieder senden |
@@ -99,6 +99,45 @@ verlieren, nicht gesperrt werden und die Gruppe nicht verlassen
 Die App blendet Bereiche nach den freigegebenen App-Kontexten der gewählten
 Gruppe ein (`allowedAppContexts`), nicht nach Rollennamen. Eine eigene
 Rolle „Kasse“ mit `ledger.read` sieht so die Kasse, aber nicht den Adminbereich.
+
+## Art der Gruppe
+
+Spalte `stammtische.kind` (Migration `035-group-kinds.xml`, Enum `GroupKind`):
+
+| Art | Bereiche (`GroupFeature`) | Inhalt |
+| :--- | :--- | :--- |
+| `full` | `credit`, `drinks`, `statistics` | alles (Standard, bestehende Gruppen) |
+| `noCredit` | `drinks`, `statistics` | ohne Guthaben, Kasse, Bezahlen und Runden; Getränke werden erfasst |
+| `light` | keine | nur Chat, Events und Moments |
+
+- Gewählt beim Eröffnen (`kind` in `POST /api/v1/signup` und
+  `POST /api/v1/stammtische`), beim Anlegen durch die Plattform-Administration
+  und später mit `PUT /api/v1/stammtisch/kind` (`stammtisch.manage`, Audit
+  `STAMMTISCH_KIND_CHANGED`). Unbekannte Werte: `400`.
+- **Sperre der Endpunkte:** Der `StammtischContextFilter` ordnet den Pfad über
+  `GroupFeatureRules` einem Bereich zu und antwortet ohne ihn mit `403`
+  `group_feature_disabled`, bevor ein Controller läuft. `credit`: Guthaben,
+  Kontoauszug, Kasse (Auf-/Auszahlen, Korrekturen), Kauf mit Guthaben, Runden.
+  `drinks`: übrige `ledger`-Pfade (Event-Kauf, Vorschau, Katalogauswahl,
+  Rückgängig, Eventabrechnung), Katalog, Speisen, Sublisten,
+  Strich-Kategorien, Event-Getränke und -Speisen, Kiosk, Thekenterminal,
+  Fremdgetränke. `statistics`: Statistik der Gruppe und ihrer Events und der
+  Gruppenschalter. Gruppenübergreifende Seiten (Kalender, Chat-Liste, *Meine
+  Statistik*) bleiben offen.
+- **Rechte:** `GroupKind.effectivePermissions` nimmt Rechte heraus, die in der
+  Art nichts bewirken (ohne `credit`: `balance.read.self`, `ledger.correct`;
+  ohne `drinks` zusätzlich `purchase.self`, `purchase.tablet`,
+  `catalog.propose`, `catalog.approve`, `kiosk.manage`, `ledger.read`). Die
+  Rollen behalten sie. Ohne `credit` gibt es den App-Kontext `boardTreasury`
+  nicht.
+- **Ohne Guthaben:** Striche am Terminal und Event-Käufe per Scan werden mit
+  `accounting_mode = revenueOnly` gebucht (Umsatz und Statistik, kein
+  Guthaben). Außerhalb eines Events bietet die Vorschau nur das Fremdgetränk
+  an; die Katalogauswahl zeigt auch Getränke ohne Preis. Runden werden am
+  Terminal nicht mehr eingelöst.
+- **Light:** `StammtischEntity.recordsStatistics` ist aus, es wird nichts
+  erfasst.
+- Ein Wechsel löscht nichts; zurück auf `full` ist alles wieder sichtbar.
 
 ## Beitreten, verlassen, anlegen
 

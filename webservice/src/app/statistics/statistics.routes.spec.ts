@@ -1,6 +1,6 @@
 import type { Route } from '@angular/router';
 import { routes } from '../app.routes';
-import { authGuard, permissionGuard } from '../auth/auth.guards';
+import { authGuard, groupFeatureGuard, permissionGuard } from '../auth/auth.guards';
 
 /** Sucht rekursiv die erste Route mit dem gegebenen Pfad. */
 function findRoute(all: Route[], path: string): Route | undefined {
@@ -20,8 +20,9 @@ describe('statistik route', () => {
     expect(route?.loadComponent).toBeTypeOf('function');
   });
 
-  it('is open to every signed-in member (auth guard only)', () => {
-    expect(route?.canActivate).toEqual([authGuard]);
+  it('is open to every signed-in member of a group with statistics', () => {
+    expect(route?.canActivate).toEqual([authGuard, groupFeatureGuard]);
+    expect(route?.data?.['groupFeature']).toBe('statistics');
     expect(route?.canActivate).not.toContain(permissionGuard);
   });
 

@@ -61,7 +61,12 @@ function safeReturnTo(value: string | null): string {
                 >
                   <vereint-group-avatar [groupId]="item.id" [name]="item.name" [imageVersion]="item.imageVersion" size="2.75rem" />
                   <span class="st-row-main">
-                    <span class="st-choice-name">{{ item.name }}</span>
+                    <span class="st-choice-name">
+                      {{ item.name }}
+                      @if (item.kind && item.kind !== 'full') {
+                        <span class="st-badge">{{ 'stammtisch.kind.' + item.kind + '.title' | t }}</span>
+                      }
+                    </span>
                     @if (item.roles.length > 0) {
                       <span class="member-list-meta">{{ rolesText(item.roles) }}</span>
                     }

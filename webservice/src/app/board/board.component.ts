@@ -13,6 +13,7 @@ import { StateComponent } from '../ui/state.component';
 import { TranslatePipe } from '../i18n';
 import { ModerationApiService } from '../moderation/moderation-api.service';
 import { collapseSeries } from '../events/series-list';
+import { injectGroupFeatures } from '../stammtisch/group-features';
 
 interface BoardView {
   events: EventSummary[];
@@ -44,11 +45,13 @@ interface BoardView {
         <p>{{ 'board.overview.intro' | t }}</p>
 
         <nav class="board-panels" [attr.aria-label]="'board.overview.panelsNav' | t">
-          <a class="board-panel" routerLink="/board/treasury">
-            <vereint-icon class="board-panel-icon" name="treasury" />
-            <span class="board-panel-title">{{ 'board.overview.treasuryTitle' | t }}</span>
-            <span class="board-panel-desc">{{ 'board.overview.treasuryDesc' | t }}</span>
-          </a>
+          @if (group.has('credit')) {
+            <a class="board-panel" routerLink="/board/treasury">
+              <vereint-icon class="board-panel-icon" name="treasury" />
+              <span class="board-panel-title">{{ 'board.overview.treasuryTitle' | t }}</span>
+              <span class="board-panel-desc">{{ 'board.overview.treasuryDesc' | t }}</span>
+            </a>
+          }
           <a class="board-panel" routerLink="/board/communications">
             <vereint-icon class="board-panel-icon" name="megaphone" />
             <span class="board-panel-title">{{ 'board.overview.commsTitle' | t }}</span>
@@ -74,11 +77,13 @@ interface BoardView {
             <span class="board-panel-title">{{ 'board.overview.inviteTitle' | t }}</span>
             <span class="board-panel-desc">{{ 'board.overview.inviteDesc' | t }}</span>
           </button>
-          <button type="button" class="board-panel" (click)="kioskDevicesOpen.set(true)">
-            <vereint-icon class="board-panel-icon" name="lock" />
-            <span class="board-panel-title">{{ 'board.overview.kioskDevicesTitle' | t }}</span>
-            <span class="board-panel-desc">{{ 'board.overview.kioskDevicesDesc' | t }}</span>
-          </button>
+          @if (group.has('drinks')) {
+            <button type="button" class="board-panel" (click)="kioskDevicesOpen.set(true)">
+              <vereint-icon class="board-panel-icon" name="lock" />
+              <span class="board-panel-title">{{ 'board.overview.kioskDevicesTitle' | t }}</span>
+              <span class="board-panel-desc">{{ 'board.overview.kioskDevicesDesc' | t }}</span>
+            </button>
+          }
         </nav>
         <app-admin-invite-modal [open]="inviteOpen()" (closed)="inviteOpen.set(false)" />
         <app-board-kiosk-devices-modal [open]="kioskDevicesOpen()" (closed)="kioskDevicesOpen.set(false)" />
@@ -255,6 +260,7 @@ interface BoardView {
 })
 export class BoardComponent implements OnInit, OnDestroy {
   private readonly api = inject(BoardApiService);
+  protected readonly group = injectGroupFeatures();
 
   protected readonly load = new AsyncState<BoardView>();
   protected readonly inviteOpen = signal(false);

@@ -8,6 +8,9 @@ import { ModalComponent } from '../ui/modal.component';
 import { StateComponent } from '../ui/state.component';
 import { StatisticsSettingsComponent } from '../statistics/statistics-settings.component';
 import { GroupAvatarComponent } from './group-avatar.component';
+import { GroupKindPickerComponent } from './group-kind-picker.component';
+import { featuresOfKind } from './group-kind';
+import type { GroupFeature, GroupKind } from '../auth/auth.types';
 import { GroupImageError, GroupImagePreparer, type PreparedGroupImage } from './group-image';
 import {
   STAMMTISCH_EXPORT_URL,
@@ -46,7 +49,16 @@ export function groupPermissions(permissions: readonly string[]): PermissionGrou
  */
 @Component({
   selector: 'app-stammtisch-settings',
-  imports: [FormsModule, RouterLink, TranslatePipe, StateComponent, ModalComponent, GroupAvatarComponent, StatisticsSettingsComponent],
+  imports: [
+    FormsModule,
+    RouterLink,
+    TranslatePipe,
+    StateComponent,
+    ModalComponent,
+    GroupAvatarComponent,
+    GroupKindPickerComponent,
+    StatisticsSettingsComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './stammtisch.css',
   template: `
@@ -145,9 +157,29 @@ export function groupPermissions(permissions: readonly string[]): PermissionGrou
               </div>
             </section>
 
-            <section class="st-section">
-              <app-statistics-settings scope="group" />
+            <section class="st-section" aria-labelledby="st-kind-title" data-testid="group-kind-section">
+              <h2 class="member-subtitle" id="st-kind-title">{{ 'stammtisch.kind.title' | t }}</h2>
+              <p class="member-hint">{{ 'stammtisch.kind.changeHint' | t }}</p>
+              <form class="st-form" (ngSubmit)="changeKind()">
+                <vereint-group-kind-picker name="settingsKind" [(value)]="kind" [disabled]="busy()" />
+                <div class="st-actions">
+                  <button
+                    type="submit"
+                    class="member-button"
+                    data-testid="group-kind-save"
+                    [disabled]="busy() || kind() === (st.kind ?? 'full')"
+                  >
+                    {{ 'common.save' | t }}
+                  </button>
+                </div>
+              </form>
             </section>
+
+            @if (hasFeature(st, 'statistics')) {
+              <section class="st-section">
+                <app-statistics-settings scope="group" />
+              </section>
+            }
           }
 
           @if (rolesData(); as data) {
@@ -299,6 +331,8 @@ export class StammtischSettingsComponent implements OnInit {
   protected readonly permissionGroups = computed(() => groupPermissions(this.rolesData()?.knownPermissions ?? []));
 
   protected name = '';
+  /** Gewählte Gruppenart im Formular. */
+  protected readonly kind = signal<GroupKind>('full');
   protected roleName = '';
   protected roleDescription = '';
 
@@ -320,6 +354,7 @@ export class StammtischSettingsComponent implements OnInit {
       next: (stammtisch) => {
         this.stammtisch.set(stammtisch);
         this.name = stammtisch.name;
+        this.kind.set(stammtisch.kind ?? 'full');
         this.loading.set(false);
         this.loadRoles();
       },
@@ -353,6 +388,27 @@ export class StammtischSettingsComponent implements OnInit {
         this.name = saved.name;
         this.info.set(translate('stammtisch.settings.renamed'));
         // Name in der Shell (Session) auffrischen.
+        void this.auth.getSession(true);
+      },
+      error: (error: unknown) => this.fail(error),
+    });
+  }
+
+  protected hasFeature(stammtisch: StammtischDto, feature: GroupFeature): boolean {
+    return (stammtisch.features ?? featuresOfKind(stammtisch.kind)).includes(feature);
+  }
+
+  /** Gruppenart ändern; Navigation und Seiten richten sich danach (Session neu laden). */
+  protected changeKind(): void {
+    const kind = this.kind();
+    if (this.busy() || kind === (this.stammtisch()?.kind ?? 'full')) return;
+    this.start();
+    this.api.changeKind(kind).subscribe({
+      next: (saved) => {
+        this.busy.set(false);
+        this.stammtisch.set(saved);
+        this.kind.set(saved.kind ?? kind);
+        this.info.set(translate('stammtisch.kind.changed'));
         void this.auth.getSession(true);
       },
       error: (error: unknown) => this.fail(error),

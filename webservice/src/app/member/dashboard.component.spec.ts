@@ -148,4 +148,13 @@ describe('DashboardComponent', () => {
     const fixture = await create();
     expect(html(fixture)).toContain('nicht verfügbar');
   });
+
+  it('shows recording instead of the balance in a group without credit', async () => {
+    api.getBalance.mockReturnValue(throwError(() => new ApiError(403, 'group_feature_disabled', '')));
+    const fixture = await create();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('vereint-balance-card')).toBeNull();
+    expect(root.querySelector('[data-testid="dash-record"]')).not.toBeNull();
+    expect(html(fixture)).not.toContain('nicht verfügbar');
+  });
 });

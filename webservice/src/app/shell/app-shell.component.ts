@@ -41,9 +41,8 @@ import { KioskModeService } from '../kiosk/kiosk-mode.service';
 import { StartSetupDialogComponent } from '../pwa/start-setup-dialog.component';
 import { startSetupDone } from '../pwa/start-setup';
 import { GroupAvatarComponent } from '../stammtisch/group-avatar.component';
-import { buildNavSections, buildPrimaryNav, NavItem, NavSection, PRIMARY_NAV } from './nav-model';
-
-const PRIMARY_IDS = new Set(PRIMARY_NAV.map((item) => item.id));
+import { buildNavSections, buildPrimaryNav, NavItem, NavSection } from './nav-model';
+import { hasGroupFeature } from '../stammtisch/group-kind';
 
 const SUBSET_MATCH: IsActiveMatchOptions = {
   paths: 'subset',
@@ -182,6 +181,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   private routerSub: Subscription | null = null;
   private chatTimer: ReturnType<typeof setInterval> | null = null;
   private liveSub: Subscription | null = null;
+  private sessionSub: Subscription | null = null;
 
   /** Aktueller Viewport (Signal des Breakpoint-Service). */
   readonly viewport;
@@ -200,20 +200,25 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.isGuest() ? [] : buildPrimaryNav(this.sessionSignal()),
   );
 
+  /** Hat die gewählte Gruppe Guthaben? Sonst fehlt „Guthaben“ im Profilmenü. */
+  readonly hasWallet = computed(() => hasGroupFeature(this.sessionSignal(), 'credit'));
+
   /** Gruppierte Navigation der Seitenleiste (leer im Gast-Kontext). */
   readonly sections = computed<NavSection[]>(() =>
     this.isGuest() ? [] : buildNavSections(this.sessionSignal()),
   );
 
   /** Abschnitte des „Mehr“-Sheets: alles außer den primären Zielen. */
-  readonly moreSections = computed<NavSection[]>(() =>
-    this.sections()
+  readonly moreSections = computed<NavSection[]>(() => {
+    // Die primären Ziele hängen von der Gruppenart ab (ohne Guthaben rückt Moments nach vorn).
+    const primary = new Set(this.primaryNav().map((item) => item.id));
+    return this.sections()
       .map((section) => ({
         ...section,
-        items: section.items.filter((item) => !PRIMARY_IDS.has(item.id)),
+        items: section.items.filter((item) => !primary.has(item.id)),
       }))
-      .filter((section) => section.items.length > 0),
-  );
+      .filter((section) => section.items.length > 0);
+  });
 
   /** Liegt die aktuelle Seite hinter „Mehr“? Dann wird „Mehr“ markiert. */
   readonly moreActive = computed(() => {
@@ -331,6 +336,9 @@ export class AppShellComponent implements OnInit, OnDestroy {
         // Offline geschriebene Chat-Nachrichten senden, egal auf welcher Seite die App startet.
         if (session && !this.kiosk()) void this.injector.get(ChatOutboxService).start();
       });
+      this.sessionSub = this.auth.sessionRefreshed?.subscribe((session) => {
+        if (session) this.sessionSignal.set(session);
+      }) ?? null;
       this.liveSub = live.events$.subscribe((event) => {
         if (event.type === 'notification' || event.type === 'resync') this.refreshUnread();
         if (event.type !== 'notification') this.refreshChatUnread();
@@ -377,6 +385,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.routerSub?.unsubscribe();
     this.liveSub?.unsubscribe();
+    this.sessionSub?.unsubscribe();
     if (this.chatTimer !== null) clearInterval(this.chatTimer);
     this.chatTimer = null;
   }

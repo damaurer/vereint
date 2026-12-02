@@ -69,6 +69,12 @@ ihren Realmrollen der Gruppe „Meine Gruppe“ bei.
   löschen, nur Mitgliedschaften beenden.
 - Mitglieder können ihr eigenes Guthaben nicht aufladen und sehen diese Option
   auch nicht.
+- Die **Art der Gruppe** geht vor die Rollen: In einer Gruppe ohne Guthaben
+  wirken `balance.read.self` und `ledger.correct` nicht, die Kasse fehlt; in
+  einer Light-Gruppe wirken zusätzlich Katalog-, Kauf-, Theken- und
+  Kiosk-Rechte sowie `ledger.read` nicht. Die Rollen behalten die Rechte, nach
+  einem Wechsel zurück gelten sie wieder. Ändern darf die Art, wer
+  `stammtisch.manage` hat. Siehe [Art der Gruppe](domains/stammtische.md#art-der-gruppe).
 - Der Vorstand darf IDs sehen, arbeitet in Formularen aber mit Namen.
 - Melden und Blockieren darf jede angemeldete Person, aber nur fremde Inhalte,
   die sie selbst sehen darf, und nur Personen, die sie kennt (gemeinsame

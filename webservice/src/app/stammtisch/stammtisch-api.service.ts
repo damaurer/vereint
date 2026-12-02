@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import type { Observable } from 'rxjs';
 import { API_BASE_PATH, ApiClient, ApiError, describeApiError } from '../api/api-client.service';
+import type { GroupFeature, GroupKind } from '../auth/auth.types';
 
 /** Eigene Mitgliedschaft (`GET /stammtische`), auch ohne gewählten Stammtisch abrufbar. */
 export interface StammtischMembershipDto {
@@ -10,6 +11,8 @@ export interface StammtischMembershipDto {
   boardRole: string | null;
   /** Version des Gruppenbilds; fehlt oder `null` = kein Bild. */
   imageVersion?: number | null;
+  /** Gruppenart; fehlt = `full`. */
+  kind?: GroupKind;
 }
 
 /** Der aktuell gewählte Stammtisch (`GET /stammtisch`). */
@@ -22,6 +25,10 @@ export interface StammtischDto {
   createdAt: string;
   /** Version des Gruppenbilds; fehlt oder `null` = kein Bild. */
   imageVersion?: number | null;
+  /** Gruppenart; fehlt = `full`. */
+  kind?: GroupKind;
+  /** Bereiche der Gruppenart; fehlt = alle. */
+  features?: GroupFeature[];
 }
 
 /** Antwort von `PUT /stammtisch/image`. */
@@ -83,11 +90,14 @@ export interface PlatformStammtischDto {
   storageBytes: number;
   /** Version des Gruppenbilds; fehlt oder `null` = kein Bild. */
   imageVersion?: number | null;
+  kind?: GroupKind;
 }
 
 export interface CreateStammtischRequest {
   name: string;
   adminEmail?: string;
+  /** Gruppenart; ohne Angabe `full`. */
+  kind?: GroupKind;
 }
 
 export interface UpdatePlatformStammtischRequest {
@@ -111,6 +121,8 @@ export interface SignupRequest {
   password: string;
   /** Zustimmung zu den AGB; der Fachservice speichert die gültige Fassung. */
   acceptTerms: boolean;
+  /** Gruppenart; ohne Angabe `full`. */
+  kind?: GroupKind;
 }
 
 export interface SignupResult {
@@ -141,8 +153,8 @@ export class StammtischApiService {
   }
 
   /** Eigenen Stammtisch eröffnen (angemeldet, AGB zugestimmt); höchstens drei je Person. */
-  createOwn(name: string): Observable<CreatedStammtischDto> {
-    return this.api.post<CreatedStammtischDto>('/stammtische', { name, acceptTerms: true });
+  createOwn(name: string, kind: GroupKind = 'full'): Observable<CreatedStammtischDto> {
+    return this.api.post<CreatedStammtischDto>('/stammtische', { name, acceptTerms: true, kind });
   }
 
   /** Stammtisch samt Konto eröffnen, ohne Anmeldung. Danach normal anmelden. */
@@ -156,6 +168,11 @@ export class StammtischApiService {
 
   rename(name: string): Observable<StammtischDto> {
     return this.api.put<StammtischDto>('/stammtisch', { name });
+  }
+
+  /** Gruppenart ändern (`stammtisch.manage`); blendet Bereiche aus oder ein, löscht nichts. */
+  changeKind(kind: GroupKind): Observable<StammtischDto> {
+    return this.api.put<StammtischDto>('/stammtisch/kind', { kind });
   }
 
   /** Gruppenbild hochladen (`stammtisch.manage`); Feld `file`, PNG, JPEG oder GIF. */

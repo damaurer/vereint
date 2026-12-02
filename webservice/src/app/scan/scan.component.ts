@@ -16,6 +16,7 @@ import { MemberApiService } from '../member/member-api.service';
 import { formatMoney } from '../member/member-format';
 import { BarcodeScannerComponent } from './barcode-scanner.component';
 import { CatalogPickerComponent } from './catalog-picker.component';
+import { injectGroupFeatures } from '../stammtisch/group-features';
 
 type Step =
   | 'scan'
@@ -272,18 +273,22 @@ export const UNDO_WINDOW_MS = 10 * 60 * 1000;
                       <dt>{{ 'scan.confirm.price' | t }}</dt>
                       <dd class="scan-price">{{ money(option.unitPrice, option.currency) }}</dd>
                     </div>
-                    <div>
-                      <dt>{{ 'scan.confirm.balanceNow' | t }}</dt>
-                      <dd>{{ money(p.creditBalance, p.balanceCurrency) }}</dd>
-                    </div>
-                    <div>
-                      <dt>{{ 'scan.confirm.balanceAfter' | t }}</dt>
-                      <dd [class.member-hint-error]="balanceAfterNegative()">
-                        {{ balanceAfter() }}
-                      </dd>
-                    </div>
+                    @if (group.has('credit')) {
+                      <div>
+                        <dt>{{ 'scan.confirm.balanceNow' | t }}</dt>
+                        <dd>{{ money(p.creditBalance, p.balanceCurrency) }}</dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'scan.confirm.balanceAfter' | t }}</dt>
+                        <dd [class.member-hint-error]="balanceAfterNegative()">
+                          {{ balanceAfter() }}
+                        </dd>
+                      </div>
+                    }
                   </dl>
-                  @if (balanceAfterNegative()) {
+                  @if (!group.has('credit')) {
+                    <p class="member-muted" data-testid="scan-record-only">{{ 'scan.confirm.recordOnlyHint' | t }}</p>
+                  } @else if (balanceAfterNegative()) {
                     <p class="member-hint member-hint-error">{{ 'scan.confirm.negative' | t }}</p>
                   }
                   @if (error()) {
@@ -292,7 +297,8 @@ export const UNDO_WINDOW_MS = 10 * 60 * 1000;
                   <div class="scan-actions">
                     <button type="button" class="member-button" (click)="pay()">
                       {{
-                        'scan.confirm.pay' | t: { price: money(option.unitPrice, option.currency) }
+                        (group.has('credit') ? 'scan.confirm.pay' : 'scan.confirm.record')
+                          | t: { price: money(option.unitPrice, option.currency) }
                       }}
                     </button>
                     <button
@@ -313,10 +319,12 @@ export const UNDO_WINDOW_MS = 10 * 60 * 1000;
           @case ('done') {
             @if (receipt(); as r) {
               <div class="scan-result" role="status">
-                <h2 class="member-subtitle">{{ 'scan.done.title' | t }}</h2>
+                <h2 class="member-subtitle">
+                  {{ (group.has('credit') ? 'scan.done.title' : 'scan.done.recordedTitle') | t }}
+                </h2>
                 <p>
                   {{
-                    'scan.done.message'
+                    (group.has('credit') ? 'scan.done.message' : 'scan.done.recordedMessage')
                       | t: { drink: preview()?.drinkName ?? '', price: money(r.amount, r.currency) }
                   }}
                 </p>
@@ -344,7 +352,9 @@ export const UNDO_WINDOW_MS = 10 * 60 * 1000;
                     </button>
                   }
                 </div>
-                <a routerLink="/wallet" class="scan-link">{{ 'scan.done.toWallet' | t }}</a>
+                @if (group.has('credit')) {
+                  <a routerLink="/wallet" class="scan-link">{{ 'scan.done.toWallet' | t }}</a>
+                }
               </div>
             }
           }
@@ -521,6 +531,7 @@ export const UNDO_WINDOW_MS = 10 * 60 * 1000;
 })
 export class ScanComponent implements OnDestroy {
   private readonly api = inject(MemberApiService);
+  protected readonly group = injectGroupFeatures();
 
   protected readonly step = signal<Step>('scan');
   protected readonly preview = signal<PurchasePreview | null>(null);

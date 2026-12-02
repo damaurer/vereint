@@ -79,9 +79,9 @@ class BarcodeScanRules(
      * Getränke, die das Mitglied aus dem Katalog wählen kann (Issue #122):
      * freigegeben, aktiv und mit Preis; nach Namen sortiert.
      */
-    fun payableCatalogDrinks(): List<DrinkCatalogEntity> =
+    fun payableCatalogDrinks(requirePrice: Boolean = true): List<DrinkCatalogEntity> =
         drinkCatalogRepository.findByStatusOrderByNameAsc(DrinkStatus.approved)
-            .filter { it.active && it.defaultPrice > BigDecimal.ZERO }
+            .filter { it.active && (!requirePrice || it.defaultPrice > BigDecimal.ZERO) }
 
     /** Freigegebenes, aktives Getränk aus dem Katalog der aktuellen Gruppe; sonst `null`. */
     fun catalogDrink(barcode: String): DrinkCatalogEntity? =

@@ -1,4 +1,5 @@
-import { AppContext, AuthSessionUser, UserRole } from '../auth/auth.types';
+import { AppContext, AuthSessionUser, GroupFeature, UserRole } from '../auth/auth.types';
+import { hasGroupFeature } from '../stammtisch/group-kind';
 import type { IconName } from '../ui/icons';
 
 /**
@@ -24,6 +25,8 @@ export interface NavItem {
   requiredPermissions?: string[];
   /** Vom Fachservice freigegebener App-Kontext im gewählten Stammtisch; geht vor `requiredRoles`. */
   requiredContext?: AppContext;
+  /** Bereich der Gruppenart (Guthaben, Getränke, Statistik); fehlt er der Gruppe, ist der Eintrag weg. */
+  requiredFeature?: GroupFeature;
 }
 
 /**
@@ -44,7 +47,7 @@ export const PRIMARY_NAV: readonly NavItem[] = [
   { id: 'home', labelKey: 'nav.items.home', icon: 'home', route: '/dashboard' },
   { id: 'events', labelKey: 'nav.items.events', icon: 'events', route: '/events' },
   { id: 'chat', labelKey: 'nav.items.chat', icon: 'chat', route: '/chat' },
-  { id: 'wallet', labelKey: 'nav.items.wallet', icon: 'wallet', route: '/wallet' },
+  { id: 'wallet', labelKey: 'nav.items.wallet', icon: 'wallet', route: '/wallet', requiredFeature: 'credit' },
 ];
 
 /**
@@ -55,16 +58,17 @@ export const SECONDARY_NAV: readonly NavItem[] = [
   { id: 'moments', labelKey: 'nav.items.moments', icon: 'moments', route: '/moments' },
   { id: 'calendar', labelKey: 'nav.items.calendar', icon: 'calendar', route: '/kalender' },
   { id: 'friends', labelKey: 'nav.items.friends', icon: 'friends', route: '/freunde' },
-  { id: 'scan', labelKey: 'nav.items.scan', icon: 'camera', route: '/scan' },
-  { id: 'purchases', labelKey: 'nav.items.purchases', icon: 'receipt', route: '/purchases' },
+  { id: 'scan', labelKey: 'nav.items.scan', icon: 'camera', route: '/scan', requiredFeature: 'drinks' },
+  { id: 'purchases', labelKey: 'nav.items.purchases', icon: 'receipt', route: '/purchases', requiredFeature: 'credit' },
   { id: 'notifications', labelKey: 'nav.items.notifications', icon: 'bell', route: '/notifications' },
-  { id: 'catalog', labelKey: 'nav.items.catalog', icon: 'catalog', route: '/catalog' },
-  { id: 'sublists', labelKey: 'nav.items.sublists', icon: 'lists', route: '/sublists' },
+  { id: 'catalog', labelKey: 'nav.items.catalog', icon: 'catalog', route: '/catalog', requiredFeature: 'drinks' },
+  { id: 'sublists', labelKey: 'nav.items.sublists', icon: 'lists', route: '/sublists', requiredFeature: 'drinks' },
   {
     id: 'statistik',
     labelKey: 'nav.items.statistik',
     icon: 'stats',
     route: '/statistik',
+    requiredFeature: 'statistics',
   },
   {
     id: 'meine-statistik',
@@ -96,6 +100,7 @@ export const PANEL_NAV: readonly NavItem[] = [
     route: '/board/treasury',
     requiredRoles: ['board', 'admin'],
     requiredContext: 'boardTreasury',
+    requiredFeature: 'credit',
   },
   {
     id: 'communications',
@@ -119,6 +124,7 @@ export const PANEL_NAV: readonly NavItem[] = [
     icon: 'tally',
     route: '/tablet',
     requiredPermissions: [TABLET_PERMISSION],
+    requiredFeature: 'drinks',
   },
 ];
 
@@ -157,6 +163,7 @@ const ALL_NAV: readonly NavItem[] = [...PRIMARY_NAV, ...SECONDARY_NAV, ...PANEL_
 export function isNavItemVisible(item: NavItem, session: AuthSessionUser | null): boolean {
   const hasRequirements = Boolean(item.requiredRoles || item.requiredPermissions);
   if (!session) return !hasRequirements;
+  if (item.requiredFeature && !hasGroupFeature(session, item.requiredFeature)) return false;
 
   if (item.requiredContext && session.appContexts) {
     if (!session.appContexts.includes(item.requiredContext)) return false;
@@ -181,9 +188,15 @@ export function filterNavItems(
   return items.filter((item) => isNavItemVisible(item, session));
 }
 
-/** Sichtbare primäre Navigationseinträge. */
+/**
+ * Sichtbare primäre Navigationseinträge. Hat die Gruppe kein Guthaben
+ * (Gruppe ohne Guthaben, Light-Gruppe), rückt *Moments* auf den vierten Platz.
+ */
 export function buildPrimaryNav(session: AuthSessionUser | null): NavItem[] {
-  return filterNavItems(PRIMARY_NAV, session);
+  const primary = filterNavItems(PRIMARY_NAV, session);
+  if (primary.some((item) => item.id === 'wallet')) return primary;
+  const moments = SECONDARY_NAV.find((item) => item.id === 'moments');
+  return moments && isNavItemVisible(moments, session) ? [...primary, moments] : primary;
 }
 
 /** Sichtbare rollenspezifische Panel-Einträge. */
@@ -193,7 +206,10 @@ export function buildPanelNav(session: AuthSessionUser | null): NavItem[] {
 
 /** Alle sichtbaren Einträge außer den primären (Inhalt des „Mehr“-Sheets). */
 export function buildMoreNav(session: AuthSessionUser | null): NavItem[] {
-  return [...filterNavItems(SECONDARY_NAV, session), ...filterNavItems(PANEL_NAV, session)];
+  const primary = new Set(buildPrimaryNav(session).map((item) => item.id));
+  return [...filterNavItems(SECONDARY_NAV, session), ...filterNavItems(PANEL_NAV, session)].filter(
+    (item) => !primary.has(item.id),
+  );
 }
 
 /**

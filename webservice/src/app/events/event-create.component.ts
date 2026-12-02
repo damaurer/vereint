@@ -11,6 +11,7 @@ import { REMINDER_HOUR_OPTIONS, localInputToIso, reminderLabelKey } from './even
 import { MemberPickerComponent } from './member-picker.component';
 import { RecurrenceEditorComponent } from './recurrence-editor.component';
 import { emptyRecurrence, toRecurrencePayload } from './recurrence';
+import { injectGroupFeatures } from '../stammtisch/group-features';
 
 /** Wann Eingeladene benachrichtigt werden. */
 export type InvitationTiming = 'onPublish' | 'at';
@@ -100,13 +101,15 @@ export type InvitationTiming = 'onPublish' | 'at';
             </select>
           </label>
 
-          <label class="create-field create-check">
-            <input type="checkbox" name="statisticsEnabled" data-testid="event-statistics-switch" [(ngModel)]="form.statisticsEnabled" />
-            <span>
-              {{ 'events.statistics.switch' | t }}<br />
-              <small>{{ 'events.statistics.hint' | t }}</small>
-            </span>
-          </label>
+          @if (group.has('statistics')) {
+            <label class="create-field create-check">
+              <input type="checkbox" name="statisticsEnabled" data-testid="event-statistics-switch" [(ngModel)]="form.statisticsEnabled" />
+              <span>
+                {{ 'events.statistics.switch' | t }}<br />
+                <small>{{ 'events.statistics.hint' | t }}</small>
+              </span>
+            </label>
+          }
 
           @if (error(); as message) {
             <p class="create-error" role="alert">{{ message }}</p>
@@ -214,6 +217,7 @@ export type InvitationTiming = 'onPublish' | 'at';
 export class EventCreateComponent implements OnInit {
   private readonly api = inject(MemberApiService);
   private readonly router = inject(Router);
+  protected readonly group = injectGroupFeatures();
 
   protected readonly directory = signal<DirectoryMember[]>([]);
   protected readonly directoryError = signal<string | null>(null);

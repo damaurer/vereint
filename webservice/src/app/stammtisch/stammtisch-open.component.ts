@@ -10,6 +10,8 @@ import { describeInviteError } from '../invites/member-invites-api.service';
 import { LegalLinksComponent } from '../legal/legal-links.component';
 import { TermsConsentComponent } from '../legal/terms-consent.component';
 import { StammtischApiService, apiErrorText } from './stammtisch-api.service';
+import { GroupKindPickerComponent } from './group-kind-picker.component';
+import type { GroupKind } from '../auth/auth.types';
 
 type OpenState = 'checking' | 'signup' | 'create' | 'done';
 
@@ -33,7 +35,7 @@ const AFTER_OPEN_ROUTE = '/gruppe';
  */
 @Component({
   selector: 'app-stammtisch-open',
-  imports: [FormsModule, RouterLink, TranslatePipe, TermsConsentComponent, LegalLinksComponent],
+  imports: [FormsModule, RouterLink, TranslatePipe, TermsConsentComponent, LegalLinksComponent, GroupKindPickerComponent],
   styleUrl: '../auth/auth-status.component.css',
   template: `
     <div class="vereint-shell">
@@ -77,6 +79,7 @@ const AFTER_OPEN_ROUTE = '/gruppe';
                     <span>{{ 'stammtisch.open.name' | t }}</span>
                     <input name="stammtischName" required [attr.maxlength]="maxNameLength" [(ngModel)]="stammtischName" />
                   </label>
+                  <vereint-group-kind-picker name="createKind" [(value)]="kind" />
 
                   <app-terms-consent [(accepted)]="acceptTerms" />
 
@@ -104,6 +107,7 @@ const AFTER_OPEN_ROUTE = '/gruppe';
                     <span>{{ 'stammtisch.open.name' | t }}</span>
                     <input name="stammtischName" required [attr.maxlength]="maxNameLength" [(ngModel)]="stammtischName" />
                   </label>
+                  <vereint-group-kind-picker name="signupKind" [(value)]="kind" />
                   <label class="member-field">
                     <span>{{ 'auth.register.firstName' | t }}</span>
                     <input name="firstName" autocomplete="given-name" required maxlength="100" [(ngModel)]="firstName" />
@@ -229,6 +233,8 @@ export class StammtischOpenComponent {
   protected readonly openedName = signal('');
 
   protected stammtischName = '';
+  /** Gruppenart der neuen Gruppe; Standard ist die volle Gruppe. */
+  protected readonly kind = signal<GroupKind>('full');
   protected firstName = '';
   protected lastName = '';
   protected email = '';
@@ -281,7 +287,7 @@ export class StammtischOpenComponent {
     this.error.set(null);
     this.submitting.set(true);
     this.api
-      .signup({ stammtischName, firstName, lastName, email, password: this.password, acceptTerms: true })
+      .signup({ stammtischName, firstName, lastName, email, password: this.password, acceptTerms: true, kind: this.kind() })
       .subscribe({
       next: (result) => {
         this.submitting.set(false);
@@ -313,7 +319,7 @@ export class StammtischOpenComponent {
 
     this.error.set(null);
     this.submitting.set(true);
-    this.api.createOwn(name).subscribe({
+    this.api.createOwn(name, this.kind()).subscribe({
       next: async (created) => {
         const ok = await this.auth.selectStammtisch(created.id);
         if (!ok) {

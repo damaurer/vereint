@@ -225,6 +225,8 @@ Ein Guthaben kann auch ins Minus gehen. Dann bitte zeitnah beim Kassenwart ausgl
 
 <br clear="right">
 
+**Gruppen ohne Guthaben**: Hat deine Gruppe die Art **Ohne Guthaben**, gibt es kein Guthaben, keine Käufe-Liste und keine Runden. Auf der Startseite steht stattdessen **Getränke erfassen**: Scannen oder Auswählen bucht beim Event nur einen Strich (ohne Abbuchung), sonst landet das Getränk mit **Nur in die Statistik** in der Statistik. In einer **Light**-Gruppe gibt es nur Chat, Events und Moments; Guthaben, Getränke und Statistik fehlen dort ganz.
+
 ## Getränk selbst bezahlen
 
 Steht keine Theke bereit, etwa am Kühlschrank, bezahlst du ein Getränk selbst mit deinem Guthaben. Du scannst den Strichcode oder wählst das Getränk aus dem Getränkekatalog (siehe [Aus dem Katalog wählen](#aus-dem-katalog-wählen)). Was danach passiert, hängt davon ab, ob du gerade bei einem Event bist:

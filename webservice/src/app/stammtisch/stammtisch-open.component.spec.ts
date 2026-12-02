@@ -133,6 +133,7 @@ describe('StammtischOpenComponent', () => {
       email: 'anna@example.org',
       password: 'sehr-geheimes-passwort',
       acceptTerms: true,
+      kind: 'full',
     });
     expect(cmp.state()).toBe('done');
     expect(cmp.password).toBe('');
@@ -185,7 +186,7 @@ describe('StammtischOpenComponent', () => {
     cmp.create();
 
     await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith('/gruppe'));
-    expect(api.createOwn).toHaveBeenCalledWith('Eberstammtisch');
+    expect(api.createOwn).toHaveBeenCalledWith('Eberstammtisch', 'full');
     expect(auth.selectStammtisch).toHaveBeenCalledWith('st-new');
     expect(auth.getSession).toHaveBeenLastCalledWith(true);
   });
