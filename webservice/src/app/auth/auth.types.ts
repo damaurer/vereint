@@ -100,13 +100,25 @@ export interface StammtischMembership {
   boardRole?: BoardRole | null;
   /** Version des Gruppenbilds; fehlt oder `null` = kein Bild. */
   imageVersion?: number | null;
+  /** Gruppenart; fehlt = `full`. */
+  kind?: GroupKind;
 }
+
+/** Art einer Gruppe: alles, ohne Guthaben oder nur Chat, Events und Moments. */
+export type GroupKind = 'full' | 'noCredit' | 'light';
+
+/** Bereiche, die eine Gruppenart ein- oder ausblendet. */
+export type GroupFeature = 'credit' | 'drinks' | 'statistics';
 
 export interface StammtischRef {
   id: string;
   name: string;
   /** Version des Gruppenbilds; fehlt oder `null` = kein Bild. */
   imageVersion?: number | null;
+  /** Gruppenart; fehlt = `full`. */
+  kind?: GroupKind;
+  /** Bereiche der Gruppenart; fehlt = alle. */
+  features?: GroupFeature[];
 }
 
 export interface AuthMeResponse {

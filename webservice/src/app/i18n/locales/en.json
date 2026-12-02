@@ -79,7 +79,10 @@
       "statementShort": "Statement",
       "book": "Book",
       "statEventsHint": "this month",
-      "statEntriesHint": "in total"
+      "statEntriesHint": "in total",
+      "recordHeading": "Record drinks",
+      "recordHint": "This group has no credit. Drinks are only recorded, nothing is charged.",
+      "record": "Record"
     },
     "events": {
       "eyebrow": "Member",
@@ -2445,7 +2448,9 @@
       "balanceAfter": "Credit afterwards",
       "negative": "This takes your credit below zero. Please top it up with the board.",
       "pay": "Pay {price}",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "record": "Record",
+      "recordOnlyHint": "This group has no credit: the drink is only recorded, nothing is charged."
     },
     "paying": "Paying …",
     "done": {
@@ -2455,7 +2460,9 @@
       "undo": "Undo",
       "next": "Scan next drink",
       "toWallet": "Go to credit",
-      "noStatistics": "The purchase counts in no statistics."
+      "noStatistics": "The purchase counts in no statistics.",
+      "recordedTitle": "Recorded",
+      "recordedMessage": "{drink} was recorded."
     },
     "undone": {
       "title": "Purchase undone",
@@ -2665,6 +2672,24 @@
       "title": "Data export",
       "hint": "All data of this group as a JSON file.",
       "button": "Export data"
+    },
+    "kind": {
+      "label": "Kind of group",
+      "title": "Kind of group",
+      "changeHint": "Decides which areas the group has. Changing it deletes nothing: credit, bookings, catalogue and statistics stay stored and come back when you switch back.",
+      "changed": "The kind of group has been changed.",
+      "full": {
+        "title": "With credit",
+        "desc": "Everything: events, chat, moments, drinks, tally sheet, credit, payments, rounds and statistics."
+      },
+      "noCredit": {
+        "title": "Without credit",
+        "desc": "Everything except credit, payments and rounds. Drinks are still recorded (tally sheet, scanning) and count in the statistics."
+      },
+      "light": {
+        "title": "Light",
+        "desc": "Only chat, events and moments. No drinks, tally sheet, credit or statistics."
+      }
     }
   },
   "legal": {

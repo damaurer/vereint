@@ -145,7 +145,7 @@ class StatisticsService(
     private fun recording(caller: UserEntity): StatisticsRecordingDto = StatisticsRecordingDto(
         userEnabled = caller.statisticsEnabled,
         groupEnabled = TenantContext.stammtischId()?.let { id ->
-            stammtischRepository.findById(id).map { it.statisticsEnabled }.orElse(false)
+            stammtischRepository.findById(id).map { it.recordsStatistics }.orElse(false)
         } ?: false
     )
 

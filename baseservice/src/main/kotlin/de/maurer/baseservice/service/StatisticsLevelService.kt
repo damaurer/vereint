@@ -350,7 +350,7 @@ class StatisticsLevelService(
         )
 
     private fun groupEnabled(stammtischId: UUID?): Boolean =
-        stammtischId != null && stammtischRepository.findById(stammtischId).map { it.statisticsEnabled }.orElse(false)
+        stammtischId != null && stammtischRepository.findById(stammtischId).map { it.recordsStatistics }.orElse(false)
 
     /** Runden zählen je Vorgang, alle anderen Funktionen nach Menge. */
     private fun count(feature: Any?, records: Any?, quantity: Any?): Int =

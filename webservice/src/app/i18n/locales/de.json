@@ -79,7 +79,10 @@
       "statementShort": "Kontoauszug",
       "book": "Buchen",
       "statEventsHint": "diesen Monat",
-      "statEntriesHint": "insgesamt"
+      "statEntriesHint": "insgesamt",
+      "recordHeading": "Getränke erfassen",
+      "recordHint": "Diese Gruppe hat kein Guthaben. Getrunkenes wird nur erfasst, abgebucht wird nichts.",
+      "record": "Erfassen"
     },
     "events": {
       "eyebrow": "Mitglied",
@@ -2412,7 +2415,9 @@
       "balanceAfter": "Guthaben danach",
       "negative": "Dein Guthaben geht damit ins Minus. Bitte lade es beim Vorstand wieder auf.",
       "pay": "{price} bezahlen",
-      "cancel": "Abbrechen"
+      "cancel": "Abbrechen",
+      "record": "Erfassen",
+      "recordOnlyHint": "Diese Gruppe hat kein Guthaben: Das Getränk wird nur erfasst, abgebucht wird nichts."
     },
     "paying": "Wird bezahlt …",
     "done": {
@@ -2422,7 +2427,9 @@
       "undo": "Rückgängig",
       "next": "Nächstes Getränk scannen",
       "toWallet": "Zum Guthaben",
-      "noStatistics": "Der Kauf zählt in keiner Statistik."
+      "noStatistics": "Der Kauf zählt in keiner Statistik.",
+      "recordedTitle": "Erfasst",
+      "recordedMessage": "{drink} wurde erfasst."
     },
     "undone": {
       "title": "Kauf zurückgenommen",
@@ -2632,6 +2639,24 @@
       "title": "Datenexport",
       "hint": "Alle Daten dieser Gruppe als JSON-Datei.",
       "button": "Daten exportieren"
+    },
+    "kind": {
+      "label": "Art der Gruppe",
+      "title": "Art der Gruppe",
+      "changeHint": "Bestimmt, welche Bereiche die Gruppe hat. Ein Wechsel löscht nichts: Guthaben, Buchungen, Katalog und Statistik bleiben gespeichert und sind nach einem Wechsel zurück wieder da.",
+      "changed": "Die Art der Gruppe ist geändert.",
+      "full": {
+        "title": "Mit Guthaben",
+        "desc": "Alles: Events, Chat, Moments, Getränke, Strichliste, Guthaben, Bezahlen, Runden und Statistik."
+      },
+      "noCredit": {
+        "title": "Ohne Guthaben",
+        "desc": "Alles außer Guthaben, Bezahlen und Runden. Getränke werden weiter erfasst (Strichliste, Scannen) und zählen in der Statistik."
+      },
+      "light": {
+        "title": "Light",
+        "desc": "Nur Chat, Events und Moments. Ohne Getränke, Strichliste, Guthaben und Statistik."
+      }
     }
   },
   "legal": {

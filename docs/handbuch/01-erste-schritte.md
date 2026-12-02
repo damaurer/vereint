@@ -120,6 +120,7 @@ Jede Person kann selbst eine Gruppe gründen und ist dann ihr Admin. Den Weg dor
 In beiden Fällen gilt:
 
 - Vereint ist kostenlos, ohne Grenzen für Mitglieder oder Speicher.
+- Unter **Art der Gruppe** wählst du **Mit Guthaben** (alles), **Ohne Guthaben** (alles außer Guthaben und Bezahlen, Getränke werden nur erfasst) oder **Light** (nur Chat, Events und Moments). Ändern lässt sich das später in den [Gruppeneinstellungen](04-administration.md#gruppeneinstellungen).
 - Nach der Anmeldung landest du in den **Gruppeneinstellungen**. Mitglieder lädst du per Einladungslink ein (siehe [Neue Mitglieder einladen](04-administration.md#neue-mitglieder-einladen)).
 - Pro Person sind höchstens drei eigene Gruppen möglich.
 - Hat der Betreiber das Eröffnen abgeschaltet, meldet Vereint „Die Registrierung ist gerade nicht möglich“. In eine bestehende Gruppe kommst du dann weiter per Einladungslink.

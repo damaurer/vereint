@@ -73,6 +73,8 @@ Unter **Mehr → Gruppeneinstellungen** (am Rechner links unter **Mein Konto**) 
 
 Name und Bild ändern darf, wer das Recht `stammtisch.manage` hat. Beim Eröffnen einer Gruppe ist das die eröffnende Person.
 
+**Art der Gruppe**: Wähle **Mit Guthaben** (alles), **Ohne Guthaben** (alles außer Guthaben, Kasse, Bezahlen und Runden; Getränke werden weiter an der Strichliste und per Scan erfasst und zählen in der Statistik) oder **Light** (nur Chat, Events und Moments) und tippe **Speichern**. Die App blendet danach die Bereiche aus, die die Gruppe nicht hat. Ohne Guthaben steht in der Leiste unten **Moments** statt **Guthaben**. Beim Wechsel wird nichts gelöscht: Guthaben, Buchungen, Katalog und Statistik bleiben gespeichert und sind wieder da, sobald du zurückwechselst. Auch das darf, wer `stammtisch.manage` hat.
+
 ## Rollen & Berechtigungen
 
 <img src="bilder/a-rollen.png" alt="Rollen und Berechtigungen" width="720">

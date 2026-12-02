@@ -70,6 +70,7 @@ class StammtischExportService(
                 "stammtisch" to mapOf(
                     "id" to stammtisch.id,
                     "name" to stammtisch.name,
+                    "kind" to stammtisch.kind.name,
                     "createdAt" to stammtisch.createdAt
                 ),
                 "roles" to roleRepository.findAll().sortedBy { it.sortOrder }.map {

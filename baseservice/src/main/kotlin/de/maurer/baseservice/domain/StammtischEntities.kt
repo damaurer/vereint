@@ -46,6 +46,11 @@ class StammtischEntity(
     @Column(name = "statistics_enabled", nullable = false)
     var statisticsEnabled: Boolean = true,
 
+    /** Gruppenart: welche Bereiche die Gruppe hat (siehe [GroupKind]). */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "kind", length = 16, nullable = false)
+    var kind: GroupKind = GroupKind.DEFAULT,
+
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     var createdAt: Instant = Instant.now(),
@@ -57,7 +62,11 @@ class StammtischEntity(
     @Version
     @Column(name = "version", nullable = false)
     var version: Long = 0
-)
+) {
+    /** Erfasst die Gruppe Statistik? Aus, wenn der Schalter aus ist oder die Gruppenart keine Statistik hat. */
+    val recordsStatistics: Boolean
+        get() = statisticsEnabled && kind.has(GroupFeature.statistics)
+}
 
 /**
  * Mitgliedschaft einer Person in einem Stammtisch. Ein Konto kann in beliebig

@@ -18,8 +18,24 @@ Anleitungen im [Benutzerhandbuch](handbuch/README.md).
   eigene Gruppen pro Person.
   Der Betreiber schaltet das Eröffnen bewusst ein (`SIGNUP_ENABLED=true`,
   standardmäßig aus); Einladungslinks funktionieren auch ohne.
-- *Gruppeneinstellungen*: Name und Bild der Gruppe, Rollen und Berechtigungen,
-  Datenexport, Gruppe verlassen.
+- *Gruppeneinstellungen*: Name und Bild der Gruppe, Art der Gruppe, Rollen und
+  Berechtigungen, Datenexport, Gruppe verlassen.
+- **Art der Gruppe** (beim Eröffnen, beim Anlegen unter `/plattform` und später in
+  den Gruppeneinstellungen mit `stammtisch.manage` wählbar):
+  - *Mit Guthaben* (Standard, alle bisherigen Gruppen): alles.
+  - *Ohne Guthaben*: alles außer Guthaben, Kasse, Bezahlen und Runden.
+    Getränke werden weiter erfasst: Striche am Thekenterminal und Scannen bzw.
+    Auswahl aus dem Katalog im Event buchen nur Umsatz (`revenueOnly`) und
+    nichts vom Guthaben, außerhalb eines Events gibt es nur *Nur in die
+    Statistik*. Alles zählt in der Statistik.
+  - *Light*: nur Chat, Events und Moments (dazu Mitglieder, Einladungen,
+    Mitteilungen, Kalender und Freunde). Kein Katalog, keine Strichliste,
+    kein Guthaben, keine Statistik (es wird auch nichts erfasst).
+  - Die Navigation blendet fehlende Bereiche aus; ohne Guthaben steht unten
+    *Moments* statt *Guthaben*. Der Fachservice sperrt die Endpunkte mit
+    `403 group_feature_disabled`. Ein Wechsel der Art löscht nichts: Guthaben,
+    Buchungen, Katalog und Statistik bleiben gespeichert und sind nach einem
+    Wechsel zurück wieder da. Der Wechsel steht im Protokoll.
 - Die Plattform-Administration (Vereint-Team) legt unter `/plattform` Gruppen an,
   und archiviert sie.
 - Details: [docs/domains/stammtische.md](domains/stammtische.md)

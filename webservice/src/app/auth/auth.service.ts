@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { Subject } from 'rxjs';
 import { translate } from '../i18n/i18n.service';
 import { AuthMeResponse, AuthSessionUser } from './auth.types';
 import { clearChatOutbox } from '../chat/chat-outbox-storage';
@@ -16,6 +17,13 @@ import { clearChatOutbox } from '../chat/chat-outbox-storage';
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   constructor(@Inject(PLATFORM_ID) private readonly platformId: object) {}
+
+  /**
+   * Meldet eine frisch geladene Session (`getSession(true)`), etwa nach dem
+   * Umbenennen der Gruppe oder dem Wechsel der Gruppenart. Die Shell passt
+   * damit Navigation und Gruppennamen an, ohne neu zu laden.
+   */
+  readonly sessionRefreshed = new Subject<AuthSessionUser | null>();
 
   /**
    * Kurzlebiger Cache der laufenden Sessionabfrage. Guards und Navigation lesen
@@ -100,6 +108,9 @@ export class AuthService {
     if (!this.isAvailable()) return Promise.resolve(null);
     if (force || !this.sessionRequest) {
       this.sessionRequest = this.loadSession().catch(() => null);
+      if (force) {
+        void this.sessionRequest.then((session) => this.sessionRefreshed.next(session));
+      }
     }
     return this.sessionRequest;
   }

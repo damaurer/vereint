@@ -5,6 +5,8 @@ import { TranslatePipe, translate } from '../i18n';
 import { formatDateTime } from '../member/member-format';
 import { StateComponent } from '../ui/state.component';
 import { GroupAvatarComponent } from './group-avatar.component';
+import { GroupKindPickerComponent } from './group-kind-picker.component';
+import type { GroupKind } from '../auth/auth.types';
 import { formatBytes } from './group-format';
 import { StammtischApiService, apiErrorText, type PlatformStammtischDto } from './stammtisch-api.service';
 
@@ -15,7 +17,7 @@ import { StammtischApiService, apiErrorText, type PlatformStammtischDto } from '
  */
 @Component({
   selector: 'app-platform',
-  imports: [FormsModule, RouterLink, TranslatePipe, StateComponent, GroupAvatarComponent],
+  imports: [FormsModule, RouterLink, TranslatePipe, StateComponent, GroupAvatarComponent, GroupKindPickerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './stammtisch.css',
   template: `
@@ -40,6 +42,7 @@ import { StammtischApiService, apiErrorText, type PlatformStammtischDto } from '
             </label>
           </div>
           <p class="member-hint member-muted">{{ 'stammtisch.platform.adminEmailHint' | t }}</p>
+          <vereint-group-kind-picker name="platformKind" [(value)]="newKind" />
           <div class="st-actions">
             <button type="submit" class="member-button" [disabled]="busy() || !newName.trim()">
               {{ 'stammtisch.platform.create' | t }}
@@ -89,6 +92,9 @@ import { StammtischApiService, apiErrorText, type PlatformStammtischDto } from '
                         @if (item.archived) {
                           <span class="st-badge">{{ 'stammtisch.platform.archived' | t }}</span>
                         }
+                        @if (item.kind && item.kind !== 'full') {
+                          <span class="st-badge">{{ 'stammtisch.kind.' + item.kind + '.title' | t }}</span>
+                        }
                       </span>
                       <span class="member-list-meta">
                         {{ 'stammtisch.platform.members' | t: { count: item.memberCount } }} ·
@@ -131,6 +137,7 @@ export class PlatformComponent implements OnInit {
 
   protected newName = '';
   protected adminEmail = '';
+  protected readonly newKind = signal<GroupKind>('full');
   protected editName = '';
 
   ngOnInit(): void {
@@ -157,11 +164,12 @@ export class PlatformComponent implements OnInit {
     if (!name || this.busy()) return;
     const adminEmail = this.adminEmail.trim();
     this.start();
-    this.api.platformCreate({ name, ...(adminEmail ? { adminEmail } : {}) }).subscribe({
+    this.api.platformCreate({ name, kind: this.newKind(), ...(adminEmail ? { adminEmail } : {}) }).subscribe({
       next: (created) => {
         this.busy.set(false);
         this.newName = '';
         this.adminEmail = '';
+        this.newKind.set('full');
         this.info.set(translate('stammtisch.platform.created', { name: created.name }));
         this.reload();
       },
