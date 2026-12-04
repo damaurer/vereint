@@ -63,7 +63,8 @@ class TabletRecorderService(
     private val ledgerService: LedgerService,
     private val ledgerEntryRepository: LedgerEntryRepository,
     private val tallyCategoryRepository: TallyCategoryRepository,
-    private val roundService: RoundService
+    private val roundService: RoundService,
+    private val drinkStock: DrinkStockService
 ) {
 
     @Transactional(readOnly = true)
@@ -104,6 +105,7 @@ class TabletRecorderService(
         val tabletDrinks = eventDrinkRepository.findByEventId(eventId)
             .filter { it.tabletEnabled }
             .sortedBy { it.drink?.name?.lowercase().orEmpty() }
+        val stock = drinkStock.stockOf(tabletDrinks.mapNotNull { it.drink?.id })
         val columns = tallyCategoryRepository.findByArchivedFalseOrderBySortOrderAscNameAsc().map { category ->
             TabletBoardColumnDto(
                 categoryId = category.id.toString(),
@@ -112,7 +114,13 @@ class TabletRecorderService(
                 currency = category.currency,
                 drinks = tabletDrinks
                     .filter { EventDrinkPricing.activeCategory(it)?.id == category.id }
-                    .map { TabletBoardDrinkDto(eventDrinkId = it.id.toString(), drinkName = it.drink?.name.orEmpty()) }
+                    .map {
+                        TabletBoardDrinkDto(
+                            eventDrinkId = it.id.toString(),
+                            drinkName = it.drink?.name.orEmpty(),
+                            stock = it.drink?.id?.let { id -> stock[id] }
+                        )
+                    }
             )
         }
 
@@ -386,7 +394,8 @@ class TabletRecorderService(
             updatedAt = eventDrink.updatedAt,
             effectivePrice = EventDrinkPricing.resolve(eventDrink).unitPrice,
             tallyCategoryId = EventDrinkPricing.activeCategory(eventDrink)?.id?.toString(),
-            tallyCategoryName = EventDrinkPricing.activeCategory(eventDrink)?.name
+            tallyCategoryName = EventDrinkPricing.activeCategory(eventDrink)?.name,
+            stock = drink?.let { drinkStock.stockOf(listOf(it.id))[it.id] }
         )
     }
 

@@ -21,6 +21,8 @@ export interface DrinkSummaryDto {
   tallyCategoryId?: string | null;
   tallyCategoryName?: string | null;
   tallyCategoryPrice?: number | null;
+  /** Flaschen auf Lager; `null`/fehlt = unbegrenzt, `0` = ausverkauft. */
+  stock?: number | null;
 }
 
 export interface DrinkDto {
@@ -49,6 +51,8 @@ export interface DrinkDto {
   tallyCategoryId?: string | null;
   tallyCategoryName?: string | null;
   tallyCategoryPrice?: number | null;
+  /** Flaschen auf Lager; `null`/fehlt = unbegrenzt, `0` = ausverkauft. */
+  stock?: number | null;
 }
 
 /** Getränk, das einer Strich-Kategorie zugeordnet ist. */
@@ -243,6 +247,11 @@ export class CatalogApiService {
   }
 
   /** Ordnet ein Getränk einer Strich-Kategorie zu (`''` = ohne Kategorie). */
+  /** Bestand setzen (`PUT /drinks/{id}/stock`); `null` = nicht zählen (unbegrenzt). */
+  setStock(drinkId: string, quantity: number | null): Observable<{ drinkId: string; quantity: number | null }> {
+    return this.api.put<{ drinkId: string; quantity: number | null }>(`/drinks/${encodeURIComponent(drinkId)}/stock`, { quantity });
+  }
+
   assignTallyCategory(drinkId: string, tallyCategoryId: string): Observable<DrinkDto> {
     return this.api.put<DrinkDto>(`/drinks/${encodeURIComponent(drinkId)}`, { tallyCategoryId });
   }

@@ -70,5 +70,7 @@ data class EventDrinkDto(
     /** Preis, der im Event wirklich gilt: Kategoriepreis > Event-Preis > Getränkepreis. */
     val effectivePrice: BigDecimal = price,
     val tallyCategoryId: String? = null,
-    val tallyCategoryName: String? = null
+    val tallyCategoryName: String? = null,
+    /** Flaschen auf Lager; `null` = unbegrenzt, `0` = ausverkauft. */
+    val stock: Int? = null
 )

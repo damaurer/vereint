@@ -87,7 +87,8 @@ class EventDrinkServiceTest {
             drinkSublistRepository,
             drinkSublistItemRepository,
             StammtischTestSupport.access(userRoleRepository),
-            userService
+            userService,
+            org.mockito.Mockito.mock(de.maurer.baseservice.service.DrinkStockService::class.java)
         )
         `when`(userRoleRepository.findByIdUserId(any(UUID::class.java) ?: ownerId)).thenReturn(emptyList())
         `when`(eventDrinkRepository.findByEventId(any(UUID::class.java) ?: eventId)).thenReturn(emptyList())

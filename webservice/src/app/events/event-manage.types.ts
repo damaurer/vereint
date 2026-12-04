@@ -64,6 +64,8 @@ export interface EventDrink {
   effectivePrice?: string;
   tallyCategoryId?: string | null;
   tallyCategoryName?: string | null;
+  /** Flaschen auf Lager; `null`/fehlt = unbegrenzt, `0` = ausverkauft. */
+  stock?: number | null;
 }
 
 /** Hinzufügen eines Eventgetränks (`POST /events/{id}/drinks`). */

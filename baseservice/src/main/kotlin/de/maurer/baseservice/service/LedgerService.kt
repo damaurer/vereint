@@ -56,7 +56,8 @@ class LedgerService(
     private val snapshots: LedgerSnapshots,
     private val notes: LedgerNotes,
     private val statisticsRecorder: StatisticsRecorder,
-    private val scanRules: BarcodeScanRules
+    private val scanRules: BarcodeScanRules,
+    private val drinkStock: DrinkStockService
 ) {
 
     /**
@@ -544,7 +545,9 @@ class LedgerService(
     fun listPayableDrinks(principal: UserPrincipal): List<PurchasableDrinkDto> {
         val caller = userService.getOrCreateUser(principal)
         requireMember(caller, principal)
-        return scanRules.payableCatalogDrinks(requirePrice = access.hasFeature(GroupFeature.credit)).map {
+        val drinks = scanRules.payableCatalogDrinks(requirePrice = access.hasFeature(GroupFeature.credit))
+        val stock = drinkStock.stockOf(drinks.map { it.id })
+        return drinks.map {
             PurchasableDrinkDto(
                 id = it.id.toString(),
                 name = it.name,
@@ -552,7 +555,8 @@ class LedgerService(
                 imageReference = it.imageReference,
                 unitPrice = it.defaultPrice.setScale(2),
                 currency = normalizeCurrency(it.currency),
-                volumeMl = it.volumeMl
+                volumeMl = it.volumeMl,
+                stock = stock[it.id]
             )
         }
     }
@@ -872,6 +876,15 @@ class LedgerService(
                 Msg("error.idempotency.conflict", cmd.key),
                 ErrorCode.IDEMPOTENCY_CONFLICT
             )
+        }
+
+        // Getränkebestand: Kauf zieht eine Flasche ab (bei 0 abgelehnt), Gegenbuchung legt sie zurück.
+        val stockDrink = cmd.drink
+        if (stockDrink != null) {
+            when {
+                cmd.entryType == LedgerEntryType.purchase -> drinkStock.take(stockDrink)
+                cmd.reversesEntry?.entryType == LedgerEntryType.purchase -> drinkStock.giveBack(stockDrink)
+            }
         }
 
         val entry = LedgerEntryEntity(

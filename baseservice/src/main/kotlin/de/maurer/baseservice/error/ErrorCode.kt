@@ -25,6 +25,7 @@ object ErrorCode {
     const val DRINK_NOT_IN_EVENT = "drink_not_in_event"
     const val CREDIT_PURCHASE_AT_EVENT = "credit_purchase_at_event"
     const val NO_CATALOG_PRICE = "no_catalog_price"
+    const val DRINK_OUT_OF_STOCK = "drink_out_of_stock"
     const val STATISTICS_DISABLED = "statistics_disabled"
     const val INVALID_REQUEST = "invalid_request"
     const val VALIDATION_FAILED = "validation_failed"

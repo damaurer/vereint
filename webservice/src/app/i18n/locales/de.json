@@ -612,6 +612,10 @@
       "title": "Strich-Kategorien",
       "description": "Spalten der Strichliste mit Preis je Strich festlegen."
     },
+    "drinkStock": {
+      "title": "Getränkebestand",
+      "description": "Festlegen, wie viele Flaschen je Getränk noch da sind."
+    },
     "roundGive": {
       "title": "Runde ausgeben",
       "description": "Eine Runde oder den ganzen Abend mit dem eigenen Guthaben ausgeben."
@@ -1187,6 +1191,24 @@
       "shared": "Dieses Getränk ist mit der Getränkedatenbank verknüpft.",
       "sharedInfo": "„{name}“ ist jetzt in der Getränkedatenbank (ohne Preis)."
     },
+    "stock": {
+      "open": "Bestand",
+      "eyebrow": "Katalog",
+      "title": "Getränkebestand",
+      "intro": "Trage ein, wie viele Flaschen eines Getränks da sind. Jede Buchung zieht eine ab, jedes Rückgängig legt sie zurück. Bei 0 ist das Getränk ausverkauft und lässt sich nicht mehr buchen. Leer lassen heißt: nicht zählen, unbegrenzt buchbar.",
+      "search": "Getränk suchen",
+      "quantity": "Flaschen",
+      "unlimited": "Unbegrenzt",
+      "save": "Speichern",
+      "stopCounting": "Nicht zählen",
+      "soldOut": "Ausverkauft",
+      "left": "Noch {count} Flaschen",
+      "saved": "Bestand für {name} gespeichert.",
+      "invalid": "Bitte eine ganze Zahl ab 0 eingeben oder das Feld leer lassen.",
+      "loadError": "Bestand konnte nicht geladen werden.",
+      "empty": "Im Katalog sind noch keine freigegebenen Getränke im Sortiment.",
+      "noMatch": "Kein Getränk passt zur Suche."
+    },
     "tally": {
       "open": "Strich-Kategorien",
       "field": "Strich-Kategorie",
@@ -1305,7 +1327,8 @@
     "messages": {
       "undoNotPossible": "Hier lassen sich nur Striche dieser Sitzung zurücknehmen. Ältere Buchungen korrigiert der Vorstand.",
       "undone": "Strich zurückgenommen.",
-      "noDrinksInCategory": "Für {name} ist in diesem Event kein Getränk freigegeben."
+      "noDrinksInCategory": "Für {name} ist in diesem Event kein Getränk freigegeben.",
+      "soldOut": "{name} ist ausverkauft."
     },
     "fallback": {
       "member": "Mitglied",
@@ -1327,7 +1350,9 @@
       "categoryTitle": "{name}: welches Getränk?",
       "otherTitle": "Sonstiges: was wird gebucht?",
       "forMember": "Strich für {name}",
-      "empty": "Für dieses Feld ist im Event nichts freigegeben."
+      "empty": "Für dieses Feld ist im Event nichts freigegeben.",
+      "soldOut": "Ausverkauft",
+      "stockLeft": "Noch {count}"
     }
   },
   "admin": {
@@ -2481,6 +2506,7 @@
       "empty": "Im Katalog deiner Gruppe gibt es gerade kein Getränk mit Preis. Du kannst das Getränk aber scannen.",
       "noMatch": "Kein Getränk passt zu deiner Suche.",
       "priceHint": "Preise aus dem Katalog. Läuft gerade ein Event mit Selbstbedienung, gilt nach der Auswahl dessen Preis.",
+      "soldOut": "Ausverkauft",
       "retry": "Zurück zur Auswahl",
       "next": "Nächstes Getränk wählen"
     }

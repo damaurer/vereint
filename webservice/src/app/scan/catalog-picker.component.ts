@@ -52,6 +52,9 @@ import { injectGroupFeatures } from '../stammtisch/group-features';
                   @if (drink.category) {
                     <span class="member-muted">{{ drink.category }}</span>
                   }
+                  @if (drink.stock === 0) {
+                    <span class="picker-sold-out">{{ 'scan.catalog.soldOut' | t }}</span>
+                  }
                 </span>
                 @if (group.has('credit')) {
                   <span class="member-amount">{{ money(drink.unitPrice, drink.currency) }}</span>
@@ -68,6 +71,12 @@ import { injectGroupFeatures } from '../stammtisch/group-features';
   `,
   styles: [
     `
+      .picker-sold-out {
+        color: var(--color-danger);
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+
       .picker {
         display: grid;
         gap: 0.75rem;
