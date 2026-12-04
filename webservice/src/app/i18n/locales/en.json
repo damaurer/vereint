@@ -77,8 +77,12 @@
       "declined": "You declined",
       "maybe": "You answered maybe",
       "statementShort": "Statement",
+      "book": "Book",
       "statEventsHint": "this month",
-      "statEntriesHint": "in total"
+      "statEntriesHint": "in total",
+      "recordHeading": "Record drinks",
+      "recordHint": "This group has no credit. Drinks are only recorded, nothing is charged.",
+      "record": "Record"
     },
     "events": {
       "eyebrow": "Member",
@@ -233,7 +237,25 @@
       "hint": "Protect your account with an authenticator app (e.g. Google Authenticator). Login then asks for your password and a 6-digit code. Optional, but recommended for board members and admins.",
       "setupTwoFactor": "Set up two-factor sign-in"
     },
-    "since": "since {date}"
+    "since": "since {date}",
+    "deletion": {
+      "title": "Delete account",
+      "hint": "Deletes your account in all groups for good. This cannot be undone.",
+      "open": "Delete account …",
+      "dialogTitle": "Delete your account for good?",
+      "removed": "Deleted: your chat and direct messages with photos and videos, your direct chats, Moments and replies, reactions, friendships, notifications, statistics, answers to upcoming events, your profile picture and your login.",
+      "kept": "Kept: bookings, rounds and entries in the groups' audit log. Instead of your name they only show “Deleted account”.",
+      "blocked": "You are the last person managing these groups: {groups}. Hand over management to another member first, then you can delete your account.",
+      "archived": "These groups have no other members and will be archived: {groups}.",
+      "left": "Your membership ends in: {groups}.",
+      "balance": "You still have a balance of {amount} in {group}. Settle it with the treasurer first; afterwards you can no longer see it.",
+      "platformAdmin": "You are an application admin. These rights end with your login.",
+      "loginManual": "Your login cannot be deleted automatically here. The operators remove it by hand.",
+      "confirmLabel": "Type {word} to confirm",
+      "confirmWord": "DELETE",
+      "confirm": "Delete account for good",
+      "deleting": "Deleting …"
+    }
   },
   "notifications": {
     "eyebrow": "Messages",
@@ -290,7 +312,6 @@
       "chat": "Chat",
       "wallet": "Balance",
       "moments": "Moments",
-      "direct": "Direct messages",
       "purchases": "Purchases",
       "notifications": "Notifications",
       "catalog": "Drinks catalogue",
@@ -302,7 +323,7 @@
       "communications": "Communications",
       "admin": "Administration",
       "tablet": "Bar terminal",
-      "scan": "Pay",
+      "scan": "Book",
       "stammtisch": "Group settings",
       "calendar": "Calendar",
       "friends": "Friends",
@@ -474,12 +495,8 @@
       "description": "Reusable drinks lists."
     },
     "chat": {
-      "title": "Chat",
-      "description": "Member and event chats."
-    },
-    "directMessages": {
-      "title": "Direct messages",
-      "description": "Personal one-to-one conversations."
+      "title": "Chats",
+      "description": "Group chats, event chats and direct messages in one list."
     },
     "notifications": {
       "title": "Notifications",
@@ -522,7 +539,7 @@
       "description": "Plan a new event and invite members."
     },
     "scan": {
-      "title": "Pay for a drink",
+      "title": "Book a drink",
       "description": "Scan a barcode or pick a drink from the catalogue, then pay with credit or record it for the statistics."
     },
     "boardMoments": {
@@ -601,15 +618,25 @@
       "title": "Tally categories",
       "description": "Set the columns of the tally sheet and their price per mark."
     },
+    "drinkStock": {
+      "title": "Drink stock",
+      "description": "Set how many bottles of each drink are left."
+    },
     "roundGive": {
       "title": "Buy a round",
       "description": "Buy a round or the whole evening from your own balance."
+    },
+    "reports": {
+      "title": "Reports",
+      "description": "Handle reported content of the group."
+    },
+    "platformReports": {
+      "title": "Direct message reports",
+      "description": "Handle reported direct messages."
     }
   },
   "chat": {
-    "eyebrow": "Group chat",
-    "title": "Chat",
-    "toDirectMessages": "Direct messages →",
+    "title": "Chats",
     "loadingMessage": "Loading conversations.",
     "unavailable": "Chat unavailable",
     "online": "online",
@@ -619,16 +646,63 @@
     },
     "you": "You",
     "list": {
-      "ariaLabel": "Conversations",
-      "newMessage": "+ New message",
-      "groupOnline": "{count} online",
+      "ariaLabel": "All chats",
+      "newMessage": "New message",
       "clubChat": "Group chat",
-      "eventChats": "Event chats",
-      "noEventChats": "You have no event chats right now. They appear once you are invited to an event.",
-      "noMessages": "No messages yet"
+      "noMessages": "No messages yet",
+      "searchLabel": "Search chats",
+      "searchPlaceholder": "Search",
+      "emptyTitle": "No chats",
+      "emptyStart": "You have no chats yet. Start one with the plus button above.",
+      "emptyFiltered": "No chat matches your search or filter.",
+      "noneSelectedTitle": "No chat selected",
+      "noneSelectedMessage": "Pick a chat on the left or write a new message with the plus button.",
+      "photo": "📷 Photo",
+      "video": "🎥 Video"
+    },
+    "filter": {
+      "ariaLabel": "Filter chats",
+      "all": "All",
+      "unread": "Unread",
+      "club": "Groups",
+      "event": "Events",
+      "direct": "Direct",
+      "moment": "Moments"
+    },
+    "kind": {
+      "event": "Event",
+      "direct": "Direct message",
+      "moment": "Moment"
+    },
+    "compose": {
+      "title": "New message",
+      "title_club": "To a group",
+      "title_event": "To an event chat",
+      "title_direct": "To a person",
+      "kindHint": "Where should the message go?",
+      "changeKind": "Choose another kind",
+      "club": "Group",
+      "clubHint": "To the group chat of one of your groups",
+      "event": "Event",
+      "eventHint": "To the chat of an event you are invited to",
+      "direct": "Direct message",
+      "directHint": "To a person from your groups or your friends list",
+      "personLabel": "Search person",
+      "personPlaceholder": "Enter a name…",
+      "contactsLoading": "Loading your contacts.",
+      "contactsUnavailable": "Contacts unavailable",
+      "nobodyTitle": "Nobody found",
+      "nobodyMessage": "You can write to friends and people from your groups.",
+      "opening": "Opening…",
+      "friend": "Friend",
+      "noTargetsTitle": "Nothing to choose",
+      "noEvents": "You are not invited to any open event right now. Event chats appear once you are invited.",
+      "noGroups": "You are not in any group whose chat you can write to.",
+      "moment": "Moment",
+      "momentHint": "Start a moment: everyone sees it right away, with its own chat for 24 hours"
     },
     "thread": {
-      "back": "← Back",
+      "back": "Back",
       "membersOnline": {
         "one": "{count} member online",
         "other": "{count} members online"
@@ -644,7 +718,10 @@
       "image": "Image attached to the message",
       "reactionLabel": "Reaction {emoji}, {count}",
       "reactWith": "React with {emoji}",
-      "reactionFailed": "The reaction could not be saved. Please try again."
+      "reactionFailed": "The reaction could not be saved. Please try again.",
+      "toEventIn": "To the event · {group}",
+      "momentUntil": "Moment · open until {time}",
+      "toMoment": "Open moment"
     },
     "composer": {
       "attach": "Add attachment",
@@ -654,32 +731,14 @@
       "sendFailed": "Message could not be sent. Please try again.",
       "attachUnavailable": "Attachments are currently unavailable.",
       "readOnly": "You can no longer write in this chat.",
-      "readOnlyDirect": "You are neither friends nor share a group. The history stays readable, but you cannot send new messages."
-    },
-    "direct": {
-      "eyebrow": "Across all groups",
-      "title": "One-to-one chats",
-      "badge": "DMs",
-      "toGroupChat": "← To the group chat",
-      "unavailable": "Direct messages unavailable",
-      "searchLabel": "Search conversations",
-      "searchPlaceholder": "Search conversations…",
-      "conversations": "Conversations ({count})",
-      "emptyTitle": "No conversations",
-      "emptyMessage": "There are no matching one-to-one chats.",
-      "emptyStart": "You have no direct chats yet. Start one with \"New message\".",
-      "noneSelectedTitle": "No conversation selected",
-      "noneSelectedMessage": "Pick a conversation on the left or start a new one.",
-      "pickerTitle": "New message",
-      "pickerSearchLabel": "Find a person",
-      "pickerSearchPlaceholder": "Type a name…",
-      "pickerLoading": "Loading your contacts.",
-      "pickerUnavailable": "Contacts unavailable",
-      "pickerEmptyTitle": "Nobody found",
-      "pickerEmptyMessage": "You can write to friends and people from your groups.",
-      "pickerStarting": "Opening…",
-      "toFriends": "Friends",
-      "friend": "Friend"
+      "readOnlyDirect": "You cannot send new messages to this person, for example because you are neither friends nor share a group. The history stays readable.",
+      "attachMedia": "Attach photo or video",
+      "removeMedia": "Remove attachment",
+      "uploading": "Uploading… {percent} %",
+      "uploadFailed": "Upload failed",
+      "mediaLimit": "At most {max} photos or videos per message.",
+      "waitForUpload": "Wait until all attachments are uploaded.",
+      "mediaOffline": "Photos and videos can only be uploaded while online."
     },
     "receipt": {
       "pending": "Waiting for network",
@@ -699,6 +758,36 @@
       "one": "{name} is typing…",
       "two": "{first} and {second} are typing…",
       "many": "Several people are typing…"
+    },
+    "media": {
+      "photo": "Photo",
+      "video": "Video",
+      "photos": "{count} photos",
+      "open": "Open photo in full size",
+      "pendingCount": "{count} attachments"
+    },
+    "rsvp": {
+      "otherAccepted": "{name} is coming",
+      "otherDeclined": "{name} can't make it",
+      "ownAccepted": "You're coming",
+      "ownDeclined": "You can't make it",
+      "otherAcceptedFor": "{name} is coming on {date}",
+      "otherDeclinedFor": "{name} can't make it on {date}",
+      "ownAcceptedFor": "You're coming on {date}",
+      "ownDeclinedFor": "You can't make it on {date}",
+      "badgeAccepted": "Coming",
+      "badgeDeclined": "Not coming",
+      "previewAccepted": "{name} is coming",
+      "previewDeclined": "{name} can't make it"
+    },
+    "info": {
+      "open": "Info",
+      "title": "Message info",
+      "read": "Read",
+      "delivered": "Delivered",
+      "sent": "Not delivered yet",
+      "nobody": "Nobody else is in this chat.",
+      "hint": "Delivered means the message reached a device. Read means the chat was open there."
     }
   },
   "calendar": {
@@ -730,7 +819,7 @@
   "friends": {
     "eyebrow": "Across all groups",
     "title": "Friends",
-    "toDirect": "To direct messages",
+    "toDirect": "To the chats",
     "intro": "Friends stay, even when you no longer share a group.",
     "unavailable": "Friends list unavailable",
     "loadingMessage": "Loading your friends.",
@@ -793,7 +882,7 @@
     "detail": {
       "eyebrow": "Selected moment",
       "timelineTab": "Timeline ({count})",
-      "mapTab": "World map ({count})",
+      "mapTab": "Map ({count})",
       "quickLabel": "Quick reaction:",
       "custom": "+ Status & text",
       "shareMedia": "Share photo/video",
@@ -960,7 +1049,26 @@
       "fromGallery": "From gallery"
     },
     "allMoments": "All moments",
-    "eventFilter": "Moments for the event “{title}”"
+    "eventFilter": "Moments for the event “{title}”",
+    "view": {
+      "label": "Moments view",
+      "list": "Overview",
+      "map": "World map"
+    },
+    "worldMap": {
+      "title": "World map of all moments",
+      "ariaLabel": "World map with all moments that have a location",
+      "subtitle": "All moments with a shared location, running and finished. Tap a pin to open the moment.",
+      "count": "{count} moments",
+      "emptyTitle": "No moments with a location yet",
+      "emptyMessage": "Whoever starts or responds to a moment can choose to share their location. Those moments then show up here on the map.",
+      "listTitle": "Moments on the map",
+      "live": "Running",
+      "started": "Running since {date}",
+      "ended": "Ended {date}",
+      "locations": "{count} locations",
+      "open": "Open moment →"
+    }
   },
   "catalog": {
     "header": {
@@ -1116,6 +1224,24 @@
       "shared": "This drink is linked to the drinks database.",
       "sharedInfo": "“{name}” is now in the drinks database (without price)."
     },
+    "stock": {
+      "open": "Stock",
+      "eyebrow": "Catalogue",
+      "title": "Drink stock",
+      "intro": "Enter how many bottles of a drink are left. Every booking takes one, every undo puts it back. At 0 the drink is sold out and can no longer be booked. Leave empty to not count it: it can be booked without limit.",
+      "search": "Search drink",
+      "quantity": "Bottles",
+      "unlimited": "Unlimited",
+      "save": "Save",
+      "stopCounting": "Stop counting",
+      "soldOut": "Sold out",
+      "left": "{count} bottles left",
+      "saved": "Stock for {name} saved.",
+      "invalid": "Enter a whole number from 0 or leave the field empty.",
+      "loadError": "Could not load stock.",
+      "empty": "There are no approved drinks in the catalogue yet.",
+      "noMatch": "No drink matches the search."
+    },
     "tally": {
       "open": "Tally categories",
       "field": "Tally category",
@@ -1234,7 +1360,8 @@
     "messages": {
       "undoNotPossible": "Only marks from this session can be undone here. The board corrects older bookings.",
       "undone": "Mark undone.",
-      "noDrinksInCategory": "No drink of {name} is available at this event."
+      "noDrinksInCategory": "No drink of {name} is available at this event.",
+      "soldOut": "{name} is sold out."
     },
     "fallback": {
       "member": "Member",
@@ -1256,7 +1383,9 @@
       "categoryTitle": "{name}: which drink?",
       "otherTitle": "Other: what is being booked?",
       "forMember": "Mark for {name}",
-      "empty": "Nothing is available for this cell at the event."
+      "empty": "Nothing is available for this cell at the event.",
+      "soldOut": "Sold out",
+      "stockLeft": "{count} left"
     }
   },
   "admin": {
@@ -1298,7 +1427,6 @@
       "name": "Name",
       "email": "Email",
       "role": "Role",
-      "balance": "Balance",
       "status": "Status",
       "joined": "Joined",
       "actions": "Actions"
@@ -1520,7 +1648,6 @@
       "infoText": "Each booking only counts once, even if it is accidentally sent twice.",
       "eventsLoading": "Loading events.",
       "unavailable": "Kitty unavailable",
-      "statEvents": "Events with settlement",
       "eventsHeading": "Events ({count})",
       "eventsEmpty": "No events with a settlement are visible.",
       "summaryButton": "Settlement",
@@ -1766,6 +1893,145 @@
       "tab": "Statistics",
       "switch": "Statistics for this event",
       "hint": "Off means nothing is recorded in this event."
+    },
+    "recurrence": {
+      "title": "Recurrence",
+      "repeat": "Repeat",
+      "hint": "Every date is its own event with its own replies, chat, reminder and statistics.",
+      "preset": {
+        "none": "Does not repeat",
+        "daily": "Daily",
+        "workdays": "Every weekday (Mon–Fri)",
+        "weekly": "Weekly on {weekday}",
+        "biweekly": "Every 2 weeks on {weekday}",
+        "monthlyNth": "Monthly on the {nth} {weekday}",
+        "monthlyLast": "Monthly on the last {weekday}",
+        "monthlyDay": "Monthly on day {day}",
+        "monthlyLastDay": "Monthly on the last day",
+        "yearly": "Yearly on {date}",
+        "irregular": "Irregular: pick your own dates",
+        "custom": "Custom …"
+      },
+      "every": "Every",
+      "unit": {
+        "DAILY": "days",
+        "WEEKLY": "weeks",
+        "MONTHLY": "months",
+        "YEARLY": "years"
+      },
+      "unitLabel": "Frequency",
+      "intervalLabel": "Interval",
+      "weekdays": "On these weekdays",
+      "monthlyMode": "In the month",
+      "modeDay": "On a day of the month",
+      "modeWeekday": "On weekdays",
+      "monthDay": "Day",
+      "lastDay": "Last day",
+      "positions": "Which",
+      "months": "In these months",
+      "end": "Ends",
+      "endNever": "Never",
+      "endCount": "After a number of dates",
+      "endUntil": "On a date",
+      "count": "Number of dates",
+      "until": "Last date no later than",
+      "extra": "Additional dates",
+      "extraIrregular": "More dates",
+      "extraHint": "Dates outside the rhythm, e.g. a special date.",
+      "excluded": "Skip dates",
+      "excludedHint": "For example public holidays or the landlord's vacation.",
+      "add": "Add",
+      "removeDate": "Remove {date}",
+      "lead": "Send invitations",
+      "leadDays": {
+        "one": "1 day before each date",
+        "other": "{count} days before each date"
+      },
+      "leadNow": "Right away for all created dates",
+      "preview": "Next dates",
+      "previewMore": "… and more",
+      "previewEmpty": "This recurrence does not produce any date.",
+      "previewLoading": "Calculating dates …",
+      "and": "and",
+      "position": {
+        "1": "1st",
+        "2": "2nd",
+        "3": "3rd",
+        "4": "4th",
+        "5": "5th",
+        "last": "last"
+      },
+      "summary": {
+        "none": "Once",
+        "irregular": {
+          "one": "Own dates (1 date)",
+          "other": "Own dates ({count} dates)"
+        },
+        "daily": {
+          "one": "Daily",
+          "other": "Every {count} days"
+        },
+        "workdays": "Every weekday (Mon–Fri)",
+        "weekly": {
+          "one": "Weekly on {weekdays}",
+          "other": "Every {count} weeks on {weekdays}"
+        },
+        "monthly": {
+          "one": "Monthly {when}",
+          "other": "Every {count} months {when}"
+        },
+        "yearly": {
+          "one": "Yearly {when} in {months}",
+          "other": "Every {count} years {when} in {months}"
+        },
+        "dayOfMonth": "on day {day}",
+        "lastDay": "on the last day",
+        "nthWeekday": "on the {positions} {weekdays}",
+        "count": {
+          "one": "1 date",
+          "other": "{count} dates"
+        },
+        "until": "until {date}",
+        "yearlyDate": {
+          "one": "Yearly on {dates}",
+          "other": "Every {count} years on {dates}"
+        }
+      },
+      "errors": {
+        "interval": "The interval must be between 1 and 99.",
+        "weekdays": "Please pick at least one weekday.",
+        "positions": "Please pick which weekday of the month is meant.",
+        "months": "Please pick at least one month.",
+        "count": "The number must be between 1 and 500.",
+        "until": "Please enter the end date."
+      },
+      "badge": "Series",
+      "series": "Recurring",
+      "nextDates": "Next dates of the series",
+      "detached": "This date was changed individually.",
+      "scope": {
+        "title": "Change recurring event",
+        "question": "Which dates should change?",
+        "cancelQuestion": "Which dates should be cancelled?",
+        "this": "This date only",
+        "following": "This and all following dates",
+        "all": "All upcoming dates of the series",
+        "thisHint": "This date will no longer follow later changes to the series.",
+        "followingHint": "Earlier dates stay as they are.",
+        "allHint": "Past and individually changed dates stay as they are.",
+        "ruleHint": "A changed recurrence only applies to several dates.",
+        "confirm": "Save",
+        "removedHint": "Dates that no longer fit are deleted. If someone already replied, chatted or booked there, they are cancelled instead."
+      },
+      "inviteFollowing": "Also invite to all following dates",
+      "copyMenu": "Copy drinks and food to all following dates",
+      "copyMenuDone": {
+        "one": "Copied to 1 following date.",
+        "other": "Copied to {count} following dates."
+      },
+      "makeSeries": "Repeat",
+      "calendarHint": "Recurring date",
+      "chipLast": "Last"
     }
   },
   "statistics": {
@@ -2145,6 +2411,38 @@
         "disabled": "Notifications are off for this device.",
         "disableFailed": "Notifications could not be turned off. Please try again later."
       }
+    },
+    "setup": {
+      "title": "Set up Vereint",
+      "intro": "For Vereint to work properly on this device, the app needs a few permissions. You decide what to allow.",
+      "home": {
+        "title": "Add to your home screen",
+        "why": "Vereint is meant to live on your home screen. Only there does it start like an app without the browser bar and reliably send you notifications. On iPhone and iPad, notifications only work this way.",
+        "ios1": "In Safari, tap “Share” at the bottom (square with an arrow).",
+        "ios2": "Choose “Add to Home Screen” and tap “Add”.",
+        "ios3": "From now on, open Vereint from the new icon."
+      },
+      "push": {
+        "title": "Notifications",
+        "why": "For new chat messages, invitations and Moments, even when the app is closed.",
+        "needsInstall": "On iPhone and iPad only possible once Vereint is on your home screen."
+      },
+      "camera": {
+        "title": "Camera",
+        "why": "To scan barcodes when you book a drink."
+      },
+      "location": {
+        "title": "Location",
+        "why": "Only when you want to share your location with a Moment, for example for the world map."
+      },
+      "allow": "Allow",
+      "busy": "One moment …",
+      "granted": "Allowed",
+      "denied": "Blocked in the browser",
+      "later": "After installing",
+      "note": "Whatever you don't allow now, Vereint won't ask again at startup. The browser only asks again when you use that feature. You can change everything later in your profile or in the browser settings.",
+      "skip": "Later",
+      "done": "Done"
     }
   },
   "scan": {
@@ -2175,7 +2473,9 @@
       "balanceAfter": "Credit afterwards",
       "negative": "This takes your credit below zero. Please top it up with the board.",
       "pay": "Pay {price}",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "record": "Record",
+      "recordOnlyHint": "This group has no credit: the drink is only recorded, nothing is charged."
     },
     "paying": "Paying …",
     "done": {
@@ -2185,7 +2485,9 @@
       "undo": "Undo",
       "next": "Scan next drink",
       "toWallet": "Go to credit",
-      "noStatistics": "The purchase counts in no statistics."
+      "noStatistics": "The purchase counts in no statistics.",
+      "recordedTitle": "Recorded",
+      "recordedMessage": "{drink} was recorded."
     },
     "undone": {
       "title": "Purchase undone",
@@ -2237,6 +2539,7 @@
       "empty": "Your group's catalogue has no drink with a price right now. You can still scan the drink.",
       "noMatch": "No drink matches your search.",
       "priceHint": "Catalogue prices. If a self-service event is running, its price applies after you pick.",
+      "soldOut": "Sold out",
       "retry": "Back to the list",
       "next": "Pick next drink"
     }
@@ -2395,6 +2698,24 @@
       "title": "Data export",
       "hint": "All data of this group as a JSON file.",
       "button": "Export data"
+    },
+    "kind": {
+      "label": "Kind of group",
+      "title": "Kind of group",
+      "changeHint": "Decides which areas the group has. Changing it deletes nothing: credit, bookings, catalogue and statistics stay stored and come back when you switch back.",
+      "changed": "The kind of group has been changed.",
+      "full": {
+        "title": "With credit",
+        "desc": "Everything: events, chat, moments, drinks, tally sheet, credit, payments, rounds and statistics."
+      },
+      "noCredit": {
+        "title": "Without credit",
+        "desc": "Everything except credit, payments and rounds. Drinks are still recorded (tally sheet, scanning) and count in the statistics."
+      },
+      "light": {
+        "title": "Light",
+        "desc": "Only chat, events and moments. No drinks, tally sheet, credit or statistics."
+      }
     }
   },
   "legal": {
@@ -2486,5 +2807,99 @@
       "displayOnly": "Display only",
       "overviewHint": "Everyone buys a round in the app on their own phone and pays from their own balance. Nothing is bought at the terminal. Invited people get their mark as usual, and it goes on the round."
     }
+  },
+  "emoji": {
+    "title": "Choose an emoji",
+    "search": "Search emoji (e.g. beer)",
+    "results": "Search results",
+    "none": "No emoji found",
+    "open": "Insert emoji",
+    "more": "More emojis",
+    "groups": {
+      "recent": "Recently used",
+      "smileys_emotion": "Smileys and emotion",
+      "people_body": "People and body",
+      "animals_nature": "Animals and nature",
+      "food_drink": "Food and drink",
+      "travel_places": "Travel and places",
+      "activities": "Activities",
+      "objects": "Objects",
+      "symbols": "Symbols",
+      "flags": "Flags",
+      "component": "Components"
+    }
+  },
+  "moderation": {
+    "action": {
+      "report": "Report",
+      "reportOrBlock": "Report or block"
+    },
+    "reason": {
+      "spam": "Spam or advertising",
+      "harassment": "Harassment or insults",
+      "inappropriate": "Inappropriate content",
+      "other": "Something else"
+    },
+    "target": {
+      "chat_message": "Chat message",
+      "moment": "Moment",
+      "moment_response": "Reply to a Moment",
+      "direct_message": "Direct message"
+    },
+    "dialog": {
+      "title": "Report or block",
+      "about": "This is about content from {name}.",
+      "reason": "Why are you reporting this?",
+      "note": "Note (optional)",
+      "alsoBlock": "Also block {name}",
+      "person": "this person",
+      "blockHint": "You will no longer see blocked people in chats and Moments, and neither of you can send direct messages to the other. They are not told. You can undo this in your profile.",
+      "toGroup": "The report goes to the group's managers. They can see your name.",
+      "toPlatform": "The report goes to the application administrators. They can see your name.",
+      "onlyBlock": "Only block",
+      "send": "Report",
+      "sending": "Sending …"
+    },
+    "notice": {
+      "reported": "Thanks, the report was received.",
+      "blocked": "{name} is blocked.",
+      "reportedAndBlocked": "Thanks, the report was received and {name} is blocked."
+    },
+    "blocked": {
+      "title": "Blocked people",
+      "hint": "You no longer see messages, Moments and replies from these people. Direct messages are blocked both ways.",
+      "empty": "You haven't blocked anyone.",
+      "since": "since {date}",
+      "unblock": "Unblock"
+    },
+    "reports": {
+      "back": "Back",
+      "eyebrow": "Moderation",
+      "title": {
+        "group": "Group reports",
+        "platform": "Direct message reports"
+      },
+      "intro": {
+        "group": "Reported chat messages, Moments and replies from this group. Remove the content or close the report without action.",
+        "platform": "Reported direct messages from all groups. Remove the message or close the report without action."
+      },
+      "showResolved": "Show resolved reports",
+      "empty": "No reports.",
+      "byline": "Reported by {reporter}, content by {author}",
+      "unknown": "unknown",
+      "contentGone": "The content no longer exists.",
+      "note": "Note: {note}",
+      "dismiss": "Close without action",
+      "remove": "Remove content",
+      "resolved": {
+        "removed": "Content removed by {name} on {date}",
+        "dismissed": "Closed without action by {name} on {date}"
+      }
+    },
+    "board": {
+      "title": "Reports",
+      "desc": "Review and remove reported content"
+    },
+    "platformLink": "Handle direct message reports"
   }
 }

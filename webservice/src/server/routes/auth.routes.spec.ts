@@ -480,7 +480,13 @@ describe('auth.routes', () => {
       const afterData = (await after.json()) as {
         identity: { stammtisch: { id: string; name: string; imageVersion: number | null }; roles: string[]; appContexts: string[] };
       };
-      expect(afterData.identity.stammtisch).toEqual({ id: memberOf, name: 'Stammtisch A', imageVersion: 7 });
+      expect(afterData.identity.stammtisch).toEqual({
+        id: memberOf,
+        name: 'Stammtisch A',
+        imageVersion: 7,
+        kind: 'full',
+        features: ['credit', 'drinks', 'statistics'],
+      });
       expect(afterData.identity.roles).toEqual(['board']);
       expect(afterData.identity.appContexts).toContain('boardGeneral');
     });

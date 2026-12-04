@@ -96,13 +96,14 @@ rotiert man ebenso mit `SESSION_SECRET_PREVIOUS`.
 - Empfohlen und in `local/compose.yaml` umgesetzt: keine Linux-Capabilities,
   `no-new-privileges`, Prozess- und Speicherlimits, Datenbank und baseservice
   ohne direkten Zugang von außen.
-- Der Proxy weist Anfragen über 8 MB ab (Moment-Medien bis 110 MB) und
+- Der Proxy weist Anfragen über 8 MB ab (Fotos und Videos in Moments und Chats bis 110 MB) und
   erlaubt Kamera und Standort nur für die eigene Seite; die
   Keycloak-Verwaltung ist von außen nicht erreichbar.
 
 **Lieferkette**
 
-- Jeder Pull Request wird auf eingecheckte Secrets (Gitleaks) und bekannte
+- Jeder Stand auf `develop`, `qs` und `main` und jeder Pull Request nach `qs`
+  und `main` wird auf eingecheckte Secrets (Gitleaks) und bekannte
   Schwachstellen (Trivy) geprüft.
 - GitHub Actions sind auf Commit-SHAs gepinnt, Images auf genaue Versionen
   (teils zusätzlich auf Digests); Dependabot hält beides aktuell.

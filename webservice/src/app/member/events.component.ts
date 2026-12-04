@@ -9,6 +9,7 @@ import { EventCardComponent, IconComponent, type StatusTone } from '../ui';
 import { StateComponent } from '../ui/state.component';
 import { TranslatePipe } from '../i18n';
 import { translate } from '../i18n/i18n.service';
+import { collapseSeries, isEventPast } from '../events/series-list';
 
 /**
  * Eventübersicht eines Mitglieds (TICKET-024, Redesign TICKET-034).
@@ -17,7 +18,8 @@ import { translate } from '../i18n/i18n.service';
  * bzw. Vorstand/Admin); die Sichtbarkeit entscheidet der Fachservice. Die
  * Darstellung nutzt die geteilte `EventCard` aus TICKET-032. Eingeladene
  * antworten direkt in der Liste (`PUT /events/{id}/rsvp`); jedes Mitglied kann
- * über „Event anlegen“ ein eigenes Event erstellen.
+ * über „Event anlegen“ ein eigenes Event erstellen. Wiederkehrende Events
+ * stehen je Serie nur einmal in der Liste, mit dem Hinweis „Wiederkehrend“.
  */
 @Component({
   selector: 'app-member-events',
@@ -84,6 +86,11 @@ import { translate } from '../i18n/i18n.service';
                       [icons]="false"
                     >
                       <a class="events-cover" [routerLink]="['/events', event.id]" [attr.aria-label]="event.title"></a>
+                      @if (event.seriesId) {
+                        <p class="events-series" data-testid="events-series">
+                          <vereint-icon name="repeat" /> {{ 'events.recurrence.series' | t }}
+                        </p>
+                      }
                       @if (event.myRsvp && canAnswer(event)) {
                         <div class="events-rsvp" role="group" [attr.aria-label]="'member.events.rsvpGroup' | t: { title: event.title }">
                           @if (event.myRsvp === 'accepted') {
@@ -129,6 +136,15 @@ import { translate } from '../i18n/i18n.service';
   `,
   styles: [
     `
+      .events-series {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        margin: 0.35rem 0 0;
+        color: var(--color-text-muted);
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
       .events-tabs {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -255,28 +271,28 @@ export class EventsComponent implements OnInit, OnDestroy {
   /** Reiter „Kommend“ bzw. „Vergangen“. */
   protected readonly range = signal<'upcoming' | 'past'>('upcoming');
 
-  /** Laufende und noch nicht beendete Events, das nächste zuerst. */
+  /**
+   * Laufende und noch nicht beendete Events, das nächste zuerst. Von einer
+   * Serie steht nur der aktuelle Termin (laufend oder als nächstes) in der
+   * Liste; alle Termine zeigt der Kalender.
+   */
   protected upcoming(events: EventSummary[], now: Date = new Date()): EventSummary[] {
-    return events
-      .filter((event) => !this.isPast(event, now))
+    const list = events
+      .filter((event) => !isEventPast(event, now))
       .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+    return collapseSeries(list, now);
   }
 
-  /** Events des gewählten Reiters; vergangene mit dem jüngsten zuerst. */
+  /**
+   * Events des gewählten Reiters; vergangene mit dem jüngsten zuerst und von
+   * einer Serie nur der zuletzt vergangene Termin.
+   */
   protected visible(events: EventSummary[], now: Date = new Date()): EventSummary[] {
     if (this.range() === 'upcoming') return this.upcoming(events, now);
-    return events
-      .filter((event) => this.isPast(event, now))
+    const list = events
+      .filter((event) => isEventPast(event, now))
       .sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt));
-  }
-
-  /** Vorbei ist ein Event, das abgeschlossen ist oder dessen Ende bzw. Beginn zurückliegt. */
-  private isPast(event: EventSummary, now: Date): boolean {
-    if (event.status === 'active') return false;
-    if (event.status === 'completed' || event.status === 'archived') return true;
-    // Ohne Ende gilt ein Event bis sechs Stunden nach Beginn als kommend.
-    const end = event.endsAt ? Date.parse(event.endsAt) : Date.parse(event.startsAt) + 6 * 3600_000;
-    return Number.isFinite(end) && end < now.getTime();
+    return collapseSeries(list, now);
   }
 
   /** Zeile unter dem Titel: „Fr, 17. Okt · 18:30 · Vereinsheim“. */

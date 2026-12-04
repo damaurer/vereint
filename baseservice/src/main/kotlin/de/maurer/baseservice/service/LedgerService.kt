@@ -56,7 +56,8 @@ class LedgerService(
     private val snapshots: LedgerSnapshots,
     private val notes: LedgerNotes,
     private val statisticsRecorder: StatisticsRecorder,
-    private val scanRules: BarcodeScanRules
+    private val scanRules: BarcodeScanRules,
+    private val drinkStock: DrinkStockService
 ) {
 
     /**
@@ -340,7 +341,7 @@ class LedgerService(
      * gescannten Barcode; Käufer, Preis, Währung, Getränk und Abrechnungsmodus werden
      * serverseitig bestimmt: Käufer ist stets der angemeldete Benutzer, Preis/Währung
      * ermittelt [EventDrinkPricing] (Kategoriepreis > Event-Preis > Getränkepreis), der
-     * Modus ist `credit` (persönliches Verzehrbudget).
+     * Modus ist `credit` (persönliches Verzehrbudget), in Gruppen ohne Guthaben `revenueOnly` (nur erfasst).
      *
      * Der Kauf ist nur an einem aktiven Event, zu dem der Käufer gehört (eingeladen,
      * Veranstalter oder Vorstand/Admin), und für ein dort selbstbedienbares,
@@ -406,7 +407,7 @@ class LedgerService(
                 food = null,
                 amount = unitPrice,
                 currency = currency,
-                accountingMode = AccountingMode.credit,
+                accountingMode = access.currentKind().accountingMode,
                 source = PurchaseSource.pwaBarcode,
                 actor = caller,
                 reversesEntry = null,
@@ -482,7 +483,8 @@ class LedgerService(
                 HttpStatus.NOT_FOUND
             )
         }
-        val credit = drink?.takeIf { it.defaultPrice.signum() > 0 }
+        // Gruppen ohne Guthaben: nur erfassen (Fremdgetränk), nie bezahlen.
+        val credit = drink?.takeIf { it.defaultPrice.signum() > 0 && access.hasFeature(GroupFeature.credit) }
             ?.let { CreditPurchaseOptionDto(unitPrice = it.defaultPrice.setScale(2), currency = normalizeCurrency(it.currency)) }
         val foreignDrink = statisticsRecorder.allows(caller)
         if (credit == null && !foreignDrink) {
@@ -543,7 +545,9 @@ class LedgerService(
     fun listPayableDrinks(principal: UserPrincipal): List<PurchasableDrinkDto> {
         val caller = userService.getOrCreateUser(principal)
         requireMember(caller, principal)
-        return scanRules.payableCatalogDrinks().map {
+        val drinks = scanRules.payableCatalogDrinks(requirePrice = access.hasFeature(GroupFeature.credit))
+        val stock = drinkStock.stockOf(drinks.map { it.id })
+        return drinks.map {
             PurchasableDrinkDto(
                 id = it.id.toString(),
                 name = it.name,
@@ -551,7 +555,8 @@ class LedgerService(
                 imageReference = it.imageReference,
                 unitPrice = it.defaultPrice.setScale(2),
                 currency = normalizeCurrency(it.currency),
-                volumeMl = it.volumeMl
+                volumeMl = it.volumeMl,
+                stock = stock[it.id]
             )
         }
     }
@@ -705,7 +710,8 @@ class LedgerService(
      * Manueller Tablet-Kauf über die Strichliste (TICKET-017). Käufer, Getränk,
      * Preis, Währung und Abrechnungsmodus werden serverseitig vorgegeben: Der Käufer
      * ist ein bereits aufgelöstes Eventmitglied, Preis/Währung ermittelt
-     * [EventDrinkPricing] (Kategoriepreis > Event-Preis > Getränkepreis), der Modus ist `credit` und die Herkunft `tabletManual`.
+     * [EventDrinkPricing] (Kategoriepreis > Event-Preis > Getränkepreis), der Modus ist `credit` (in Gruppen ohne
+     * Guthaben `revenueOnly`, siehe [de.maurer.baseservice.domain.GroupKind]) und die Herkunft `tabletManual`.
      *
      * Die fachliche Berechtigung (`purchase.tablet`), der aktive Eventstatus, die
      * Teilnahme des Käufers und die Tablet-Freigabe des Getränks werden im
@@ -750,7 +756,7 @@ class LedgerService(
                 food = null,
                 amount = unitPrice,
                 currency = currency,
-                accountingMode = AccountingMode.credit,
+                accountingMode = access.currentKind().accountingMode,
                 source = source,
                 actor = actor,
                 reversesEntry = null,
@@ -803,7 +809,7 @@ class LedgerService(
                 food = food,
                 amount = unitPrice,
                 currency = currency,
-                accountingMode = AccountingMode.credit,
+                accountingMode = access.currentKind().accountingMode,
                 source = PurchaseSource.tabletManual,
                 actor = actor,
                 reversesEntry = null,
@@ -872,6 +878,15 @@ class LedgerService(
             )
         }
 
+        // Getränkebestand: Kauf zieht eine Flasche ab (bei 0 abgelehnt), Gegenbuchung legt sie zurück.
+        val stockDrink = cmd.drink
+        if (stockDrink != null) {
+            when {
+                cmd.entryType == LedgerEntryType.purchase -> drinkStock.take(stockDrink)
+                cmd.reversesEntry?.entryType == LedgerEntryType.purchase -> drinkStock.giveBack(stockDrink)
+            }
+        }
+
         val entry = LedgerEntryEntity(
             entryType = cmd.entryType,
             event = cmd.event,
@@ -937,6 +952,14 @@ class LedgerService(
                 expiresAt = Instant.now().plus(IDEMPOTENCY_TTL)
             )
         )
+    }
+
+    /** Währung und Guthaben einer Person im aktuellen Stammtisch, ohne Rechteprüfung (für die Kontolöschung). */
+    @Transactional(readOnly = true)
+    fun creditBalanceOf(memberId: UUID): Pair<String, BigDecimal> {
+        val entries = ledgerEntryRepository.findByMemberIdOrderByCreatedAtAsc(memberId)
+        val balance = entries.sumOf { balanceDelta(it) }.setScale(2)
+        return (entries.firstOrNull()?.currency ?: DEFAULT_CURRENCY) to balance
     }
 
     private fun computeBalance(member: UserEntity, entries: List<LedgerEntryEntity>): MemberBalanceDto {

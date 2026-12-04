@@ -44,7 +44,8 @@ class MomentService(
     private val auditService: AuditService,
     private val momentConfigService: MomentConfigService,
     private val momentMediaRepository: MomentMediaRepository,
-    private val statisticsRecorder: StatisticsRecorder
+    private val statisticsRecorder: StatisticsRecorder,
+    private val blockService: BlockService
 ) {
 
     /**
@@ -104,9 +105,11 @@ class MomentService(
         )
 
         // Benachrichtigung & Web-Push an alle, die den Moment sehen dürfen
+        // Wer die startende Person blockiert hat, bekommt keine Mitteilung (#153).
+        val blockers = blockService.blockersOf(caller.id)
         val recipients = audience(saved)
             .distinctBy { it.id }
-            .filter { it.id != caller.id }
+            .filter { it.id != caller.id && it.id !in blockers }
 
         if (recipients.isNotEmpty()) {
             val notifTitle = "Neuer Moment: ${saved.title}"
@@ -248,7 +251,7 @@ class MomentService(
         } else {
             momentSessionRepository.findByActiveTrueOrderByCreatedAtDesc()
         }
-        val canView = policy.viewFilter(caller, principal)
+        val canView = viewFilter(caller, principal)
         val labels = momentConfigService.labels()
         val now = Instant.now()
         val activeDtos = mutableListOf<MomentSessionDto>()
@@ -277,7 +280,10 @@ class MomentService(
             completeMomentInternal(session)
         }
 
+        // Antworten blockierter Personen bleiben ausgeblendet (#153).
+        val hidden = blockService.hiddenFor(access.caller.id)
         val responses = momentResponseRepository.findByMomentIdOrderByCreatedAtAsc(session.id)
+            .filter { it.user?.id !in hidden }
         val labels = momentConfigService.labels()
         val mediaByResponse = if (responses.isEmpty()) {
             emptyMap()
@@ -348,9 +354,77 @@ class MomentService(
         }
 
         // Nur abgeschlossene Momente gehören in die Historie; laufende zeigt die Seite separat.
-        val canView = policy.viewFilter(caller, principal)
+        val canView = viewFilter(caller, principal)
         val labels = momentConfigService.labels()
         return sessions.filter { !it.active && canView(it) }.map { toSummaryDto(it, labels) }
+    }
+
+    /**
+     * Weltkarte aller Moments, die der Aufrufer sehen darf (laufende und
+     * abgeschlossene); mit [eventId] nur die dieses Events. Dieselbe
+     * Sichtbarkeit wie Liste und Historie ([MomentAccessPolicy]).
+     *
+     * Jeder Moment bekommt höchstens einen Pin: den Standort des Starters oder,
+     * wenn er keinen geteilt hat, den ersten geteilten Standort eines Beitrags.
+     * Moments ohne geteilten Standort fehlen. Namen von Beitragenden stehen
+     * nicht im Pin; die einzelnen Standorte zeigt die Karte im Moment selbst.
+     */
+    @Transactional
+    fun getWorldMap(principal: UserPrincipal, eventId: UUID? = null): List<MomentWorldMapPinDto> {
+        val caller = userService.getOrCreateUser(principal)
+        val now = Instant.now()
+        val sessions = if (eventId != null) {
+            requireEventAccess(caller, principal, requireEvent(eventId))
+            momentSessionRepository.findByEventIdOrderByCreatedAtDesc(eventId)
+        } else {
+            momentSessionRepository.findAllByOrderByCreatedAtDesc()
+        }
+        sessions.filter { it.active && it.expiresAt.isBefore(now) }.forEach { completeMomentInternal(it) }
+
+        val canView = viewFilter(caller, principal)
+        val visible = sessions.filter(canView).take(MAX_WORLD_MAP_MOMENTS)
+        if (visible.isEmpty()) return emptyList()
+
+        val responsesByMoment = momentResponseRepository
+            .findByMomentIdInOrderByCreatedAtAsc(visible.map { it.id })
+            .groupBy { it.moment?.id }
+        val labels = momentConfigService.labels()
+
+        return visible.mapNotNull { session ->
+            val responses = responsesByMoment[session.id].orEmpty()
+            val located = responses.filter { it.latitude != null && it.longitude != null }
+            val starterLocated = session.latitude != null && session.longitude != null
+            val (lat, lon, source) = when {
+                starterLocated -> Triple(session.latitude!!, session.longitude!!, "initiator")
+                located.isNotEmpty() -> Triple(located.first().latitude!!, located.first().longitude!!, "response")
+                else -> return@mapNotNull null
+            }
+            MomentWorldMapPinDto(
+                momentId = session.id.toString(),
+                title = session.title,
+                topicType = session.topicType,
+                topicName = labels.typeName(session.topicType),
+                topicEmoji = labels.typeEmoji(session.topicType),
+                active = session.active,
+                eventId = session.event?.id?.toString(),
+                eventTitle = session.event?.title,
+                creatorName = session.creator?.displayName.orEmpty(),
+                latitude = lat,
+                longitude = lon,
+                locationSource = source,
+                responsesCount = responses.size,
+                locationsCount = located.size + if (starterLocated) 1 else 0,
+                createdAt = session.createdAt,
+                completedAt = if (session.active) null else session.completedAt ?: session.expiresAt
+            )
+        }
+    }
+
+    /** Sichtbarkeit nach [MomentAccessPolicy], ohne Moments blockierter Personen (#153). */
+    private fun viewFilter(caller: UserEntity, principal: UserPrincipal): (MomentSessionEntity) -> Boolean {
+        val allowed = policy.viewFilter(caller, principal)
+        val hidden = blockService.hiddenFor(caller.id)
+        return { session -> allowed(session) && session.creator?.id !in hidden }
     }
 
     private fun completeMomentInternal(session: MomentSessionEntity): MomentSummaryDto {
@@ -547,6 +621,9 @@ class MomentService(
 
     companion object {
         const val NOTIFICATION_TYPE_MOMENT = "moment"
+
+        /** Obergrenze der Moments auf der Weltkarte (die neuesten). */
+        const val MAX_WORLD_MAP_MOMENTS = 500
 
         fun toMediaDto(media: MomentMediaEntity, caller: UserEntity, canModerate: Boolean) = MomentMediaDto(
             id = media.id.toString(),

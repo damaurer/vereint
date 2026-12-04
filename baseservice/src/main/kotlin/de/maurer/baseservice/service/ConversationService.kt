@@ -5,6 +5,7 @@ import de.maurer.baseservice.domain.ChatReactionEntity
 import de.maurer.baseservice.domain.ConversationEntity
 import de.maurer.baseservice.domain.ConversationMemberEntity
 import de.maurer.baseservice.domain.EventStatus
+import de.maurer.baseservice.domain.MomentSessionEntity
 import de.maurer.baseservice.domain.StatisticFeature
 import de.maurer.baseservice.domain.StatisticKind
 import de.maurer.baseservice.domain.UserEntity
@@ -30,8 +31,10 @@ import de.maurer.baseservice.repository.ConversationMemberRepository
 import de.maurer.baseservice.repository.ConversationRepository
 import de.maurer.baseservice.repository.EventParticipantRepository
 import de.maurer.baseservice.repository.EventRepository
+import de.maurer.baseservice.repository.MomentSessionRepository
 import de.maurer.baseservice.security.UserPrincipal
 import de.maurer.baseservice.tenancy.TenantContext
+import org.springframework.data.domain.PageRequest
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
@@ -68,20 +71,30 @@ class ConversationService(
     private val chatNotifier: ChatNotifier,
     private val liveUpdateHub: LiveUpdateHub,
     private val chatReceipts: ChatReceipts,
-    private val typingSignals: TypingSignals
+    private val typingSignals: TypingSignals,
+    private val mediaAttachments: ChatMediaAttachments,
+    private val momentSessionRepository: MomentSessionRepository,
+    private val momentAccessPolicy: MomentAccessPolicy,
+    private val blockService: BlockService,
+    private val chatRsvpNotes: ChatRsvpNotes,
+    private val userRepository: de.maurer.baseservice.repository.UserRepository
 ) {
 
     fun listConversations(principal: UserPrincipal): List<ConversationSummaryDto> {
         val caller = userService.getOrCreateUser(principal)
         val club = clubConversation()
         val events = eventConversations(caller)
+        val moments = momentConversations(caller, principal)
 
-        val summaries = listOf(club) + events
+        val summaries = listOf(club) + events + moments.keys
         return summaries
             .distinctBy { it.id }
             // Die Liste zeigt die neueste Nachricht: damit ist der Chat zugestellt.
             .onEach { chatReceipts.delivered(it, caller) }
-            .map { toSummary(it, caller, principal) }
+            .map { conversation ->
+                val summary = toSummary(conversation, caller, principal)
+                moments[conversation]?.let { summary.copy(momentId = it.id.toString(), expiresAt = conversation.expiresAt) } ?: summary
+            }
             .sortedWith(
                 compareBy<ConversationSummaryDto> { it.type != TYPE_CLUB }
                     .thenByDescending { it.lastMessage?.createdAt ?: Instant.EPOCH }
@@ -99,7 +112,10 @@ class ConversationService(
         val caller = userService.getOrCreateUser(principal)
         val conversation = requireReadable(conversationId, caller, principal)
         chatReceipts.delivered(conversation, caller)
+        // Nachrichten blockierter Personen bleiben ausgeblendet (#153).
+        val hidden = blockService.hiddenFor(caller.id)
         val messages = chatMessageRepository.findByConversationIdOrderByCreatedAtAsc(conversation.id)
+            .filter { it.sender?.id == null || it.sender?.id !in hidden }
         val receipts = chatReceipts.receiptsFor(conversation, messages, caller, chatNotifier.audienceOf(conversation))
         return withReactions(messages, caller).map { dto ->
             receipts[UUID.fromString(dto.id)]?.let { dto.copy(receipt = it) } ?: dto
@@ -119,20 +135,46 @@ class ConversationService(
                 return ownMessageDto(existing, conversation, caller)
             }
         }
-        conversation.event?.let { chatService.requireEventOpenForChat(it) }
+        chatService.requireConversationOpen(conversation)
+        val mediaIds = mediaAttachments.parseIds(request.mediaIds)
+        val text = request.message?.trim().orEmpty()
+        // Ohne Foto oder Video braucht die Nachricht Text.
+        if (mediaIds.isEmpty()) chatService.requireMessageText(text)
         val saved = chatMessageRepository.save(
             ChatMessageEntity(
                 conversation = conversation,
                 sender = caller,
-                message = chatService.requireMessageText(request.message),
+                message = text,
                 imageUrl = chatService.normalizeImageUrl(request.imageUrl),
                 clientId = clientId
             )
         )
-        chatService.recordMessage(saved, caller, conversation.event)
+        val media = mediaAttachments.attachGroup(mediaIds, conversation.id, caller.id, saved.id)
+        chatService.recordMessage(saved, caller, chatService.eventOf(conversation), media)
         // Eigene Nachrichten gelten als gelesen.
         membership(conversation, caller).lastReadAt = saved.createdAt
         return ownMessageDto(saved, conversation, caller)
+    }
+
+    /**
+     * Nachrichten-Info: Stand einer eigenen Nachricht bei jeder Person im Chat
+     * (gelesen, zugestellt, noch nicht zugestellt). Nur die Absenderin darf sie sehen.
+     */
+    @Transactional(readOnly = true)
+    fun messageInfo(conversationId: UUID, messageId: UUID, principal: UserPrincipal): de.maurer.baseservice.dto.MessageInfoDto {
+        val caller = userService.getOrCreateUser(principal)
+        val conversation = requireReadable(conversationId, caller, principal)
+        val message = chatMessageRepository.findById(messageId)
+            .filter { it.conversation?.id == conversation.id && it.kind == null }
+            .orElseThrow { ResourceNotFoundException(Msg("error.chat.messageNotFound", messageId), ErrorCode.NOT_FOUND) }
+        if (message.sender?.id != caller.id) {
+            throw AccessDeniedException(Msg("error.chat.infoOwnOnly"), ErrorCode.ACCESS_DENIED)
+        }
+        val audience = userRepository.findAllById(chatNotifier.audienceOf(conversation))
+        return de.maurer.baseservice.dto.MessageInfoDto(
+            messageId = message.id.toString(),
+            recipients = chatReceipts.infoFor(conversation, message, audience)
+        )
     }
 
     fun markRead(conversationId: UUID, principal: UserPrincipal): ConversationSummaryDto {
@@ -154,7 +196,7 @@ class ConversationService(
     fun typing(conversationId: UUID, principal: UserPrincipal) {
         val caller = userService.getOrCreateUser(principal)
         val conversation = requireReadable(conversationId, caller, principal)
-        conversation.event?.let { chatService.requireEventOpenForChat(it) }
+        chatService.requireConversationOpen(conversation)
         typingSignals.typing(
             userId = caller.id,
             name = caller.displayName,
@@ -189,7 +231,7 @@ class ConversationService(
                     StatisticFeature.CHAT_REACTION,
                     kind = StatisticKind.RESPONSE,
                     actor = caller,
-                    event = conversation.event,
+                    event = chatService.eventOf(conversation),
                     variant = conversation.type,
                     respondsTo = message.id,
                     sourceId = reaction.id
@@ -236,22 +278,24 @@ class ConversationService(
             .distinctBy { it.id }
             .filter { it.status != EventStatus.archived && it.status != EventStatus.draft }
             .map { chatService.requireEventConversation(it) }
+            // Termine einer Serie teilen sich einen Chat.
+            .distinctBy { it.id }
     }
 
-    private fun requireReadable(conversationId: UUID, caller: UserEntity, principal: UserPrincipal): ConversationEntity {
-        val conversation = chatService.requireActiveConversation(conversationId)
-        when (conversation.type) {
-            TYPE_CLUB -> Unit
-            // Direktnachrichten laufen über /api/v1/direct-conversations.
-            TYPE_DIRECT -> throw AccessDeniedException(Msg("error.chat.directDenied"), ErrorCode.ACCESS_DENIED)
-            else -> {
-                val event = conversation.event
-                    ?: throw ResourceNotFoundException(Msg("error.chat.eventNotFound"), ErrorCode.NOT_FOUND)
-                chatService.requireMemberAccess(caller, principal, event)
-            }
-        }
-        return conversation
+    /**
+     * Laufende Moment-Chats (24 Stunden nach Start), die [caller] sehen darf,
+     * mit ihrem Moment.
+     */
+    private fun momentConversations(caller: UserEntity, principal: UserPrincipal): Map<ConversationEntity, MomentSessionEntity> {
+        val canView = momentAccessPolicy.viewFilter(caller, principal)
+        return momentSessionRepository.findByConversationExpiresAtAfter(Instant.now())
+            .filter(canView)
+            .mapNotNull { session -> session.conversation?.let { it to session } }
+            .toMap()
     }
+
+    private fun requireReadable(conversationId: UUID, caller: UserEntity, principal: UserPrincipal): ConversationEntity =
+        chatService.requireReadableConversation(conversationId, caller, principal)
 
     private fun membership(conversation: ConversationEntity, user: UserEntity): ConversationMemberEntity {
         chatService.ensureMember(conversation, user)
@@ -262,6 +306,8 @@ class ConversationService(
         val member = conversationMemberRepository.findByConversationIdAndUserId(conversation.id, caller.id).orElse(null)
         // Wer einen Chat noch nie geöffnet hat, zählt erst ab seinem Beitritt bzw. ab Anlage des Chats.
         val since = member?.lastReadAt ?: member?.joinedAt ?: conversation.createdAt
+        val hidden = blockService.hiddenFor(caller.id)
+        if (hidden.isNotEmpty()) return chatMessageRepository.countUnreadExcluding(conversation.id, caller.id, since, hidden)
         return chatMessageRepository.countUnread(conversation.id, caller.id, since)
     }
 
@@ -277,16 +323,21 @@ class ConversationService(
         } else {
             null
         }
-        val last = chatMessageRepository.findFirstByConversationIdOrderByCreatedAtDesc(conversation.id).orElse(null)
-        val event = conversation.event
-        val canWrite = event == null ||
-            (event.status != EventStatus.cancelled && event.status != EventStatus.archived)
+        val hidden = blockService.hiddenFor(caller.id)
+        val last = if (hidden.isEmpty()) {
+            chatMessageRepository.findFirstByConversationIdOrderByCreatedAtDesc(conversation.id).orElse(null)
+        } else {
+            chatMessageRepository.findLatestVisible(conversation.id, hidden, PageRequest.of(0, 1)).firstOrNull()
+        }
+        val event = chatService.eventOf(conversation)
+        val canWrite = chatService.isOpen(conversation)
         val pinnedText = conversation.pinnedText
         return ConversationSummaryDto(
             id = conversation.id.toString(),
             type = conversation.type,
             title = when (conversation.type) {
                 TYPE_DIRECT -> partner?.displayName ?: ChatService.UNKNOWN_SENDER_NAME
+                ChatService.CONVERSATION_TYPE_MOMENT -> conversation.title ?: event?.title ?: CLUB_TITLE
                 else -> event?.title ?: conversation.title ?: CLUB_TITLE
             },
             eventId = event?.id?.toString(),
@@ -296,7 +347,9 @@ class ConversationService(
                 ChatMessagePreviewDto(
                     senderName = it.sender?.displayName ?: it.guest?.displayName ?: ChatService.UNKNOWN_SENDER_NAME,
                     message = it.message,
-                    createdAt = it.createdAt
+                    createdAt = it.createdAt,
+                    mediaKind = ChatMediaAttachments.previewKind(mediaAttachments.groupMedia(listOf(it.id))[it.id]),
+                    kind = it.kind
                 )
             },
             unreadCount = unreadFor(conversation, caller),
@@ -317,6 +370,9 @@ class ConversationService(
         if (messages.isEmpty()) return emptyList()
         val byMessage = chatReactionRepository.findByMessageIdIn(messages.map { it.id })
             .groupBy { it.message?.id }
+        val media = mediaAttachments.groupMedia(messages.map { it.id })
+        val conversation = messages.first().conversation
+        val answers = conversation?.let { chatRsvpNotes.badges(it, messages) }.orEmpty()
         return messages.map { message ->
             val reactions = byMessage[message.id].orEmpty()
                 .groupBy { it.emoji }
@@ -326,7 +382,9 @@ class ConversationService(
                 .sortedByDescending { it.count }
             chatService.toMessageDto(message).copy(
                 reactions = reactions,
-                clientId = message.clientId.takeIf { message.sender?.id == caller.id }
+                clientId = message.clientId.takeIf { message.sender?.id == caller.id },
+                media = media[message.id].orEmpty(),
+                senderRsvp = answers[message.id]
             )
         }
     }
@@ -334,7 +392,12 @@ class ConversationService(
     /** Eigene Nachricht mit App-Id und aktuellen Haken. */
     private fun ownMessageDto(message: ChatMessageEntity, conversation: ConversationEntity, caller: UserEntity): ChatMessageDto {
         val receipt = chatReceipts.receiptsFor(conversation, listOf(message), caller, chatNotifier.audienceOf(conversation))[message.id]
-        return chatService.toMessageDto(message).copy(clientId = message.clientId, receipt = receipt)
+        return chatService.toMessageDto(message).copy(
+            clientId = message.clientId,
+            receipt = receipt,
+            media = mediaAttachments.groupMedia(listOf(message.id))[message.id].orEmpty(),
+            senderRsvp = chatRsvpNotes.badges(conversation, listOf(message))[message.id]
+        )
     }
 
     private fun parseUuid(value: String?, field: String): UUID {

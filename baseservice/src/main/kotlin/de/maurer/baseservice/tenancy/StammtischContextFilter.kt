@@ -37,6 +37,9 @@ import java.util.UUID
  *    die Realm-Rolle `admin` wird zur Plattform-Administration.
  * 4. Fachliche Endpunkte ohne Stammtisch beantwortet der Filter mit `409`.
  *    Nur die in [isStammtischFree] gelisteten Pfade laufen ohne Stammtisch.
+ * 5. Gehört der Pfad zu einem Bereich, den die Gruppenart nicht hat
+ *    ([GroupFeatureRules]), antwortet der Filter mit `403`
+ *    `group_feature_disabled`.
  */
 @Component
 class StammtischContextFilter(
@@ -94,6 +97,17 @@ class StammtischContextFilter(
         if (selected == null && user != null && !isStammtischFree(request)) {
             writeProblem(request, response, HttpStatus.CONFLICT, ErrorCode.STAMMTISCH_REQUIRED, "error.stammtisch.required")
             return
+        }
+
+        if (selected != null) {
+            val feature = GroupFeatureRules.requiredFeature(request.requestURI.removePrefix(request.contextPath))
+            if (feature != null && !selected.kind.has(feature)) {
+                writeProblem(
+                    request, response, HttpStatus.FORBIDDEN,
+                    ErrorCode.GROUP_FEATURE_DISABLED, "error.stammtisch.featureDisabled"
+                )
+                return
+            }
         }
 
         val principal = tokenPrincipal.copy(
@@ -158,10 +172,12 @@ class StammtischContextFilter(
             "/api/v1/signup",
             "/api/v1/platform/",
             "/api/v1/drink-library",
-            // Gruppenübergreifend: Kalender, Freundesliste, Direktnachrichten und deren Push-Mitteilungen.
+            // Gruppenübergreifend: Kalender, Freundesliste, Direktnachrichten, gemeinsame Chat-Liste und Push-Mitteilungen.
             "/api/v1/calendar",
             "/api/v1/friends",
+            "/api/v1/blocks",
             "/api/v1/direct-conversations",
+            "/api/v1/chats",
             "/api/v1/personal-notifications",
             "/api/v1/live",
             "/api/v1/member-invites/preview",
@@ -179,6 +195,7 @@ class StammtischContextFilter(
             "/api/v1/auth",
             "/api/v1/users/me",
             "/api/v1/users/me/terms",
+            "/api/v1/users/me/deletion",
             // Eigene und übergreifende Statistik lesen je Gruppe selbst (wie der Kalender).
             "/api/v1/statistics/me",
             "/api/v1/statistics/events",

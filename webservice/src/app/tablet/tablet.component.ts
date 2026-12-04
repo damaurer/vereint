@@ -10,7 +10,7 @@ import type { KioskSession } from '../kiosk/kiosk-api.service';
 import { KioskStartDialogComponent } from '../kiosk/kiosk-start-dialog.component';
 import { KioskModeService } from '../kiosk/kiosk-mode.service';
 import { TallyGridComponent, type TallyCell } from './tally-grid.component';
-import { TallyPickerComponent, type TallyPickItem } from './tally-picker.component';
+import { TallyPickerComponent, isSoldOut, type TallyPickItem } from './tally-picker.component';
 import { ModalComponent, StatusBadgeComponent } from '../ui';
 import { RoundCardComponent } from '../rounds/round-card.component';
 import { describeRound, payerLabel, validityText } from '../rounds/round-format';
@@ -592,6 +592,7 @@ export class TabletComponent implements OnInit, OnDestroy {
         name: drink.drinkName,
         price: String(drink.effectivePrice ?? drink.price),
         currency: drink.currency,
+        stock: drink.stock,
       }));
     const food = ctx.food.map<TallyPickItem>((item) => ({
       kind: 'food',
@@ -631,9 +632,14 @@ export class TabletComponent implements OnInit, OnDestroy {
         name: drink.drinkName,
         price: String(column.price),
         currency: column.currency,
+        stock: drink.stock,
       }));
       if (items.length === 0) {
         this.actionError.set(translate('tablet.messages.noDrinksInCategory', { name: column.name }));
+        return;
+      }
+      if (items.every(isSoldOut)) {
+        this.actionError.set(translate('tablet.messages.soldOut', { name: items.length === 1 ? items[0].name : column.name }));
         return;
       }
       if (items.length === 1) {
@@ -650,6 +656,10 @@ export class TabletComponent implements OnInit, OnDestroy {
     }
 
     const items = this.otherItems(ctx);
+    if (items.length === 1 && isSoldOut(items[0])) {
+      this.actionError.set(translate('tablet.messages.soldOut', { name: items[0].name }));
+      return;
+    }
     if (items.length === 1) {
       this.book(cell, items[0]);
       return;

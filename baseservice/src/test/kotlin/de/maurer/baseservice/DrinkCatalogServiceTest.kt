@@ -67,7 +67,8 @@ class DrinkCatalogServiceTest {
             StammtischTestSupport.lenientMock(),
             tallyCategoryRepository,
             StammtischTestSupport.access(userRoleRepository),
-            userService
+            userService,
+            org.mockito.Mockito.mock(de.maurer.baseservice.service.DrinkStockService::class.java)
         )
         `when`(userRoleRepository.findByIdUserId(any(UUID::class.java) ?: proposerId)).thenReturn(emptyList())
         `when`(drinkBarcodeRepository.findByDrinkId(any(UUID::class.java) ?: drinkId)).thenReturn(emptyList())

@@ -51,6 +51,8 @@ export interface EventSummary {
   location?: string | null;
   /** Eigene Antwort, falls man eingeladen ist. */
   myRsvp?: RsvpStatus | null;
+  /** Serie, falls das Event ein Termin einer Wiederholung ist. */
+  seriesId?: string | null;
 }
 
 /** Antwort eines Eingeladenen; `invited` heißt: noch keine Antwort. */
@@ -86,6 +88,63 @@ export interface EventDetail {
   canManage?: boolean;
   /** „Statistik für dieses Event“; fehlt bei älteren Antworten (dann an). */
   statisticsEnabled?: boolean;
+  /** Serie, falls das Event ein Termin einer Wiederholung ist. */
+  series?: EventSeries | null;
+}
+
+/** Rhythmus einer Wiederholung (angelehnt an RFC 5545). */
+export type RecurrenceFrequency = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY' | 'NONE';
+
+/** Wochentag im RRULE-Kürzel. */
+export type WeekdayCode = 'MO' | 'TU' | 'WE' | 'TH' | 'FR' | 'SA' | 'SU';
+
+/** Wiederholung beim Anlegen/Bearbeiten (`recurrence`). */
+export interface RecurrencePayload {
+  frequency: RecurrenceFrequency;
+  interval?: number;
+  weekdays?: WeekdayCode[];
+  /** Position im Monat: 1 … 5, -1 = letzter. */
+  positions?: number[];
+  /** Tage im Monat: 1 … 31, -1 = letzter Tag. */
+  monthDays?: number[];
+  months?: number[];
+  count?: number | null;
+  /** Letzter möglicher Tag (`YYYY-MM-DD`). */
+  until?: string | null;
+  extraDates?: string[];
+  excludedDates?: string[];
+  /** Einladung so viele Tage vor jedem Termin; `null` = sofort. */
+  inviteLeadDays?: number | null;
+}
+
+/** Serie in den Eventdetails. */
+export interface EventSeries {
+  id: string;
+  rrule: string | null;
+  frequency: RecurrenceFrequency;
+  interval: number;
+  weekdays: WeekdayCode[];
+  positions: number[];
+  monthDays: number[];
+  months: number[];
+  count: number | null;
+  until: string | null;
+  extraDates: string[];
+  excludedDates: string[];
+  inviteLeadDays: number | null;
+  startsOn: string;
+  timeZone: string;
+  occurrenceDate: string | null;
+  detached: boolean;
+  inviteAllMembers: boolean;
+  upcoming: { eventId: string; startsAt: string; status: EventStatus }[];
+}
+
+/** Vorschau (`POST /api/v1/events/recurrence-preview`). */
+export interface RecurrencePreview {
+  dates: string[];
+  more: boolean;
+  rrule: string | null;
 }
 
 /** Neues Event (`POST /api/v1/events`). */
@@ -102,12 +161,16 @@ export interface CreateEventPayload {
   inviteAllMembers?: boolean;
   /** „Statistik für dieses Event“; Standard an. */
   statisticsEnabled?: boolean;
+  /** Gesetzt = wiederkehrendes Event; `startsAt` ist der erste mögliche Termin. */
+  recurrence?: RecurrencePayload;
 }
 
 /** Mitglieder einladen (`POST /api/v1/events/{id}/invitations`). */
 export interface InviteMembersPayload {
   userIds?: string[];
   allMembers?: boolean;
+  /** Bei Serien: `following` lädt auch zu allen folgenden Terminen ein. */
+  scope?: 'this' | 'following';
 }
 
 /** Eintrag des Mitgliederverzeichnisses (`GET /api/v1/users/directory`, alle Angemeldeten). */
@@ -264,6 +327,8 @@ export interface PurchasableDrink {
   unitPrice: string;
   currency: string;
   volumeMl?: number | null;
+  /** Flaschen auf Lager; `null`/fehlt = unbegrenzt, `0` = ausverkauft. */
+  stock?: number | null;
 }
 
 /** Welches Getränk: gescannter Strichcode (Text) oder aus dem Katalog gewählt (`drinkId`). */
@@ -381,6 +446,8 @@ export interface TabletPurchasePayload {
 export interface TabletBoardDrink {
   eventDrinkId: string;
   drinkName: string;
+  /** Flaschen auf Lager; `null`/fehlt = unbegrenzt, `0` = ausverkauft. */
+  stock?: number | null;
 }
 
 /** Spalte der Strichliste: Strich-Kategorie mit Preis je Strich. */
@@ -744,6 +811,27 @@ export interface MomentMapGeoJsonDto {
   features: GeoJsonFeatureDto[];
 }
 
+/** Ein Moment auf der Weltkarte aller Moments (`GET /api/v1/moments/map`). */
+export interface MomentWorldMapPinDto {
+  momentId: string;
+  title: string;
+  topicType: string;
+  topicName: string;
+  topicEmoji: string | null;
+  active: boolean;
+  eventId: string | null;
+  eventTitle: string | null;
+  creatorName: string;
+  latitude: number;
+  longitude: number;
+  /** `initiator` (Standort des Starters) oder `response` (erster geteilter Beitrag). */
+  locationSource: 'initiator' | 'response';
+  responsesCount: number;
+  locationsCount: number;
+  createdAt: string;
+  completedAt: string | null;
+}
+
 export interface MomentDetailDto {
   session: MomentSessionDto;
   responses: MomentResponseDto[];
@@ -789,6 +877,42 @@ export interface ChatMessageDto {
   clientId?: string | null;
   /** Haken (nur eigene Nachrichten). */
   receipt?: MessageReceipt | null;
+  /** Fotos und Videos der Nachricht. */
+  media?: ChatMedia[];
+  /** Hinweiszeile statt Nachricht: Zu- oder Absage. */
+  kind?: ChatNoteKind | null;
+  /** Bei Zu-/Absagen im Chat einer Serie: Beginn des Termins. */
+  rsvpEventStartsAt?: string | null;
+  /** Antwort der Absenderin auf den Termin, für den sie schrieb (bis er vorbei ist). */
+  senderRsvp?: 'accepted' | 'declined' | null;
+}
+
+/** Nachrichten-Info: Stand einer eigenen Nachricht je Person. */
+export interface MessageInfo {
+  messageId: string;
+  recipients: MessageInfoRecipient[];
+}
+
+/** `read` = gelesen, `delivered` = zugestellt, `sent` = noch nicht zugestellt. */
+export interface MessageInfoRecipient {
+  userId: string;
+  displayName: string;
+  status: 'read' | 'delivered' | 'sent';
+}
+
+/** Zu- oder Absage als Hinweiszeile im Event-Chat. */
+export type ChatNoteKind = 'rsvp_accepted' | 'rsvp_declined';
+
+/** Foto oder Video einer Chatnachricht; `url` ist der berechtigungsgeprüfte Abruf. */
+export interface ChatMedia {
+  id: string;
+  kind: 'image' | 'video';
+  contentType: string;
+  sizeBytes: number;
+  width: number | null;
+  height: number | null;
+  durationSeconds: number | null;
+  url: string;
 }
 
 /**
@@ -816,10 +940,23 @@ export interface ConversationSummary {
   eventId: string | null;
   partnerId: string | null;
   partnerName: string | null;
-  lastMessage: { senderName: string; message: string; createdAt: string } | null;
+  lastMessage: {
+    senderName: string;
+    message: string;
+    createdAt: string;
+    /** Foto/Video in der Nachricht (Vorschau „📷 Foto“). */
+    mediaKind?: 'image' | 'video' | null;
+    kind?: ChatNoteKind | null;
+  } | null;
   unreadCount: number;
   pinned: PinnedNote | null;
   canWrite: boolean;
+  /** Gruppe von Gruppen- und Event-Chats in der gemeinsamen Chat-Liste; Direktnachrichten haben keine. */
+  stammtischId?: string | null;
+  stammtischName?: string | null;
+  /** Nur Moment-Chats: der Moment und wann sein Chat schließt. */
+  momentId?: string | null;
+  expiresAt?: string | null;
 }
 
 // --- Freunde (`/api/v1/friends`, gruppenübergreifend) ---
@@ -867,6 +1004,8 @@ export interface CalendarEntry {
   active: boolean;
   stammtischId: string;
   stammtischName: string;
+  /** Serie, falls das Event ein Termin einer Wiederholung ist. */
+  seriesId?: string | null;
 }
 
 export interface CalendarResponse {
@@ -1172,4 +1311,76 @@ export interface StatisticsSettings {
 
 export interface StatisticsDeleted {
   deleted: number;
+}
+
+/** Gründe für eine Meldung (#153). */
+export type ReportReason = 'spam' | 'harassment' | 'inappropriate' | 'other';
+
+export interface CreateReportPayload {
+  reason: ReportReason;
+  note?: string;
+}
+
+export interface ReportCreated {
+  id: string;
+  /** `group`: Verwaltung der Gruppe; `platform`: Anwendungs-Administration. */
+  handledBy: 'group' | 'platform';
+}
+
+export interface BlockedUser {
+  userId: string;
+  displayName: string;
+  since: string;
+}
+
+/** Meldung in der Liste der Verwaltung. */
+export interface ContentReport {
+  id: string;
+  targetType: 'chat_message' | 'moment' | 'moment_response' | 'direct_message';
+  targetId: string;
+  contextId: string | null;
+  targetUserId: string | null;
+  targetUserName: string | null;
+  reporterName: string;
+  reason: ReportReason;
+  note: string | null;
+  excerpt: string | null;
+  status: 'open' | 'resolved';
+  resolution: 'removed' | 'dismissed' | null;
+  resolvedByName: string | null;
+  resolvedAt: string | null;
+  createdAt: string;
+  contentAvailable: boolean;
+}
+
+/** Eine Gruppe in der Vorschau der Kontolöschung. */
+export interface AccountDeletionGroup {
+  id: string;
+  name: string;
+}
+
+/** Offenes Guthaben in einer Gruppe. */
+export interface AccountDeletionBalance {
+  groupId: string;
+  groupName: string;
+  currency: string;
+  creditBalance: string;
+}
+
+/** `GET /api/v1/users/me/deletion`: was eine Kontolöschung bewirken würde. */
+export interface AccountDeletionPreview {
+  /** Gruppen, in denen man als Letzte verwaltet: Löschen erst nach Übergabe. */
+  blockingGroups: AccountDeletionGroup[];
+  /** Gruppen ohne weitere Mitglieder: werden archiviert. */
+  archivedGroups: AccountDeletionGroup[];
+  leftGroups: AccountDeletionGroup[];
+  balances: AccountDeletionBalance[];
+  /** Ob das Login gleich mit gelöscht wird. */
+  loginDeletion: boolean;
+  platformAdmin: boolean;
+}
+
+/** `POST /api/v1/users/me/deletion`. */
+export interface AccountDeleted {
+  loginDeleted: boolean;
 }

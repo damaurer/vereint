@@ -12,6 +12,19 @@ import { CHAT_POLL_INTERVAL_MS, ChatThreadComponent, TYPING_DISPLAY_MS } from '.
 import { ChatOutboxService } from './chat-outbox.service';
 import { ChatUnreadStore } from './chat-unread.store';
 import { chatMessage, summary } from './chat-test-data';
+import { ChatMediaUploader } from './chat-media';
+import type { ChatMedia } from '../api/api.types';
+
+const photo: ChatMedia = {
+  id: 'media-1',
+  kind: 'image',
+  contentType: 'image/jpeg',
+  sizeBytes: 1200,
+  width: 40,
+  height: 30,
+  durationSeconds: null,
+  url: '/api/v1/conversations/c-club/media/media-1/content',
+};
 
 describe('ChatThreadComponent', () => {
   let api: {
@@ -20,7 +33,11 @@ describe('ChatThreadComponent', () => {
     markRead: ReturnType<typeof vi.fn>;
     toggleReaction: ReturnType<typeof vi.fn>;
     typing: ReturnType<typeof vi.fn>;
+    mediaUrl: ReturnType<typeof vi.fn>;
+    mediaUpload: ReturnType<typeof vi.fn>;
+    messageInfo: ReturnType<typeof vi.fn>;
   };
+  let uploader: { prepare: ReturnType<typeof vi.fn>; upload: ReturnType<typeof vi.fn> };
   let store: { count: ReturnType<typeof signal<number>>; refresh: ReturnType<typeof vi.fn> };
   let liveEvents: Subject<LiveEvent>;
   const live = () => ({
@@ -41,6 +58,7 @@ describe('ChatThreadComponent', () => {
         provideRouter([]),
         { provide: ChatApiService, useValue: api },
         { provide: ChatUnreadStore, useValue: store },
+        { provide: ChatMediaUploader, useValue: uploader },
         { provide: LiveUpdatesService, useValue: live() },
         {
           provide: AuthService,
@@ -75,6 +93,30 @@ describe('ChatThreadComponent', () => {
         of(chatMessage({ reactions: [{ emoji: '🍺', count: 3, reactedByMe: true }] })),
       ),
       typing: vi.fn(() => of(undefined)),
+      mediaUrl: vi.fn((media: ChatMedia, type: string, group?: string | null) =>
+        type !== 'direct' && group ? `${media.url}?chatGroup=${group}` : media.url,
+      ),
+      mediaUpload: vi.fn((id: string) => ({ path: `/conversations/${id}/media`, headers: {} })),
+      messageInfo: vi.fn((_c: string, messageId: string) =>
+        of({
+          messageId,
+          recipients: [
+            { userId: 'u-1', displayName: 'Carla', status: 'read' },
+            { userId: 'u-2', displayName: 'Ben', status: 'delivered' },
+            { userId: 'u-3', displayName: 'Dora', status: 'sent' },
+          ],
+        }),
+      ),
+    };
+    uploader = {
+      prepare: vi.fn(async (file: File) => ({
+        kind: 'image',
+        blob: file,
+        contentType: 'image/jpeg',
+        previewUrl: 'blob:preview',
+        name: file.name,
+      })),
+      upload: vi.fn(() => ({ result: Promise.resolve(photo), abort: vi.fn() })),
     };
     store = { count: signal(0), refresh: vi.fn() };
     liveEvents = new Subject<LiveEvent>();
@@ -95,9 +137,56 @@ describe('ChatThreadComponent', () => {
     expect(own[0].textContent).toContain('Du');
   });
 
+  it('shows answers as green and red notes and under later messages', async () => {
+    api.messages.mockReturnValue(
+      of([
+        chatMessage({ id: 'n-1', message: '', kind: 'rsvp_accepted' }),
+        chatMessage({ id: 'n-2', senderId: 'u-me', senderName: 'Ich Selbst', message: '', kind: 'rsvp_declined', rsvpEventStartsAt: '2026-12-02T18:30:00Z' }),
+        chatMessage({ id: 'm-5', message: 'Ich bringe Kuchen', senderRsvp: 'accepted' }),
+        chatMessage({ id: 'm-6', senderId: 'u-me', senderName: 'Ich Selbst', message: 'Leider nicht', senderRsvp: 'declined' }),
+        chatMessage({ id: 'm-7', message: 'Ohne Antwort' }),
+      ]),
+    );
+    const fixture = await create(summary({ id: 'c-event', type: 'event', title: 'Stammtisch' }));
+    const el = root(fixture);
+    const notes = Array.from(el.querySelectorAll<HTMLElement>('[data-testid="chat-rsvp-note"]'));
+    expect(notes.map((n) => n.dataset['kind'])).toEqual(['rsvp_accepted', 'rsvp_declined']);
+    expect(notes[0].textContent).toContain('Anna Beispiel hat zugesagt');
+    expect(notes[1].textContent).toContain('Du hast für');
+    expect(notes[1].textContent).toContain('abgesagt');
+    expect(el.querySelectorAll('.chat-message').length).toBe(3);
+    const badges = Array.from(el.querySelectorAll<HTMLElement>('[data-testid="chat-rsvp-badge"]'));
+    expect(badges.map((b) => [b.dataset['rsvp'], b.textContent?.trim()])).toEqual([
+      ['accepted', 'Zugesagt'],
+      ['declined', 'Abgesagt'],
+    ]);
+  });
+
+  it('selects an own message by tapping it and shows read, delivered and not yet delivered per person', async () => {
+    const fixture = await create();
+    const el = root(fixture);
+    const own = el.querySelector<HTMLElement>('.chat-message.is-own .chat-bubble')!;
+    const other = el.querySelector<HTMLElement>('.chat-message:not(.is-own) .chat-bubble')!;
+    other.click();
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="chat-info-open"]')).toBeNull();
+    own.click();
+    fixture.detectChanges();
+    expect(own.classList).toContain('is-selected');
+    (el.querySelector('[data-testid="chat-info-open"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(api.messageInfo).toHaveBeenCalledWith('c-club', 'm-2', 'club', undefined);
+    const groups = Array.from(document.querySelectorAll<HTMLElement>('.chat-info-group'));
+    expect(groups.map((g) => g.dataset['status'])).toEqual(['read', 'delivered', 'sent']);
+    expect(groups[0].textContent).toContain('Gelesen');
+    expect(groups[0].textContent).toContain('Carla');
+    expect(groups[1].textContent).toContain('Ben');
+    expect(groups[2].textContent).toContain('Noch nicht zugestellt');
+  });
+
   it('marks the conversation read when opened and refreshes the chat badge', async () => {
     const fixture = await create();
-    expect(api.markRead).toHaveBeenCalledWith('c-club', 'club');
+    expect(api.markRead).toHaveBeenCalledWith('c-club', 'club', undefined);
     expect(store.refresh).toHaveBeenCalled();
     expect(fixture.componentInstance).toBeTruthy();
   });
@@ -118,9 +207,88 @@ describe('ChatThreadComponent', () => {
     expect(reaction?.textContent).toContain('2');
     reaction!.click();
     fixture.detectChanges();
-    expect(api.toggleReaction).toHaveBeenCalledWith('c-club', 'm-1', '🍺', 'club');
+    expect(api.toggleReaction).toHaveBeenCalledWith('c-club', 'm-1', '🍺', 'club', undefined);
     expect(root(fixture).querySelector('.chat-reaction')?.textContent).toContain('3');
     expect(root(fixture).querySelector('.chat-reaction.is-active')).toBeTruthy();
+  });
+
+  it('shows photos and videos in the bubble; chats of other groups name their group in the address', async () => {
+    api.messages.mockReturnValue(
+      of([
+        chatMessage({
+          message: '',
+          media: [photo, { ...photo, id: 'media-2', kind: 'video', contentType: 'video/mp4', url: '/api/v1/conversations/c-club/media/media-2/content' }],
+        }),
+      ]),
+    );
+    const fixture = await create(summary({ stammtischId: 'g-b' }));
+    const bubble = root(fixture).querySelector('.chat-bubble')!;
+    expect(bubble.querySelector('img')?.getAttribute('src')).toBe(`${photo.url}?chatGroup=g-b`);
+    expect(bubble.querySelector('video')?.getAttribute('src')).toContain('media-2/content?chatGroup=g-b');
+    // Ohne Text keine leere Textzeile.
+    expect(bubble.querySelector('.chat-bubble-text')).toBeNull();
+  });
+
+  it('attaches a photo, uploads it right away and sends it with the message', async () => {
+    const fixture = await create();
+    const input = root(fixture).querySelector<HTMLInputElement>('.chat-file-input')!;
+    expect(input.getAttribute('accept')).toContain('video/mp4');
+    const file = new File([new Uint8Array([1, 2, 3])], 'grill.jpg', { type: 'image/jpeg' });
+    Object.defineProperty(input, 'files', { value: [file], configurable: true });
+    input.dispatchEvent(new Event('change'));
+    await settle();
+    fixture.detectChanges();
+    expect(uploader.upload).toHaveBeenCalledWith(
+      { path: '/conversations/c-club/media', headers: {} },
+      expect.objectContaining({ name: 'grill.jpg' }),
+      expect.any(String),
+      expect.any(Function),
+    );
+    expect(root(fixture).querySelector('app-chat-media-grid img')?.getAttribute('src')).toBe('blob:preview');
+    // Nur ein Foto, ohne Text: Senden ist möglich.
+    const sendButton = root(fixture).querySelector<HTMLButtonElement>('.chat-send')!;
+    expect(sendButton.disabled).toBe(false);
+    sendButton.click();
+    await settle();
+    expect(api.send).toHaveBeenCalledWith('c-club', '', 'club', expect.any(String), 'st-1', ['media-1']);
+    fixture.detectChanges();
+    expect(root(fixture).querySelector('.chat-drafts')).toBeNull();
+  });
+
+  it('inserts any emoji from the full picker into the draft', async () => {
+    const fixture = await create();
+    const component = fixture.componentInstance as unknown as { draft: string };
+    component.draft = 'Prost ';
+    root(fixture).querySelector<HTMLButtonElement>('.chat-emoji-toggle')!.click();
+    fixture.detectChanges();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(root(fixture).querySelectorAll('vereint-emoji-picker .emoji-tab').length).toBeGreaterThan(5);
+    });
+    const search = root(fixture).querySelector<HTMLInputElement>('.emoji-search-input')!;
+    search.value = 'hedgehog';
+    search.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    root(fixture).querySelector<HTMLButtonElement>('.emoji-option')!.click();
+    expect(component.draft).toBe('Prost 🦔');
+  });
+
+  it('reacts with any emoji from the full picker', async () => {
+    const fixture = await create();
+    root(fixture).querySelector<HTMLButtonElement>('.chat-reaction-add')!.click();
+    fixture.detectChanges();
+    root(fixture).querySelector<HTMLButtonElement>('.chat-picker-more')!.click();
+    fixture.detectChanges();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(root(fixture).querySelectorAll('.emoji-tab').length).toBeGreaterThan(5);
+    });
+    const search = root(fixture).querySelector<HTMLInputElement>('.emoji-search-input')!;
+    search.value = 'pretzel';
+    search.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    root(fixture).querySelector<HTMLButtonElement>('.emoji-option')!.click();
+    expect(api.toggleReaction).toHaveBeenCalledWith('c-club', 'm-1', '🥨', 'club', undefined);
   });
 
   it('offers quick reactions including the beer emoji', async () => {
@@ -131,7 +299,7 @@ describe('ChatThreadComponent', () => {
       (button) => button.textContent?.includes('🍺'),
     );
     beer!.click();
-    expect(api.toggleReaction).toHaveBeenCalledWith('c-club', 'm-1', '🍺', 'club');
+    expect(api.toggleReaction).toHaveBeenCalledWith('c-club', 'm-1', '🍺', 'club', undefined);
   });
 
   it('sends a message with its own client id and clears the draft', async () => {
@@ -142,7 +310,7 @@ describe('ChatThreadComponent', () => {
     expect(component.draft).toBe('');
     await settle();
     fixture.detectChanges();
-    expect(api.send).toHaveBeenCalledWith('c-club', 'Prost!', 'club', expect.any(String));
+    expect(api.send).toHaveBeenCalledWith('c-club', 'Prost!', 'club', expect.any(String), 'st-1', undefined);
     expect(root(fixture).textContent).toContain('Prost!');
     expect(root(fixture).querySelector('.chat-message.is-pending')).toBeNull();
     expect(TestBed.inject(ChatOutboxService).entries()).toEqual([]);
@@ -243,7 +411,7 @@ describe('ChatThreadComponent', () => {
     component.draft = 'Ha';
     component.onDraftChange();
     expect(api.typing).toHaveBeenCalledTimes(1);
-    expect(api.typing).toHaveBeenCalledWith('c-club', 'club');
+    expect(api.typing).toHaveBeenCalledWith('c-club', 'club', undefined);
   });
 
   it('disables the composer when the conversation is read-only', async () => {

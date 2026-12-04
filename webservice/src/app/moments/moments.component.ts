@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { IconComponent } from '../ui/icon.component';
 import { isPlatformBrowser } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import type {
   EventSummary,
   MomentConfigDto,
@@ -18,11 +18,17 @@ import { AsyncState } from '../member/async-state';
 import { MemberApiService } from '../member/member-api.service';
 import { formatDateTime } from '../member/member-format';
 import { MomentMapComponent } from './moment-map.component';
+import { MomentsWorldMapComponent } from './moments-world-map.component';
 import { MomentRespondDialogComponent } from './moment-respond-dialog.component';
 import { MomentStartDialogComponent } from './moment-start-dialog.component';
 import { MomentTimelineComponent } from './moment-timeline.component';
 import { StateComponent } from '../ui/state.component';
 import { TranslatePipe } from '../i18n';
+import { firstValueFrom } from 'rxjs';
+import { describeApiError } from '../api/api-client.service';
+import { ChatApiService } from '../chat/chat-api.service';
+import { ModerationApiService } from '../moderation/moderation-api.service';
+import { ReportDialogComponent, type ReportDialogResult } from '../moderation/report-dialog.component';
 import { translate } from '../i18n/i18n.service';
 
 /**
@@ -32,6 +38,14 @@ import { translate } from '../i18n/i18n.service';
  * `/events/:eventId/moments` zeigt die Seite nur die Moments dieses Events.
  * Das Thema wählt das Mitglied aus den Themen, die der Vorstand pflegt.
  */
+/** Was im Melden-Dialog gemeldet wird: ein Moment oder eine Antwort darauf. */
+interface MomentReportTarget {
+  momentId: string;
+  responseId?: string;
+  personId: string;
+  personName: string;
+}
+
 @Component({
   selector: 'app-moments',
   imports: [
@@ -40,9 +54,11 @@ import { translate } from '../i18n/i18n.service';
     RouterLink,
     MomentTimelineComponent,
     MomentMapComponent,
+    MomentsWorldMapComponent,
     MomentStartDialogComponent,
     MomentRespondDialogComponent,
     TranslatePipe,
+    ReportDialogComponent,
   ],
   template: `
     <main class="page-shell">
@@ -71,6 +87,33 @@ import { translate } from '../i18n/i18n.service';
           </p>
         }
 
+        <!-- Ansicht: Übersicht (Liste) oder Weltkarte aller Moments -->
+        <div class="view-toggles page-view-toggles" role="tablist" [attr.aria-label]="'moments.view.label' | t">
+          <button
+            type="button"
+            class="toggle-btn"
+            role="tab"
+            [class.is-active]="view() === 'list'"
+            [attr.aria-selected]="view() === 'list'"
+            (click)="setView('list')"
+          >
+            <vereint-icon name="moments" /> {{ 'moments.view.list' | t }}
+          </button>
+          <button
+            type="button"
+            class="toggle-btn"
+            role="tab"
+            [class.is-active]="view() === 'map'"
+            [attr.aria-selected]="view() === 'map'"
+            (click)="setView('map')"
+          >
+            <vereint-icon name="location" /> {{ 'moments.view.map' | t }}
+          </button>
+        </div>
+
+        @if (view() === 'map') {
+          <app-moments-world-map [eventId]="routeEventId()" (openMoment)="openFromMap($event)" />
+        } @else {
         <!-- Push-Notification Banner / Schnell-Beitreten -->
         @if (pushJoinBanner(); as banner) {
           <div class="push-alert-banner" role="alert">
@@ -173,7 +216,7 @@ import { translate } from '../i18n/i18n.service';
                       <a
                         class="member-button member-button-ghost btn-sm"
                         [routerLink]="['/chat']"
-                        [queryParams]="{ conversationId: session.conversationId }"
+                        [queryParams]="{ id: session.conversationId }"
                       >
                         <vereint-icon name="chat" /> {{ 'moments.session.chat' | t }}
                       </a>
@@ -187,6 +230,16 @@ import { translate } from '../i18n/i18n.service';
                     >
                       {{ 'moments.session.complete' | t }}
                     </button>
+
+                    @if (myId() && session.creatorId !== myId()) {
+                      <button
+                        type="button"
+                        class="member-button member-button-ghost btn-sm"
+                        (click)="openReport({ momentId: session.id, personId: session.creatorId, personName: session.creatorName })"
+                      >
+                        {{ 'moderation.action.report' | t }}
+                      </button>
+                    }
                   </div>
                 </article>
               }
@@ -262,6 +315,8 @@ import { translate } from '../i18n/i18n.service';
               @if (activeTab() === 'timeline') {
                 <app-moment-timeline
                   [responses]="detail.responses"
+                  [myId]="myId()"
+                  (report)="openReport({ momentId: detail.session.id, responseId: $event.id, personId: $event.userId, personName: $event.userName })"
                   (removeMedia)="removeMedia(detail.session.id, $event)"
                 />
               } @else {
@@ -313,6 +368,7 @@ import { translate } from '../i18n/i18n.service';
             </section>
           }
         }
+        }
       </section>
 
       <app-moment-start-dialog
@@ -334,10 +390,27 @@ import { translate } from '../i18n/i18n.service';
         (closed)="closeRespondModal()"
         (submitted)="onResponseSubmitted($event)"
       />
+
+      <app-report-dialog
+        [open]="!!reportTarget()"
+        [personName]="reportTarget()?.personName ?? null"
+        [busy]="reportBusy()"
+        [error]="reportError()"
+        (closed)="closeReport()"
+        (submitted)="submitReport($event)"
+      />
+      @if (reportNotice()) {
+        <p class="moments-report-notice" role="status">{{ reportNotice() }}</p>
+      }
     </main>
   `,
   styles: [
     `
+      .moments-report-notice {
+        margin: var(--space-3) 0 0;
+        font-size: 0.9rem;
+        color: var(--color-text-muted);
+      }
       .moments-card {
         display: flex;
         flex-direction: column;
@@ -607,6 +680,15 @@ import { translate } from '../i18n/i18n.service';
         cursor: pointer;
         transition: background-color 0.2s ease;
       }
+      .page-view-toggles {
+        align-self: flex-start;
+      }
+      .page-view-toggles .toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        min-height: 2.5rem;
+      }
       .toggle-btn.is-active {
         background-color: var(--color-brand);
         color: var(--color-on-brand);
@@ -728,6 +810,9 @@ import { translate } from '../i18n/i18n.service';
 export class MomentsComponent implements OnInit, OnDestroy {
   private readonly api = inject(MemberApiService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  /** Aus der Chat-Seite gestartet (`?start=chat`): danach geht es in den Chat des Moments. */
+  private startedFromChat = false;
   private readonly platformId = inject(PLATFORM_ID);
   private readonly auth = inject(AuthService);
 
@@ -735,6 +820,14 @@ export class MomentsComponent implements OnInit, OnDestroy {
   protected readonly config = signal<MomentConfigDto | null>(null);
   /** Vorstand/Admin sehen den Link zur Verwaltung der Themen und Reaktionen. */
   protected readonly canManage = signal(false);
+  private readonly chatApi = inject(ChatApiService);
+  private readonly moderation = inject(ModerationApiService);
+  /** Eigene Benutzer-ID: eigene Moments und Antworten lassen sich nicht melden. */
+  protected readonly myId = signal<string | null>(null);
+  protected readonly reportTarget = signal<MomentReportTarget | null>(null);
+  protected readonly reportBusy = signal(false);
+  protected readonly reportError = signal<string | null>(null);
+  protected readonly reportNotice = signal<string | null>(null);
 
   protected readonly activeTypes = computed<MomentTypeDto[]>(
     () => this.config()?.types.filter((type) => type.active) ?? [],
@@ -755,6 +848,10 @@ export class MomentsComponent implements OnInit, OnDestroy {
   protected readonly selectedDetail = signal<MomentDetailDto | null>(null);
   protected readonly history = signal<MomentSummaryDto[]>([]);
   protected readonly activeTab = signal<'timeline' | 'map'>('timeline');
+  /** Seitenansicht: Übersicht oder Weltkarte aller Moments (`?ansicht=karte`). */
+  protected readonly view = signal<'list' | 'map'>('list');
+  /** Nach dem Öffnen aus der Weltkarte zum Moment scrollen. */
+  private scrollToDetail = false;
 
   protected readonly routeEventTitle = computed(() => {
     const id = this.routeEventId();
@@ -798,6 +895,7 @@ export class MomentsComponent implements OnInit, OnDestroy {
     this.api.getMomentConfig().subscribe({
       next: (config) => this.config.set(config),
     });
+    this.chatApi.me().subscribe({ next: (me) => this.myId.set(me.id), error: () => undefined });
     void this.auth.getSession().then((session) => {
       const roles = session?.roles ?? [];
       this.canManage.set(roles.includes('board') || roles.includes('admin'));
@@ -812,9 +910,17 @@ export class MomentsComponent implements OnInit, OnDestroy {
     this.routeEventId.set(this.route.snapshot.paramMap.get('eventId'));
 
     // Query-Parameter prüfen (z.B. ?momentId=... von Push-Benachrichtigungen)
+    if (this.route.snapshot.queryParamMap.get('ansicht') === 'karte') {
+      this.view.set('map');
+    }
     const qMomentId = this.route.snapshot.queryParamMap.get('momentId');
     if (qMomentId) {
       this.selectedSessionId.set(qMomentId);
+    }
+    // „Neue Nachricht → Moment“ auf der Chat-Seite öffnet direkt den Start-Dialog.
+    if (this.route.snapshot.queryParamMap.get('start') === 'chat') {
+      this.startedFromChat = true;
+      this.startModalOpen.set(true);
     }
 
     this.loadMoments();
@@ -865,7 +971,32 @@ export class MomentsComponent implements OnInit, OnDestroy {
     this.selectedSessionId.set(sessionId);
     this.loadDetailState.run(this.api.getMomentDetail(sessionId), (detail) => {
       this.selectedDetail.set(detail);
+      if (this.scrollToDetail) {
+        this.scrollToDetail = false;
+        setTimeout(() =>
+          document.getElementById('detail-title')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }),
+        );
+      }
     });
+  }
+
+  /** Wechselt zwischen Übersicht und Weltkarte; die Adresse merkt sich die Ansicht. */
+  protected setView(view: 'list' | 'map'): void {
+    if (this.view() === view) return;
+    this.view.set(view);
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { ansicht: view === 'map' ? 'karte' : null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  /** Tipp auf einen Moment in der Weltkarte: Übersicht mit diesem Moment öffnen. */
+  protected openFromMap(momentId: string): void {
+    this.setView('list');
+    this.scrollToDetail = true;
+    this.selectSession(momentId);
   }
 
   protected dismissPushBanner(): void {
@@ -879,10 +1010,21 @@ export class MomentsComponent implements OnInit, OnDestroy {
 
   protected closeStartModal(): void {
     this.startModalOpen.set(false);
+    // Abgebrochen: zurück zur Chat-Seite, von der aus gestartet wurde.
+    if (this.startedFromChat) {
+      this.startedFromChat = false;
+      void this.router.navigate(['/chat']);
+    }
   }
 
   protected onMomentStarted(session: MomentSessionDto): void {
-    this.closeStartModal();
+    this.startModalOpen.set(false);
+    if (this.startedFromChat && session.conversationId) {
+      this.startedFromChat = false;
+      void this.router.navigate(['/chat'], { queryParams: { id: session.conversationId } });
+      return;
+    }
+    this.startedFromChat = false;
     this.selectedSessionId.set(session.id);
     this.loadMoments();
   }
@@ -913,6 +1055,51 @@ export class MomentsComponent implements OnInit, OnDestroy {
   }
 
   /** Entfernt ein Bild/Video aus einem Beitrag (nach Rückfrage). */
+  protected openReport(target: MomentReportTarget): void {
+    this.reportError.set(null);
+    this.reportTarget.set(target);
+  }
+
+  protected closeReport(): void {
+    if (!this.reportBusy()) this.reportTarget.set(null);
+  }
+
+  /** Meldet Moment oder Antwort (#153) und blockiert auf Wunsch die Person. */
+  protected async submitReport(result: ReportDialogResult): Promise<void> {
+    const target = this.reportTarget();
+    if (!target || this.reportBusy()) return;
+    this.reportBusy.set(true);
+    this.reportError.set(null);
+    try {
+      if (result.report) {
+        await firstValueFrom(
+          target.responseId
+            ? this.moderation.reportMomentResponse(target.momentId, target.responseId, result.report)
+            : this.moderation.reportMoment(target.momentId, result.report),
+        );
+      }
+      if (result.block) {
+        await firstValueFrom(this.moderation.block(target.personId));
+      }
+      this.reportBusy.set(false);
+      this.reportTarget.set(null);
+      this.reportNotice.set(
+        translate(
+          result.report && result.block
+            ? 'moderation.notice.reportedAndBlocked'
+            : result.report
+              ? 'moderation.notice.reported'
+              : 'moderation.notice.blocked',
+          { name: target.personName },
+        ),
+      );
+      if (result.block) this.loadMoments();
+    } catch (error: unknown) {
+      this.reportBusy.set(false);
+      this.reportError.set(describeApiError(error));
+    }
+  }
+
   protected removeMedia(sessionId: string, media: MomentMediaDto): void {
     if (!isPlatformBrowser(this.platformId)) return;
     if (!window.confirm(translate('moments.media.removeConfirm'))) return;

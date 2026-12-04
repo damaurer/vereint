@@ -20,7 +20,18 @@ data class StammtischDto(
     @Schema(description = "Version des Gruppenbilds; fehlt ohne Bild")
     val imageVersion: Int? = null,
     @Schema(description = "„Statistik in dieser Gruppe“")
-    val statisticsEnabled: Boolean = true
+    val statisticsEnabled: Boolean = true,
+    @Schema(description = "Gruppenart: full, noCredit oder light", example = "full")
+    val kind: String = "full",
+    @Schema(description = "Bereiche, die die Gruppenart hat (credit, drinks, statistics)")
+    val features: Set<String> = setOf("credit", "drinks", "statistics")
+)
+
+@Schema(description = "Gruppenart ändern; nichts wird gelöscht")
+data class UpdateGroupKindRequest(
+    @field:NotBlank(message = "kind {validation.notBlank}")
+    @Schema(description = "full, noCredit oder light", example = "noCredit")
+    val kind: String? = null
 )
 
 data class UpdateStammtischRequest(
@@ -71,7 +82,8 @@ data class PlatformStammtischDto(
     val createdAt: Instant,
     /** Belegter Speicher für Bilder und Videos. */
     val storageBytes: Long = 0,
-    val imageVersion: Int? = null
+    val imageVersion: Int? = null,
+    val kind: String = "full"
 )
 
 data class CreateStammtischRequest(
@@ -83,7 +95,9 @@ data class CreateStammtischRequest(
         description = "E-Mail eines bestehenden Kontos, das Admin des Stammtischs wird. "
             + "Ohne Angabe oder ohne passendes Konto wird die anlegende Person Admin."
     )
-    val adminEmail: String? = null
+    val adminEmail: String? = null,
+    @Schema(description = "Gruppenart: full (Standard), noCredit oder light", example = "full")
+    val kind: String? = null
 )
 
 data class UpdatePlatformStammtischRequest(
@@ -116,7 +130,9 @@ data class StammtischSignupRequest(
     val password: String? = null,
 
     @Schema(description = "Zustimmung zu den AGB; ohne `true` antwortet der Fachservice mit `terms_not_accepted`.")
-    val acceptTerms: Boolean? = null
+    val acceptTerms: Boolean? = null,
+    @Schema(description = "Gruppenart: full (Standard), noCredit oder light", example = "full")
+    val kind: String? = null
 ) {
     /** Das Passwort erscheint nie in Logs. */
     override fun toString(): String = "StammtischSignupRequest(email=$email, stammtischName=$stammtischName)"
@@ -136,5 +152,7 @@ data class OpenStammtischRequest(
     val name: String? = null,
 
     @Schema(description = "Zustimmung zu den AGB; ohne `true` antwortet der Fachservice mit `terms_not_accepted`.")
-    val acceptTerms: Boolean? = null
+    val acceptTerms: Boolean? = null,
+    @Schema(description = "Gruppenart: full (Standard), noCredit oder light", example = "full")
+    val kind: String? = null
 )

@@ -19,6 +19,7 @@ Deine Vorstandsbereiche findest du am Handy unter **Mehr**, Abschnitt **Verwaltu
 | ein vorgeschlagenes Getränk freigeben | **Getränkekatalog** → Vorschlag → **Freigeben** |
 | ein Getränk anlegen oder den Preis ändern | **Getränkekatalog** → **Getränk anlegen** oder **Bearbeiten** |
 | die Spalten und Preise der Strichliste festlegen | **Getränkekatalog** → **Strich-Kategorien** |
+| eintragen, wie viele Flaschen noch da sind | **Getränkekatalog** → **Bestand** |
 | ein Getränk aus der gemeinsamen Datenbank holen | **Getränkekatalog** → **Aus der Getränkedatenbank** → **Übernehmen** |
 | ein eigenes Getränk mit anderen Gruppen teilen | **Getränkekatalog** → Getränk → **Bearbeiten** → **In die Getränkedatenbank teilen** |
 | ein neues Mitglied einladen | **Vorstand** → **Mitglied einladen** (siehe [Leitfaden Administration](04-administration.md#neue-mitglieder-einladen)) |
@@ -26,6 +27,7 @@ Deine Vorstandsbereiche findest du am Handy unter **Mehr**, Abschnitt **Verwaltu
 | einen Hinweis oben im Gruppenchat anheften | **Kommunikation** → Infotafel → **Anpinnen** |
 | ein Thekenterminal ohne PIN entsperren | **Vorstand** → **Kiosk-Geräte** → **Entsperren** |
 | festlegen, welche Moments und Reaktionen es gibt | **Vorstand** → **Moments** |
+| gemeldete Nachrichten oder Moments prüfen | **Vorstand** → **Meldungen** |
 
 ## Vorstandsübersicht
 
@@ -35,7 +37,7 @@ Deine Vorstandsbereiche findest du am Handy unter **Mehr**, Abschnitt **Verwaltu
 
 - Die Kacheln oben führen zu **Kasse & Finanzen**, **Kommunikation**, **Moments** (Typen und Reaktionen), **Mitglied einladen** und **Kiosk-Geräte**.
 - Die Kennzahlen zeigen, wie viele Events du siehst und wie viele Aktionen zuletzt protokolliert wurden.
-- Unter **Gastgeber · Events** stehen alle Events mit Datum, Status und **Verwalten**.
+- Unter **Gastgeber · Events** stehen alle Events mit Datum, Status und **Verwalten**. Von einer Serie steht dort nur der aktuelle Termin, mit Wiederholungssymbol; die übrigen Termine öffnest du über die Eventseite oder den Kalender.
 - **Letzte Aktionen** ist das Protokoll: wer wann was gebucht, geändert oder versendet hat, mit den Namen der beteiligten Mitglieder, Events und Artikel.
 
 <br clear="right">
@@ -59,6 +61,8 @@ Tippe auf ein Mitglied. Es öffnen sich sein Guthaben, alle seine Buchungen und 
 
 Notizen von Ein- und Auszahlungen stehen auch in der Buchungsliste des Mitglieds hier in der Kasse unter der jeweiligen Buchung. Schreib deshalb nichts hinein, was das Mitglied nicht lesen soll.
 3. **Buchung korrigieren**: Buchungen werden nie gelöscht. Eine falsche Buchung hebst du mit einer Gegenbuchung auf: Buchung in der Auswahl wählen (oder in der Liste darunter auf **Zur Korrektur wählen** tippen), einen Grund eintragen und **Korrigieren** tippen. Beide Buchungen bleiben sichtbar, so ist jede Änderung nachvollziehbar.
+
+Die drei Formulare sind gleich aufgebaute Karten: am Handy untereinander, am Rechner nebeneinander.
 
 **Schließen** klappt das Mitglied wieder zu. Jede Buchung wird genau einmal ausgeführt, auch wenn du versehentlich doppelt tippst.
 
@@ -95,6 +99,26 @@ Reiter **Stammdaten**: Titel, Ort, Beschreibung, Beginn und Ende ändern, dazu w
 - **Abgesagt** oder **Archiviert**.
 
 Stelle ein Event am Abend selbst auf **Aktiv**, sonst erscheint es nicht am Thekenterminal.
+
+<br clear="right">
+
+### Termine einer Serie ändern
+
+<img src="bilder/v-serie-aendern.png" alt="Auswahl beim Ändern einer Serie" width="300" align="right">
+
+Bei einem wiederkehrenden Event steht oben der Rhythmus, und im Reiter **Stammdaten** gibt es den Abschnitt **Wiederholung**. Beim Speichern fragt Vereint, welche Termine sich ändern sollen:
+
+- **Nur dieser Termin**: etwa wenn der Stammtisch einmal am Mittwoch ist. Der Termin folgt späteren Änderungen an der Serie dann nicht mehr.
+- **Dieser und alle folgenden Termine**: etwa eine neue Uhrzeit ab Januar. Frühere Termine bleiben, wie sie sind.
+- **Alle kommenden Termine der Serie**: Vergangene und einzeln geänderte Termine bleiben unverändert.
+
+Eine geänderte Wiederholung (anderer Wochentag, Ende, ausgelassene Termine) gilt immer für mehrere Termine. Fallen dadurch Termine weg, löscht Vereint sie. Hat dort schon jemand zu- oder abgesagt, geschrieben, gebucht oder einen Moment gestartet, wird der Termin stattdessen abgesagt, und die Zugesagten bekommen eine Mitteilung.
+
+**Status Abgesagt** mit **Nur dieser Termin** lässt einen Abend ausfallen. Mit **Dieser und alle folgenden Termine** endet die Serie.
+
+Im Reiter **Teilnehmer** lädt **Auch zu allen folgenden Terminen einladen** gleich für die ganze restliche Serie ein. Im Reiter **Getränke & Speisen** übernimmt **Getränke und Speisen in alle folgenden Termine übernehmen** die Auswahl dieses Abends. Neue Termine übernehmen sie ohnehin vom letzten Termin.
+
+Ein einzelnes Event wird zur Serie, wenn du unter **Wiederholung** einen Rhythmus wählst und speicherst.
 
 <br clear="right">
 
@@ -191,6 +215,16 @@ Getränke ohne Kategorie und Speisen stehen am Terminal in der Spalte **Sonstige
 
 <br clear="right">
 
+### Getränkebestand
+
+Unter **Getränkekatalog → Bestand** trägst du ein, wie viele Flaschen eines Getränks noch da sind, zum Beispiel nach dem Einkauf oder dem Zählen im Kühlschrank. Zahl eingeben, **Speichern**, fertig.
+
+- Jede Buchung zieht eine Flasche ab: ein Strich am Thekenterminal oder im Kiosk-Modus, ein Kauf per Strichcode oder aus dem Katalog, eine Runde und ein Kauf mit Guthaben ohne Event.
+- Wird eine Buchung zurückgenommen (Rückgängig am Terminal oder am Handy, Korrektur in der Kasse), kommt die Flasche wieder dazu.
+- Bei **0** ist das Getränk **ausverkauft**. Es lässt sich dann nirgends mehr buchen, bis du den Bestand wieder auffüllst. Am Terminal ist es ausgegraut, im Katalog und beim Bezahlen steht „Ausverkauft“.
+- Ein **leeres Feld** oder **Nicht zählen** heißt: Der Bestand wird für dieses Getränk nicht gezählt, es ist unbegrenzt buchbar. So ist jedes Getränk, bis du zum ersten Mal einen Bestand einträgst.
+- Fremdgetränke (nur für die Statistik) kommen nicht aus dem Vorrat der Gruppe und ändern den Bestand nicht.
+
 <img src="bilder/v-getraenkedatenbank.png" alt="Getränkedatenbank" width="300" align="right">
 
 **Getränkedatenbank**: Alle Gruppen teilen sich eine gemeinsame Getränkedatenbank. Sie enthält Name, Sorte, Beschreibung und Strichcodes, aber keine Preise und keine Bilder. Von Anfang an stehen dort über 1.200 Getränke, darunter die Sortimente von mehr als 130 deutschen Brauereien, von Krombacher über Club-Mate bis Jägermeister.
@@ -250,6 +284,17 @@ Ein Thekenterminal im Kiosk-Modus lässt sich am Gerät nur mit seiner PIN verla
 2. Beim richtigen Gerät **Entsperren** tippen.
 
 Das Gerät verlässt den Kiosk-Modus innerhalb weniger Sekunden. Start, Fernentsperrung und PIN-Sperren stehen in **Letzte Aktionen**.
+
+## Meldungen
+
+Mitglieder können Chatnachrichten, Moments und Antworten auf Moments melden. Die Meldungen landen unter **Vorstand** → **Meldungen**; die Kachel zeigt die Zahl offener Meldungen. Sehen und bearbeiten darf sie, wer Chats moderiert oder Mitglieder verwaltet (`chat.moderate` oder `members.manage`, also Vorstand und Admin).
+
+Jede Meldung zeigt, was gemeldet wurde, den Grund, die Notiz, wer gemeldet hat und von wem der Inhalt stammt, dazu einen Auszug des Textes.
+
+- **Inhalt entfernen** löscht die Nachricht, die Antwort oder den ganzen Moment mit Fotos und Videos endgültig.
+- **Ohne Folgen schließen** lässt den Inhalt stehen.
+
+Beides steht danach in **Letzte Aktionen**. Mit **Erledigte Meldungen zeigen** siehst du auch, was schon bearbeitet wurde.
 
 ## Statistik der Gruppe
 

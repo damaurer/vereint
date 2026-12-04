@@ -57,6 +57,12 @@ data class AccessDecisionDto(
     @Schema(description = "Name des aktuellen Stammtischs", example = "Stammtisch Am Markt")
     val stammtischName: String? = null,
 
+    @Schema(description = "Art der gewählten Gruppe: full, noCredit oder light", example = "full")
+    val groupKind: String? = null,
+
+    @Schema(description = "Bereiche der gewählten Gruppe (credit, drinks, statistics)", example = "[\"credit\", \"drinks\", \"statistics\"]")
+    val groupFeatures: Set<String> = emptySet(),
+
     @Schema(description = "Plattform-Administration (Keycloak-Realm-Rolle admin): darf Stammtische anlegen")
     val platformAdmin: Boolean = false,
 
@@ -75,7 +81,9 @@ data class StammtischMembershipDto(
     @Schema(description = "Vorstandsfunktion in diesem Stammtisch", example = "treasurer")
     val boardRole: String? = null,
     @Schema(description = "Version des Gruppenbilds; fehlt ohne Bild")
-    val imageVersion: Int? = null
+    val imageVersion: Int? = null,
+    @Schema(description = "Gruppenart: full, noCredit oder light", example = "full")
+    val kind: String = "full"
 )
 
 @Schema(

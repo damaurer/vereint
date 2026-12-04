@@ -161,7 +161,9 @@ data class PurchasableDrinkDto(
     val imageReference: String?,
     val unitPrice: BigDecimal,
     val currency: String,
-    val volumeMl: Int? = null
+    val volumeMl: Int? = null,
+    /** Flaschen auf Lager; `null` = unbegrenzt, `0` = ausverkauft. */
+    val stock: Int? = null
 )
 
 /** Preis eines Guthabenkaufs ohne Event (Katalogpreis der Gruppe). */

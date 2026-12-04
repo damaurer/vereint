@@ -10,7 +10,7 @@ Dieses Kapitel geht jeden Bildschirm von Vereint einzeln durch: was du darauf si
 
 - [Grundaufbau jeder Seite](#grundaufbau-jeder-seite)
 - [Einstieg und Konto](#einstieg-und-konto): Anmelden, Registrieren, Gruppe eröffnen, Einladung als Gast, Gruppe wählen, Abmelden, Fehlerseiten, Impressum
-- [Mitglied](#mitglied): Start, Mehr, Mitteilungen, Profil, Events, Chat, Moments, Kalender, Freunde, Guthaben, Bezahlen, Käufe, Katalog, Runde ausgeben, Statistiken (Gruppe, Getränke, Übersicht, Events, Funktionen, Event-Statistik, Meine Statistik)
+- [Mitglied](#mitglied): Start, Mehr, Mitteilungen, Profil, Events, Chat, Moments, Kalender, Freunde, Guthaben, Buchen, Käufe, Katalog, Runde ausgeben, Statistiken (Gruppe, Getränke, Übersicht, Events, Funktionen, Event-Statistik, Meine Statistik)
 - [Vorstand](#vorstand): Vorstandsübersicht, Events verwalten, Abrechnung, Kasse, Kommunikation, Moments, Katalog, Getränkedatenbank, Getränkelisten, Strich-Kategorien, Kiosk-Geräte
 - [Thekenterminal](#thekenterminal): Strichliste, Rückgängig, Laufende Runden, Kiosk-Modus
 - [Administration](#administration): Mitglieder und Rollen, Mitglied bearbeiten, Einladen, Gruppeneinstellungen, Rollen und Berechtigungen, Plattform
@@ -26,6 +26,8 @@ Am **Handy** hat jede Seite drei feste Teile:
 
 Am **Rechner** ersetzt eine **Seitenleiste** links die untere Leiste. Sie gliedert alle Bereiche in **Gruppe**, **Mein Konto**, **Theke** und **Verwaltung**; ungelesene Mitteilungen und Chats tragen rote Zahlen. Das **Thekenterminal** läuft quer auf dem Tablet und hat einen eigenen Aufbau (siehe [Thekenterminal](#thekenterminal)).
 
+Beim ersten Öffnen nach der Anmeldung zeigt jedes Gerät einmal den Dialog **Vereint einrichten** mit dem Hinweis zum Home-Bildschirm und je einem Knopf **Erlauben** für Mitteilungen, Kamera und Standort (siehe [Erste Schritte](01-erste-schritte.md#vereint-einrichten-beim-ersten-öffnen)).
+
 Was jemand sieht, hängt von den Rollen in der offenen Gruppe ab. Bereiche ohne Berechtigung erscheinen nicht. Ruft jemand eine solche Seite trotzdem auf, erscheint [Kein Zugriff](#kein-zugriff-und-nicht-gefunden).
 
 ---
@@ -40,7 +42,7 @@ Die erste Seite für alle mit Konto.
 
 - **Sprache** oben: **Deutsch** oder **English**, gilt sofort für die Anmeldeseite.
 - **Benutzername oder E-Mail** und **Passwort**. **Zeigen** blendet das Passwort im Klartext ein, um Tippfehler zu finden.
-- **Angemeldet bleiben**: Das Gerät merkt sich die Anmeldung. Nur auf dem eigenen Gerät anhaken.
+- Ein Häkchen „Angemeldet bleiben“ gibt es nicht: Vereint hält dich angemeldet, solange du die App mindestens einmal in 30 Tagen nutzt. Auf einem fremden Gerät meldest du dich danach mit **Abmelden** ab.
 - **Anmelden** führt zur Startseite, bei mehreren Gruppen vorher zu [Gruppe wählen](#gruppe-wählen).
 - **Noch keine Gruppe?** erklärt die zwei Wege hinein: per Einladungslink oder mit **Eigene Gruppe eröffnen**.
 - Unten: **Impressum** und **AGB**.
@@ -115,7 +117,7 @@ Erscheint nach der Anmeldung, wenn jemand in mehreren Gruppen ist, und jederzeit
 
 - Jede Gruppe steht mit **Kürzel**, **Name**, **deiner Rolle** und **Mitgliederzahl** in einer Zeile.
 - **Aktuell** markiert die gerade offene Gruppe. Ein Tipp auf eine andere wechselt hinein; Events, Chat, Guthaben und Katalog zeigen danach deren Daten.
-- **Freunde**, **Kalender** und **Direktnachrichten** gelten über alle Gruppen, sie ändern sich beim Wechsel nicht.
+- **Freunde**, **Kalender** und der **Chat** gelten über alle Gruppen, sie ändern sich beim Wechsel nicht.
 - **Neue Gruppe eröffnen** unten zeigt, wie viele der drei eigenen Gruppen noch frei sind.
 
 <br clear="right">
@@ -164,9 +166,9 @@ Erreichbar von der Anmeldeseite und ganz unten im Mehr-Menü. Oben wechseln zwei
 Die Startseite beantwortet die drei häufigsten Fragen: Wie viel Guthaben habe ich? Wann ist das nächste Treffen? Was ist neu?
 
 - **Begrüßung** mit Kürzel und Namen.
-- **Dein Guthaben** mit dem aktuellen Stand. **Bezahlen** startet den [Strichcode-Scan](#bezahlen), **Kontoauszug** öffnet das [Guthaben](#guthaben) mit allen Buchungen.
+- **Dein Guthaben** mit dem aktuellen Stand. **Buchen** startet den [Strichcode-Scan](#buchen), **Kontoauszug** öffnet das [Guthaben](#guthaben) mit allen Buchungen.
 - **Nächster Termin**: Titel, Status (z. B. **Aktiv**), Datum, Uhrzeit, Ort und deine Antwort („Du bist dabei“). Ein Tipp öffnet das [Event](#event). **Alle Events** führt zur Liste.
-- **Deine Events** (Anzahl in diesem Monat) und **Buchungen** (seit Monatsbeginn) als Kennzahlen.
+- **Deine Events** (Anzahl in diesem Monat) und **Buchungen** (insgesamt) als Kennzahlen. Ein Tipp auf **Deine Events** öffnet die [Events](#events), ein Tipp auf **Buchungen** das [Guthaben](#guthaben) mit allen Buchungen.
 
 <br clear="right">
 
@@ -176,8 +178,8 @@ Die Startseite beantwortet die drei häufigsten Fragen: Wie viel Guthaben habe i
 
 Alles, was nicht in die untere Leiste passt, sortiert nach Bereichen:
 
-- **Gruppe**: [Moments](#moments), [Direktnachrichten](#direktnachrichten), [Statistik](#statistik)
-- **Mein Konto**: [Kalender](#kalender), [Freunde](#freunde), [Bezahlen](#bezahlen), [Käufe](#käufe), [Mitteilungen](#mitteilungen), [Profil](#profil)
+- **Gruppe**: [Moments](#moments), [Statistik](#statistik)
+- **Mein Konto**: [Kalender](#kalender), [Freunde](#freunde), [Buchen](#buchen), [Käufe](#käufe), [Mitteilungen](#mitteilungen), [Profil](#profil)
 - **Theke**: [Getränkekatalog](#getränkekatalog), [Getränkelisten](#getränkelisten), [Thekenterminal](#strichliste)
 - **Verwaltung**, nur mit den Rechten dazu: [Vorstand](#vorstandsübersicht), [Administration](#mitglieder-und-rollen), [Gruppe](#gruppeneinstellungen)
 
@@ -225,6 +227,7 @@ Alle Events der Gruppe, zu denen du eingeladen bist oder die du selbst angelegt 
 - Jede Karte zeigt Titel, Status, Datum, Uhrzeit und Ort:
   - **Aktiv**: Der Abend läuft, die Theke ist offen. Hast du zugesagt, steht „Du bist dabei“.
   - **Offen**: Du hast noch nicht geantwortet. **Zusagen** und **Absagen** stehen direkt in der Karte.
+- Wiederkehrende Events stehen nur einmal da, mit dem Hinweis **Wiederkehrend**: unter **Kommend** der laufende oder nächste Termin, unter **Vergangen** der zuletzt vergangene. Alle Termine stehen im [Kalender](#kalender).
 - Ein Tipp auf die Karte öffnet das [Event](#event).
 
 <br clear="right">
@@ -268,7 +271,7 @@ Danach verwaltest du das Event unter [Event verwalten](#event-verwalten).
 
 <img src="screens/event-chat.png" alt="Event-Chat" width="300" align="right">
 
-Der Chat aller Eingeladenen eines Events, etwa für Fahrgemeinschaften oder Absprachen.
+Der Chat aller Eingeladenen eines Events, etwa für Fahrgemeinschaften oder Absprachen. Bei wiederkehrenden Events teilen sich alle Termine diesen einen Chat.
 
 - Kopfzeile mit dem Eventnamen.
 - Läuft gerade ein Moment, steht oben ein Hinweis („Moment läuft: …“) mit **Ansehen**.
@@ -281,11 +284,14 @@ Der Chat aller Eingeladenen eines Events, etwa für Fahrgemeinschaften oder Absp
 
 <img src="screens/chat.png" alt="Chatübersicht" width="300" align="right">
 
-Die Übersicht aller Unterhaltungen der Gruppe.
+Alle Chats in einer Liste, über alle eigenen Gruppen, neueste Nachricht zuerst.
 
-- **Direktnachrichten** oben rechts wechselt zu den [Gesprächen zu zweit](#direktnachrichten).
-- **Gruppenchat**: eine Zeile für die ganze Gruppe mit letzter Nachricht, Uhrzeit und Zahl ungelesener Nachrichten.
-- **Event-Chats**: ein Chat je Event, ebenfalls mit letzter Nachricht. Steht dort „Noch keine Nachrichten“, hat noch niemand geschrieben.
+- **+** oben rechts: [Neue Nachricht](#neue-nachricht).
+- **Suchfeld**: sucht nach Name, Gruppe und letzter Nachricht.
+- **Alle**, **Ungelesen**, **Gruppen**, **Events**, **Direkt**, **Moments**: grenzen die Liste ein; bei **Ungelesen** steht die Zahl der Chats mit neuen Nachrichten.
+- Jede Zeile: Bild bzw. Kürzel, Name, Uhrzeit der letzten Nachricht, Vorschau und Zahl ungelesener Nachrichten. Gruppenchats heißen wie ihre Gruppe, Direktnachrichten wie die Person. Event-Chats tragen **Event**, Moment-Chats **Moment** und den Namen ihrer Gruppe. Nur Foto oder Video ohne Text: **📷 Foto** bzw. **🎥 Video**.
+- Moment-Chats stehen 24 Stunden nach dem Start des Moments in der Liste.
+- Am Handy öffnet ein Chat im Vollbild, der Pfeil oben links führt zurück. Am Rechner und Tablet steht der Chat rechts neben der Liste.
 
 <br clear="right">
 
@@ -293,26 +299,31 @@ Die Übersicht aller Unterhaltungen der Gruppe.
 
 <img src="screens/gruppenchat.png" alt="Gruppenchat" width="300" align="right">
 
-Der Chat aller Mitglieder.
+Der Chat aller Mitglieder einer Gruppe. Oben stehen der Name der Gruppe und „Gruppenchat“.
 
 - Oben die **Infotafel**: ein vom Vorstand angehefteter Hinweis, etwa ein wichtiger Termin. Sie bleibt stehen, auch wenn weiter geschrieben wird (siehe [Kommunikation](#kommunikation)).
 - Darunter die Nachrichten mit Kürzel, Name und Uhrzeit. Neue Nachrichten und Reaktionen erscheinen sofort, ohne Neuladen.
 - Neben eigenen Nachrichten stehen Haken: **✓** gesendet, **✓✓** bei allen angekommen, **✓✓ blau** von allen gelesen. Antippen oder Darüberfahren zeigt, bei wie vielen sie angekommen ist und wie viele sie gelesen haben.
 - Schreibt gerade jemand, steht über dem Eingabefeld zum Beispiel „Anna schreibt…“.
 - Unten **Nachricht** eintippen und senden. Ohne Netz steht die Nachricht mit einer **Uhr** da und geht hinaus, sobald wieder Netz da ist. Klappt das nicht, stehen **Nicht gesendet**, **Erneut senden** und **Verwerfen** darunter.
+- **Büroklammer**: bis zu 4 Fotos oder Videos (bis 60 s, 100 MB, MP4/MOV) anhängen; sie laden sofort hoch und stehen mit Fortschritt und **✕** über dem Eingabefeld. Text ist dann freiwillig. In der Nachricht stehen mehrere Fotos als Raster, ein Tipp öffnet ein Foto in voller Größe, Videos spielen direkt.
+- **😊**: Auswahl aller Emojis mit **Zuletzt verwendet**, Reitern je Gruppe und Suche (englische Namen). Das Emoji landet an der Schreibmarke.
+- **+** unter einer Nachricht: fünf schnelle Reaktionen, **…** öffnet die volle Emoji-Auswahl.
+
+Event-Chats, Moment-Chats und Direktnachrichten sehen genauso aus. Im Event-Chat führt der Link unter dem Namen zum Event, im Moment-Chat zum Moment, dort steht auch, bis wann der Chat offen ist.
 
 <br clear="right">
 
-### Direktnachrichten
+### Neue Nachricht
 
-<img src="screens/direktnachrichten.png" alt="Direktnachrichten" width="300" align="right">
+<img src="screens/direktnachrichten.png" alt="Neue Nachricht" width="300" align="right">
 
-Gespräche zu zweit, **über alle Gruppen**: Mit jeder Person gibt es genau ein Gespräch.
+Öffnet sich über das **+** im [Chat](#chat).
 
-- **Freunde** oben rechts führt zur [Freundesliste](#freunde).
-- **Gespräche durchsuchen** filtert nach Namen.
-- **Gespräche** mit Zahl: jede Zeile mit Kürzel, Name, Zeit und letzter Nachricht.
-- Im Gespräch gibt es dieselben Haken, „schreibt…“ und das Senden ohne Netz wie im [Gruppenchat](#gruppenchat).
+- Erster Schritt: **Gruppe**, **Event**, **Direktnachricht** oder **Moment** wählen. **Moment** öffnet den Start-Dialog der [Moments](#moments); nach dem Start geht es direkt in den Chat des Moments, **Abbrechen** führt zurück zum Chat.
+- **Gruppe**: alle eigenen Gruppen. **Event**: Events, zu denen man eingeladen ist oder die man angelegt hat. **Direktnachricht**: alle aus den eigenen Gruppen und alle Freunde, mit Suchfeld; unter dem Namen die gemeinsamen Gruppen.
+- Nach der Auswahl öffnet sich der Chat. Mit jeder Person gibt es genau ein Gespräch, **über alle Gruppen**; ein bestehendes Gespräch wird wieder geöffnet.
+- **Andere Art wählen** führt zurück zum ersten Schritt.
 
 <br clear="right">
 
@@ -350,6 +361,7 @@ Ein Moment ist eine kurze gemeinsame Aktion während eines Events, zum Beispiel 
 - **Laufender Moment** als große Karte: **Typ**, verbleibende Zeit („noch 59 Min“), Titel, Nachricht und wer ihn gestartet hat. Kürzel zeigen, wer schon reagiert hat, daneben die Zahl der Antworten.
 - Aktionen: **Reagieren**, **24h-Chat** (ein Chat nur zu diesem Moment) und **Beenden** für die Person, die ihn gestartet hat.
 - **Vergangene Moments** mit Typ, Event, Datum und Zahl der Antworten.
+- Oben **Übersicht | Weltkarte**: Die **Weltkarte** zeigt alle Moments mit geteiltem Standort als Pins; ein Tipp auf einen Pin und **Moment öffnen** zeigt den Moment (siehe [Moments: Weltkarte](#moments-weltkarte)).
 
 Welche Typen und Reaktionen es gibt, legt der Vorstand fest (siehe [Moments: Typen und Reaktionen](#moments-typen-und-reaktionen)).
 
@@ -365,7 +377,21 @@ Die Detailseite eines Moments.
 - **Schnell reagieren**: ein Tipp auf **Anstoßen**, **Gebet**, **Jubel**, **Daumen hoch**, **Feiern** oder **Herz** reagiert sofort.
 - **Status & Text**: eine Reaktion mit eigenem Satz.
 - **Foto/Video**: bis zu vier Bilder oder Videos anhängen. Standort- und Gerätedaten werden entfernt.
-- **Timeline** zeigt alle Reaktionen mit Name und Zeit; **Weltkarte** zeigt, wer den Standort freiwillig geteilt hat.
+- **Timeline** zeigt alle Reaktionen mit Name und Zeit; **Karte** zeigt, wer den Standort freiwillig geteilt hat.
+
+<br clear="right">
+
+### Moments: Weltkarte
+
+<img src="screens/moments-weltkarte.png" alt="Weltkarte aller Moments" width="300" align="right">
+
+Die Weltkarte auf der Moments-Seite.
+
+- Karte von OpenStreetMap mit einem Pin je Ort; das Emoji ist das Thema des Moments, eine Zahl am Pin heißt: mehrere Moments an diesem Ort.
+- Laufende Moments haben einen farbigen Rand, vergangene einen grauen.
+- Ein Tipp auf den Pin listet die Moments mit Datum und Zahl der Standorte; **Moment öffnen** wechselt zur Übersicht mit diesem Moment.
+- Darunter **Moments auf der Karte** als Liste; ein Tipp zeigt den Pin auf der Karte.
+- Ohne Moments mit Standort steht dort ein Hinweis, wie man einen Standort teilt.
 
 <br clear="right">
 
@@ -376,13 +402,13 @@ Die Detailseite eines Moments.
 Dein Konto in der Bierkasse der Gruppe.
 
 - **Aktueller Stand** mit Datum und Uhrzeit. Ein Minus erscheint in Rot.
-- **Aufladen** erklärt, wie Geld aufs Konto kommt; **Bezahlen** startet den Scan.
+- **Aufladen** erklärt, wie Geld aufs Konto kommt; **Buchen** startet den Scan.
 - **Verwaltet vom Kassenwart**: Aufladungen bucht der Kassenwart nach Barzahlung oder Überweisung. Selbst aufladen geht nicht.
 - **Historie** mit Filtern **Alle**, **Aufladungen**, **Ausgaben**. Jede Zeile nennt Artikel, Art (Kauf, Strichliste, Aufladung), Zeit und Betrag; Abbuchungen mit Minus, Aufladungen mit Plus.
 
 <br clear="right">
 
-### Bezahlen
+### Buchen
 
 <img src="screens/bezahlen.png" alt="Getränk scannen" width="300" align="right">
 
@@ -710,7 +736,7 @@ Ein Getränk anlegen oder ändern.
 - **Strich-Kategorie**: in welcher Spalte der Strichliste das Getränk gezählt wird, oder **Ohne**.
 - **Füllmenge (ml)** und **Kalorien je Portion (kcal)**, beide freiwillig. Sie zählen für Liter und Kalorien in der [Getränkestatistik](#getränkestatistik).
 - **Verkaufspreis** (Pflicht) und **Einkaufspreis**. Darunter der Preis, der an der Theke wirklich gilt: Hat das Getränk eine Kategorie, **überschreibt der Kategoriepreis den Verkaufspreis**. Dazu die Marge.
-- **Barcodes**: vorhandene Strichcodes und **Neuer Barcode** mit **Hinzufügen**. Damit funktioniert [Bezahlen per Scan](#bezahlen).
+- **Barcodes**: vorhandene Strichcodes und **Neuer Barcode** mit **Hinzufügen**. Damit funktioniert [Bezahlen per Scan](#buchen).
 - **Im Sortiment**: abwählen, um das Getränk aus dem Verkauf zu nehmen, ohne es zu löschen.
 - **Speichern** oder **Abbrechen**.
 
@@ -913,13 +939,13 @@ Nur für das Vereint-Team, das die Installation betreibt.
 | die Gruppe wechseln | [Gruppe wählen](#gruppe-wählen) | alle |
 | zu- oder absagen | [Events](#events), [Event](#event) | Mitglied |
 | einen Termin planen | [Event anlegen](#event-anlegen) | Mitglied |
-| schreiben | [Chat](#chat), [Gruppenchat](#gruppenchat), [Direktnachrichten](#direktnachrichten) | Mitglied |
+| schreiben | [Chat](#chat), [Gruppenchat](#gruppenchat), [Neue Nachricht](#neue-nachricht) | Mitglied |
 | mein Guthaben sehen | [Guthaben](#guthaben), [Käufe](#käufe) | Mitglied |
-| ein Getränk selbst bezahlen | [Bezahlen](#bezahlen) | Mitglied |
+| ein Getränk selbst bezahlen | [Buchen](#buchen) | Mitglied |
 | eine Runde ausgeben | [Runde ausgeben](#runde-ausgeben) | Mitglied |
 | Statistiken sehen | [Statistik](#statistik), [Getränkestatistik](#getränkestatistik), [Statistik-Übersicht](#statistik-übersicht), [Events der Gruppe](#events-der-gruppe), [Funktionen](#funktionen) | alle Mitglieder |
 | meine eigenen Zahlen sehen oder die Erfassung ausschalten | [Meine Statistik](#meine-statistik), [Profil](#profil) | alle |
-| ein Getränk nur für die Statistik erfassen | [Bezahlen](#bezahlen) | Mitglied |
+| ein Getränk nur für die Statistik erfassen | [Buchen](#buchen) | Mitglied |
 | Guthaben einbuchen | [Kasse](#kasse-und-finanzen), [Konto buchen](#mitgliedskonto-buchen) | Vorstand |
 | einen Abend abrechnen | [Eventabrechnung](#eventabrechnung) | Vorstand |
 | allen etwas mitteilen | [Kommunikation](#kommunikation) | Vorstand |

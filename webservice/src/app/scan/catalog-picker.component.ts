@@ -3,6 +3,7 @@ import type { PurchasableDrink } from '../api/api.types';
 import { TranslatePipe } from '../i18n';
 import { MemberApiService } from '../member/member-api.service';
 import { formatMoney } from '../member/member-format';
+import { injectGroupFeatures } from '../stammtisch/group-features';
 
 /**
  * Getränk aus dem Getränkekatalog der Gruppe wählen statt zu scannen (Issue #122).
@@ -51,18 +52,31 @@ import { formatMoney } from '../member/member-format';
                   @if (drink.category) {
                     <span class="member-muted">{{ drink.category }}</span>
                   }
+                  @if (drink.stock === 0) {
+                    <span class="picker-sold-out">{{ 'scan.catalog.soldOut' | t }}</span>
+                  }
                 </span>
-                <span class="member-amount">{{ money(drink.unitPrice, drink.currency) }}</span>
+                @if (group.has('credit')) {
+                  <span class="member-amount">{{ money(drink.unitPrice, drink.currency) }}</span>
+                }
               </button>
             </li>
           }
         </ul>
-        <p class="member-muted picker-hint">{{ 'scan.catalog.priceHint' | t }}</p>
+        @if (group.has('credit')) {
+          <p class="member-muted picker-hint">{{ 'scan.catalog.priceHint' | t }}</p>
+        }
       }
     </div>
   `,
   styles: [
     `
+      .picker-sold-out {
+        color: var(--color-danger);
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+
       .picker {
         display: grid;
         gap: 0.75rem;
@@ -115,6 +129,7 @@ import { formatMoney } from '../member/member-format';
 })
 export class CatalogPickerComponent implements OnInit {
   private readonly api = inject(MemberApiService);
+  protected readonly group = injectGroupFeatures();
 
   readonly picked = output<PurchasableDrink>();
 

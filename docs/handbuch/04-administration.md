@@ -8,7 +8,7 @@ Jeden Bildschirm der Administration einzeln erklärt [Die App Bildschirm für Bi
 
 <img src="bilder/a-mitglieder.png" alt="Mitgliederliste" width="720">
 
-Unter **Administration** (am Rechner links unter **Verwaltung**, am Handy unter **Mehr**) stehen alle Mitglieder der Gruppe mit E-Mail, Rolle, Status und Beitrittsdatum. Die Einleitung oben nennt die Gruppe, die gerade offen ist.
+Unter **Administration** (am Rechner links unter **Verwaltung**, am Handy unter **Mehr**) stehen alle Mitglieder der Gruppe mit E-Mail, Rolle, Status und Beitrittsdatum. Am Rechner ist das eine Tabelle, am Handy und am Tablet hochkant steht jedes Mitglied als eigene Karte untereinander, mit **Bearbeiten** unten in der Karte. Die Einleitung oben nennt die Gruppe, die gerade offen ist.
 
 - Das **Suchfeld** filtert nach Namen, **Rolle: Alle** nach einer Rolle. Im Rollenfilter stehen auch die eigenen Rollen der Gruppe.
 - In der Spalte **Rolle** stehen die Hauptrolle (z. B. Admin, Vorstand, Kassenwart) und dahinter die eigenen Rollen der Person, etwa „Mitglied · Kasse“.
@@ -73,6 +73,8 @@ Unter **Mehr → Gruppeneinstellungen** (am Rechner links unter **Mein Konto**) 
 
 Name und Bild ändern darf, wer das Recht `stammtisch.manage` hat. Beim Eröffnen einer Gruppe ist das die eröffnende Person.
 
+**Art der Gruppe**: Wähle **Mit Guthaben** (alles), **Ohne Guthaben** (alles außer Guthaben, Kasse, Bezahlen und Runden; Getränke werden weiter an der Strichliste und per Scan erfasst und zählen in der Statistik) oder **Light** (nur Chat, Events und Moments) und tippe **Speichern**. Die App blendet danach die Bereiche aus, die die Gruppe nicht hat. Ohne Guthaben steht in der Leiste unten **Moments** statt **Guthaben**. Beim Wechsel wird nichts gelöscht: Guthaben, Buchungen, Katalog und Statistik bleiben gespeichert und sind wieder da, sobald du zurückwechselst. Auch das darf, wer `stammtisch.manage` hat.
+
 ## Rollen & Berechtigungen
 
 <img src="bilder/a-rollen.png" alt="Rollen und Berechtigungen" width="720">
@@ -100,7 +102,7 @@ Vereint ist kostenlos. Es gibt keine Tarife und keine Grenzen für Mitglieder, S
 ## Thekentablet einrichten
 
 1. Ein eigenes Konto für die Theke anlegen, z. B. „Theke Vereinsheim“: per Einladungslink registrieren und danach unter **Bearbeiten** die Rolle **Thekenterminal** (`tabletRecorder`) geben.
-2. Am Tablet mit diesem Konto anmelden und **Angemeldet bleiben** anhaken.
+2. Am Tablet mit diesem Konto anmelden. Das Tablet bleibt angemeldet, solange es mindestens einmal in 30 Tagen läuft.
 3. **Thekenterminal** öffnen (unter **Verwaltung**) und **Kiosk-Modus starten**, damit das Tablet auf der Strichliste bleibt. Der Rest steht im [Leitfaden Thekenterminal](05-thekenterminal.md).
 
 Ein eigenes Thekenkonto ist besser als ein persönliches: So erscheint auf dem Tablet kein privates Guthaben, und im Protokoll ist klar, welche Striche vom Tablet kamen.
@@ -112,3 +114,5 @@ Vereint verschickt keine E-Mails, deshalb gibt es keinen Link zum Zurücksetzen.
 ## Plattform-Administration
 
 Die Seite **Plattform** (`/plattform`) ist nur für das Vereint-Team, das die Installation betreibt. Dort werden alle Gruppen angelegt, umbenannt und archiviert. Als Admin einer Gruppe brauchst du sie nicht.
+
+Gemeldete Direktnachrichten gehören zu keiner Gruppe. Sie landen deshalb unter **Plattform** → **Meldungen zu Direktnachrichten bearbeiten** (`/plattform/meldungen`) und werden dort wie im [Leitfaden Vorstand](03-vorstand.md#meldungen) entfernt oder ohne Folgen geschlossen.

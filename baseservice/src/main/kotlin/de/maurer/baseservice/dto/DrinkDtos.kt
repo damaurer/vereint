@@ -140,7 +140,9 @@ data class DrinkDto(
     val tallyCategoryId: String? = null,
     val tallyCategoryName: String? = null,
     @Schema(description = "Preis je Strich der Kategorie; überschreibt den Verkaufspreis")
-    val tallyCategoryPrice: BigDecimal? = null
+    val tallyCategoryPrice: BigDecimal? = null,
+    @Schema(description = "Flaschen auf Lager; null = unbegrenzt (Bestand wird nicht gezählt)")
+    val stock: Int? = null
 )
 
 data class DrinkSummaryDto(
@@ -155,7 +157,9 @@ data class DrinkSummaryDto(
     val catalogVersion: Int,
     val tallyCategoryId: String? = null,
     val tallyCategoryName: String? = null,
-    val tallyCategoryPrice: BigDecimal? = null
+    val tallyCategoryPrice: BigDecimal? = null,
+    @Schema(description = "Flaschen auf Lager; null = unbegrenzt (Bestand wird nicht gezählt)")
+    val stock: Int? = null
 )
 
 @Schema(description = "Eintrag der gemeinsamen Getränkedatenbank (ohne Preis)")
@@ -181,4 +185,16 @@ data class SaveDrinkLibraryEntryRequest(
     val barcodes: List<String>? = null,
     @field:Valid
     val nutrition: DrinkNutritionRequest? = null
+)
+
+@Schema(description = "Bestand eines Getränks setzen; quantity = null zählt nicht mehr (unbegrenzt)")
+data class SetDrinkStockRequest(
+    @Schema(description = "Flaschen auf Lager; null = unbegrenzt")
+    val quantity: Int? = null
+)
+
+data class DrinkStockDto(
+    val drinkId: String,
+    @Schema(description = "Flaschen auf Lager; null = unbegrenzt")
+    val quantity: Int?
 )

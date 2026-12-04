@@ -8,7 +8,9 @@ Das Kommunikationsmodul in **Vereint** ermöglicht den Austausch zwischen Mitgli
 
 ### 1. Gruppenchat & Konversationsarten
 - **Gruppenchat**: Zentraler Raum für alle Mitglieder der Gruppe (im Code `club`). Wer `chat.moderate` oder `event.manage` hat, setzt dort eine **Infotafel** (angeheftete Notiz).
-- **Event-Chats**: Jedes Event hat einen eigenen Chat für Veranstalter, Eingeladene und autorisierte Gäste. Mit `chat.moderate` oder `event.manage` lassen sich alle Event-Chats öffnen. Beendete oder abgesagte Events nehmen keine neuen Nachrichten an.
+- **Event-Chats**: Jedes Event hat einen eigenen Chat für Veranstalter, Eingeladene und autorisierte Gäste. Alle Termine einer Serie teilen sich einen Chat (`conversations.series_id`, Schlüssel `series:{id}`; über geteilte Serien hinweg via `event_series.chat_root_id`, siehe `SeriesChats`). Ihn lesen Veranstalter und Eingeladene aller Termine; Gäste eines Termins sehen nur Nachrichten ab ihrer Einladung. Er nimmt Nachrichten an, solange ein Termin nicht abgesagt oder archiviert ist; Statistik, Titel und `eventId` beziehen sich auf den aktuellen Termin (laufend, sonst nächster, sonst zuletzt vergangener). Mit `chat.moderate` oder `event.manage` lassen sich alle Event-Chats öffnen. Beendete oder abgesagte Events nehmen keine neuen Nachrichten an.
+- **Nachrichten-Info**: `GET /api/v1/conversations/{id}/messages/{messageId}/info` liefert für eine eigene Nachricht (sonst 403) je Person, die den Chat lesen darf (wie beim Push, ohne die Absenderin), `read`, `delivered` oder `sent` (noch nicht zugestellt), gelesen zuerst. Grundlage sind `last_read_at` und `last_delivered_at` der Mitgliedschaft; Zeitpunkte je Nachricht gibt es nicht. Nicht für Direktnachrichten (dort reichen die Haken).
+- **Zu- und Absagen im Event-Chat** (`ChatRsvpNotes`): `PUT /events/{id}/rsvp` mit `accepted` bzw. `declined` legt eine Hinweiszeile an (`chat_messages.kind` = `rsvp_accepted`/`rsvp_declined`, `rsvp_event_id`; leerer Text), wenn sich die Antwort ändert. Kein Push, keine Statistik, zählt nicht als ungelesen und nicht für persönliche Mitteilungen; ein Live-Signal frischt offene Chats auf. Nachrichten tragen `senderRsvp` (`accepted`/`declined`): die aktuelle Antwort der Absenderin auf den Termin, für den sie schrieb (erster nicht abgesagter Termin, der beim Schreiben noch nicht vorbei war), nur solange dieser Termin nicht vorbei ist (Ende bzw. Beginn + 6 Stunden, oder `completed`/`archived`). `rsvpEventStartsAt` nennt bei Serien den Termin des Hinweises.
 - **Direktnachrichten**: 1:1-Gespräche, gruppenübergreifend: genau ein Gespräch je Personenpaar, schreiben darf man Freunden und Personen aus den eigenen Gruppen (`/direktnachrichten`). Details in [Kalender, Freunde und Direktnachrichten](kalender-freunde-direktnachrichten.md).
 - **Gast-Chat**: Gäste mit gültigem Einladungstoken lesen und schreiben im Chat ihres Events, ohne Benutzerkonto.
 - **Reaktionen**: Emoji-Reaktionen auf einzelne Nachrichten.
@@ -22,7 +24,7 @@ Das Kommunikationsmodul in **Vereint** ermöglicht den Austausch zwischen Mitgli
 ### 2. Mitteilungen & Push-Benachrichtigungen
 - **Mitteilungen** entstehen bei Event-Einladungen, Erinnerungen und Absagen, neuen Moments, Runden („Thomas gibt eine Runde aus“, Typ `round`, an die Eingeladenen) sowie Nachrichten des Vorstands. Sie gehören zur Gruppe, in der sie entstehen.
 - **Web Push**: Browserbasierte Benachrichtigungen (auch bei geschlossener App) für diese Mitteilungen, für neue Nachrichten im Gruppenchat und in Event-Chats sowie für Direktnachrichten und Freundschaftsanfragen (siehe [Kalender, Freunde und Direktnachrichten](kalender-freunde-direktnachrichten.md#push-benachrichtigungen)).
-  - Chat-Pushes gehen an alle, die den Chat lesen dürfen, außer an die Absenderin: im Gruppenchat an alle aktiven Mitglieder, im Event-Chat an Veranstalter und Eingeladene, deren Einladung schon verschickt ist. Moment-Chats (24 Stunden) lösen keinen Push aus.
+  - Chat-Pushes gehen an alle, die den Chat lesen dürfen, außer an die Absenderin: im Gruppenchat an alle aktiven Mitglieder, im Event-Chat an Veranstalter und Eingeladene, deren Einladung schon verschickt ist (beim Chat einer Serie die aller Termine). Moment-Chats (24 Stunden) lösen keinen Push aus.
   - Die Benachrichtigung zeigt „Name in Chat“ und den Text. Je Chat gibt es eine Benachrichtigung; eine neue Nachricht ersetzt die vorige.
   - Pushes zeigen Inhalte aus **allen** eigenen Gruppen richtig an, nicht nur aus der gerade gewählten. Ein Tipp darauf wechselt zuerst in die Gruppe des Eintrags und öffnet dann Chat, Event oder Mitteilungen.
   - Bei Event-Einladungen bietet die Benachrichtigung „Zusagen“ und „Absagen“ an.
@@ -39,11 +41,15 @@ Das Kommunikationsmodul in **Vereint** ermöglicht den Austausch zwischen Mitgli
     - `GET /messages`, `POST /messages`: Nachrichten lesen bzw. als Mitglied senden (`SendMessageRequest`)
     - `GET /conversations/{conversationId}`, `GET|POST /conversations/{conversationId}/messages`: einzelne Unterhaltung des Events
     - `GET /guest/messages`, `POST /guest/messages`: als Gast lesen bzw. senden (Header `X-Guest-Token`)
-  - `ConversationController`: Gruppenchat und Event-Chats unter `/api/v1/conversations`
+  - `ChatOverviewController`: gemeinsame Chat-Liste unter `/api/v1/chats`, ohne gewählte Gruppe
+    - `GET /`: Gruppenchats, Event-Chats und laufende Moment-Chats (24 Stunden nach Start, sichtbar wie der Moment) aller eigenen Gruppen plus Direktnachrichten, neueste Nachricht zuerst. Gruppen- und Event-Chats tragen `stammtischId` und `stammtischName`. Der `ChatOverviewService` liest jede Gruppe in einer eigenen Transaktion in deren Kontext (wie der Kalender), sichtbar ist dasselbe wie in `GET /api/v1/conversations` der Gruppe.
+    - `GET /unread-count`: ungelesene Nachrichten über alle diese Chats (Badge am Chat-Eintrag)
+  - `ConversationController`: Gruppenchat und Event-Chats unter `/api/v1/conversations`. Öffnet die App einen Chat aus der gemeinsamen Liste, nennt sie dessen Gruppe im Header `X-Vereint-Chat-Group`; der BFF setzt daraus `X-Stammtisch-Id` (nur für `/api/v1/conversations/{id}/…`), der Fachservice prüft die Mitgliedschaft wie immer.
     - `GET /`: eigene Unterhaltungen der Gruppe; `GET /unread-count`: ungelesene Nachrichten (inklusive Direktnachrichten)
     - `GET /club`: Gruppenchat; `PUT /club/pin`: Infotafel setzen (`PinNoteRequest`)
     - `GET|POST /{conversationId}/messages`, `POST /{conversationId}/read`
-    - `POST /{conversationId}/messages/{messageId}/reactions`: Reaktion umschalten (`ToggleReactionRequest`)
+    - `POST /{conversationId}/messages/{messageId}/reactions`: Reaktion umschalten (`ToggleReactionRequest`); jedes Emoji (bis 16 Zeichen), die App bietet die volle Unicode-Auswahl
+    - `POST /{conversationId}/media`, `GET /{conversationId}/media/{mediaId}/content`: Fotos und Videos (siehe unten)
   - `DirectConversationController`: Direktnachrichten unter `/api/v1/direct-conversations`, ohne gewählte Gruppe (siehe [Kalender, Freunde und Direktnachrichten](kalender-freunde-direktnachrichten.md))
   - `NotificationController`: Endpunkte unter `/api/v1/notifications`
     - `GET /`: eigene Mitteilungen (`List<NotificationDto>`); `GET /unread-count` (`UnreadCountDto`)
@@ -55,6 +61,7 @@ Das Kommunikationsmodul in **Vereint** ermöglicht den Austausch zwischen Mitgli
   - `ChatService`: Event-Chat, Gast-Chat und Zugriffsprüfung (Veranstalter, Eingeladene, `chat.moderate`, `event.manage`).
   - `ConversationService`: Gruppenchat, Lesestand und Reaktionen.
   - `DirectMessageService`: gruppenübergreifende Direktnachrichten.
+  - `ChatMediaService`, `ChatMediaAttachments`, `MediaStore`: Fotos und Videos in allen Chats. Die App lädt jede Datei einzeln als rohen Körper hoch (`POST …/media`, wie bei Moments ungepuffert über den BFF) und schickt die Ids mit der Nachricht (`SendMessageRequest.mediaIds`, bis 4). `MediaStore` teilt sich Prüfung, Metadaten-Bereinigung (EXIF/GPS, MP4-Ortsangaben) und Verschlüsselung (`DataEncryptor`-Stromformat) mit den Moments; Grenzen: Fotos 10 MB, Videos MP4/MOV bis 60 s und 100 MB. Tabellen `chat_media` (mit Gruppe und RLS) und `direct_media`; bis zum Senden sieht nur der Eigentümer die Datei, ungesendete Uploads löscht ein stündlicher Job nach 6 Stunden. Abruf nur über `…/media/{id}/content` mit denselben Leserechten wie der Chat; `<img>`/`<video>` aus Chats anderer Gruppen nennen ihre Gruppe als `?chatGroup=`.
   - `NotificationService`: Mitteilungen anlegen und den Push-Versand auslösen.
   - `ChatReceipts`: Zugestellt-/Gelesen-Haken; `TypingSignals`: „schreibt gerade…“ (siehe Abschnitt 4).
   - `ChatNotifier`: meldet neue Nachrichten und Reaktionen in Gruppen-, Event- und Moment-Chats als Live-Signal und neue Nachrichten im Gruppen- und Event-Chat als Push weiter.

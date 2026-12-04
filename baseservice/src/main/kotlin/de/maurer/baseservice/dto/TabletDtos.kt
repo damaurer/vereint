@@ -39,7 +39,9 @@ data class TabletItemsDto(
 /** Getränk einer Spalte, das im Event am Terminal buchbar ist. */
 data class TabletBoardDrinkDto(
     val eventDrinkId: String,
-    val drinkName: String
+    val drinkName: String,
+    /** Flaschen auf Lager; `null` = unbegrenzt, `0` = ausverkauft. */
+    val stock: Int? = null
 )
 
 /** Spalte der Strichliste: Strich-Kategorie mit Preis je Strich (Issue #80). */

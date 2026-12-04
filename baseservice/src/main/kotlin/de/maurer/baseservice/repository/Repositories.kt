@@ -111,6 +111,21 @@ interface EventRepository : JpaRepository<EventEntity, UUID> {
 
     /** Events, die im Zeitraum beginnen (Statistik). */
     fun findByStartsAtBetween(from: Instant, until: Instant): List<EventEntity>
+
+    /** Termine einer Serie, nach ursprünglichem Tag sortiert. */
+    fun findBySeriesIdOrderBySeriesDateAsc(seriesId: UUID): List<EventEntity>
+
+    /** Alle Termine einer Serie samt ihrer abgeteilten Serien (gemeinsamer Chat). */
+    @Query("select e from EventEntity e join e.series s where s.id = :rootId or s.chatRootId = :rootId")
+    fun findByChatRoot(@Param("rootId") rootId: UUID): List<EventEntity>
+}
+
+@Repository
+interface EventSeriesRepository : JpaRepository<EventSeriesEntity, UUID>
+
+@Repository
+interface EventSeriesInviteeRepository : JpaRepository<EventSeriesInviteeEntity, UUID> {
+    fun findBySeriesId(seriesId: UUID): List<EventSeriesInviteeEntity>
 }
 
 @Repository
@@ -118,6 +133,10 @@ interface EventParticipantRepository : JpaRepository<EventParticipantEntity, UUI
     fun findByEventId(eventId: UUID): List<EventParticipantEntity>
     fun findByUserId(userId: UUID): List<EventParticipantEntity>
     fun findByEventIdAndUserId(eventId: UUID, userId: UUID): Optional<EventParticipantEntity>
+
+    /** Einladungen zu allen Terminen einer Serie samt ihrer abgeteilten Serien. */
+    @Query("select p from EventParticipantEntity p join p.event e join e.series s where s.id = :rootId or s.chatRootId = :rootId")
+    fun findByChatRoot(@Param("rootId") rootId: UUID): List<EventParticipantEntity>
     fun countByEventId(eventId: UUID): Long
 
     /** Zeilen: eventId, Zahl der Eingeladenen ohne Antwort, die ihre Statistik nicht ausgeschaltet haben. */
@@ -199,6 +218,18 @@ interface DrinkCatalogRepository : JpaRepository<DrinkCatalogEntity, UUID> {
     fun findAllByOrderByNameAsc(): List<DrinkCatalogEntity>
     fun findByLibraryDrinkIdIn(libraryDrinkIds: Collection<UUID>): List<DrinkCatalogEntity>
     fun findByTallyCategoryId(tallyCategoryId: UUID): List<DrinkCatalogEntity>
+}
+
+/** Getränkebestand der Gruppe; ohne Zeile ist ein Getränk unbegrenzt. */
+@Repository
+interface DrinkStockRepository : JpaRepository<DrinkStockEntity, UUID> {
+    fun findByDrinkId(drinkId: UUID): Optional<DrinkStockEntity>
+    fun findByDrinkIdIn(drinkIds: Collection<UUID>): List<DrinkStockEntity>
+
+    /** Sperrt den Bestand, damit parallele Käufe nicht dieselbe letzte Flasche buchen. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from DrinkStockEntity s where s.drinkId = :drinkId")
+    fun lockByDrinkId(@Param("drinkId") drinkId: UUID): Optional<DrinkStockEntity>
 }
 
 /** Runden im Event (Issue #81). */
@@ -363,6 +394,22 @@ interface ConversationRepository : JpaRepository<ConversationEntity, UUID> {
         @Param("key") key: String
     ): Int
 
+    /** Wie [insertKeyedIfAbsent], für den einen Chat aller Termine einer Serie. */
+    @Modifying
+    @Query(
+        value = "INSERT INTO conversations (id, stammtisch_id, type, series_id, title, direct_key, created_at, version) " +
+            "VALUES (:id, :stammtischId, :type, :seriesId, :title, :key, CURRENT_TIMESTAMP, 0) ON CONFLICT DO NOTHING",
+        nativeQuery = true
+    )
+    fun insertSeriesIfAbsent(
+        @Param("id") id: UUID,
+        @Param("stammtischId") stammtischId: UUID,
+        @Param("type") type: String,
+        @Param("seriesId") seriesId: UUID,
+        @Param("title") title: String?,
+        @Param("key") key: String
+    ): Int
+
     /** Wie [insertKeyedIfAbsent], für den einen Chat eines Events. */
     @Modifying
     @Query(
@@ -429,6 +476,8 @@ interface ConversationMemberRepository : JpaRepository<ConversationMemberEntity,
 interface ChatMessageRepository : JpaRepository<ChatMessageEntity, UUID> {
     fun findByConversationIdOrderByCreatedAtAsc(conversationId: UUID): List<ChatMessageEntity>
 
+    fun countByConversationId(conversationId: UUID): Long
+
     /**
      * Nachrichten im Zeitraum für die Statistik, ohne Inhalt (nichts wird
      * entschlüsselt): Art und Id des Gesprächs, Id und Name der Absenderin.
@@ -437,11 +486,14 @@ interface ChatMessageRepository : JpaRepository<ChatMessageEntity, UUID> {
         """
         select c.type, c.id, s.id, s.displayName from ChatMessageEntity m
         join m.conversation c left join m.sender s
-        where m.createdAt >= :from
+        where m.createdAt >= :from and m.kind is null
         """
     )
     fun findStatisticsRowsSince(@Param("from") from: Instant): List<Array<Any?>>
     fun findFirstByConversationIdOrderByCreatedAtDesc(conversationId: UUID): Optional<ChatMessageEntity>
+
+    /** Neueste echte Nachricht ohne Zu-/Absage-Hinweise (persönliche Mitteilungen). */
+    fun findFirstByConversationIdAndKindIsNullOrderByCreatedAtDesc(conversationId: UUID): Optional<ChatMessageEntity>
 
     /** Ungelesene Nachrichten anderer (Mitglieder oder Gäste) seit `after`. */
     @Query(
@@ -449,6 +501,7 @@ interface ChatMessageRepository : JpaRepository<ChatMessageEntity, UUID> {
         select count(m) from ChatMessageEntity m left join m.sender s
         where m.conversation.id = :conversationId
           and m.createdAt > :after
+          and m.kind is null
           and (s is null or s.id <> :userId)
         """
     )
@@ -457,6 +510,38 @@ interface ChatMessageRepository : JpaRepository<ChatMessageEntity, UUID> {
         @Param("userId") userId: UUID,
         @Param("after") after: Instant
     ): Long
+
+    /** Wie [countUnread], ohne Nachrichten blockierter Personen (#153). */
+    @Query(
+        """
+        select count(m) from ChatMessageEntity m left join m.sender s
+        where m.conversation.id = :conversationId
+          and m.createdAt > :after
+          and m.kind is null
+          and (s is null or (s.id <> :userId and s.id not in :hidden))
+        """
+    )
+    fun countUnreadExcluding(
+        @Param("conversationId") conversationId: UUID,
+        @Param("userId") userId: UUID,
+        @Param("after") after: Instant,
+        @Param("hidden") hidden: Collection<UUID>
+    ): Long
+
+    /** Neueste Nachrichten ohne die blockierter Personen (#153); mit `PageRequest.of(0, 1)` die letzte. */
+    @Query(
+        """
+        select m from ChatMessageEntity m left join m.sender s
+        where m.conversation.id = :conversationId
+          and (s is null or s.id not in :hidden)
+        order by m.createdAt desc
+        """
+    )
+    fun findLatestVisible(
+        @Param("conversationId") conversationId: UUID,
+        @Param("hidden") hidden: Collection<UUID>,
+        pageable: Pageable
+    ): List<ChatMessageEntity>
 
     /** Zeitpunkt der neuesten Nachricht anderer (Mitglieder oder Gäste) nach `after`; `null`, wenn keine. */
     @Query(
@@ -520,7 +605,10 @@ interface MomentSessionRepository : JpaRepository<MomentSessionEntity, UUID> {
     fun findByEventIdIn(eventIds: Collection<UUID>): List<MomentSessionEntity>
     fun findByActiveTrueOrderByCreatedAtDesc(): List<MomentSessionEntity>
     fun findByActiveFalseOrderByCreatedAtDesc(): List<MomentSessionEntity>
+    /** Weltkarte: alle Moments der Gruppe, neueste zuerst. */
+    fun findAllByOrderByCreatedAtDesc(): List<MomentSessionEntity>
     fun findByConversationId(conversationId: UUID): Optional<MomentSessionEntity>
+    fun findByConversationExpiresAtAfter(now: Instant): List<MomentSessionEntity>
     fun countByCreatedAtGreaterThanEqual(from: Instant): Long
 }
 
@@ -528,6 +616,7 @@ interface MomentSessionRepository : JpaRepository<MomentSessionEntity, UUID> {
 interface MomentResponseRepository : JpaRepository<MomentResponseEntity, UUID> {
     fun findByMomentIdOrderByCreatedAtAsc(momentId: UUID): List<MomentResponseEntity>
     fun findByMomentId(momentId: UUID): List<MomentResponseEntity>
+    fun findByMomentIdInOrderByCreatedAtAsc(momentIds: Collection<UUID>): List<MomentResponseEntity>
     fun findByUserId(userId: UUID): List<MomentResponseEntity>
     fun countByMomentId(momentId: UUID): Long
     fun countByCreatedAtGreaterThanEqual(from: Instant): Long
@@ -625,6 +714,7 @@ interface MomentReactionRepository : JpaRepository<MomentReactionEntity, UUID> {
 @Repository
 interface MomentMediaRepository : JpaRepository<MomentMediaEntity, UUID> {
     fun findByResponseIdIn(responseIds: Collection<UUID>): List<MomentMediaEntity>
+    fun findByMomentId(momentId: UUID): List<MomentMediaEntity>
     fun countByMomentIdAndOwnerId(momentId: UUID, ownerId: UUID): Long
     fun findByResponseIsNullAndCreatedAtBefore(cutoff: Instant): List<MomentMediaEntity>
     fun countByCreatedAtGreaterThanEqual(from: Instant): Long
@@ -634,6 +724,21 @@ interface MomentMediaRepository : JpaRepository<MomentMediaEntity, UUID> {
     fun sumSizeBytes(): Long
 }
 
+
+@Repository
+interface ChatMediaRepository : JpaRepository<ChatMediaEntity, UUID> {
+    fun findByMessageIdIn(messageIds: Collection<UUID>): List<ChatMediaEntity>
+    fun countByConversationIdAndOwnerIdAndMessageIdIsNull(conversationId: UUID, ownerId: UUID): Long
+    fun findByMessageIdIsNullAndCreatedAtBefore(cutoff: Instant): List<ChatMediaEntity>
+    fun findByConversationId(conversationId: UUID): List<ChatMediaEntity>
+}
+
+@Repository
+interface DirectMediaRepository : JpaRepository<DirectMediaEntity, UUID> {
+    fun findByMessageIdIn(messageIds: Collection<UUID>): List<DirectMediaEntity>
+    fun countByConversationIdAndOwnerIdAndMessageIdIsNull(conversationId: UUID, ownerId: UUID): Long
+    fun findByMessageIdIsNullAndCreatedAtBefore(cutoff: Instant): List<DirectMediaEntity>
+}
 
 // --- Persönliche, gruppenübergreifende Daten (keine Gruppe, keine Row-Level-Security) ---
 
@@ -849,4 +954,51 @@ interface StatisticRecordRepository : JpaRepository<StatisticRecordEntity, UUID>
     @Modifying
     @Query("delete from StatisticRecordEntity r where r.stammtischId = :stammtischId")
     fun deleteAllOfStammtisch(@Param("stammtischId") stammtischId: UUID): Int
+}
+
+/** Blockierungen (#153), persönlich und gruppenübergreifend. */
+@Repository
+interface UserBlockRepository : JpaRepository<UserBlockEntity, UUID> {
+    @Query("select b from UserBlockEntity b join fetch b.blocked where b.blocker.id = :blockerId order by b.createdAt desc")
+    fun findByBlockerId(@Param("blockerId") blockerId: UUID): List<UserBlockEntity>
+
+    fun findByBlockerIdAndBlockedId(blockerId: UUID, blockedId: UUID): Optional<UserBlockEntity>
+
+    @Query("select b.blocked.id from UserBlockEntity b where b.blocker.id = :userId")
+    fun findBlockedIds(@Param("userId") userId: UUID): List<UUID>
+
+    @Query("select b.blocker.id from UserBlockEntity b where b.blocked.id = :userId")
+    fun findBlockerIds(@Param("userId") userId: UUID): List<UUID>
+
+    @Query(
+        """
+        select count(b) > 0 from UserBlockEntity b
+        where (b.blocker.id = :a and b.blocked.id = :b) or (b.blocker.id = :b and b.blocked.id = :a)
+        """
+    )
+    fun existsEitherWay(@Param("a") a: UUID, @Param("b") b: UUID): Boolean
+}
+
+/** Meldungen zu Inhalten der aktuellen Gruppe. */
+@Repository
+interface ContentReportRepository : JpaRepository<ContentReportEntity, UUID> {
+    fun findByStatusOrderByCreatedAtDesc(status: ReportStatus): List<ContentReportEntity>
+    fun findAllByOrderByCreatedAtDesc(): List<ContentReportEntity>
+    fun existsByReporterIdAndTargetTypeAndTargetIdAndStatus(
+        reporterId: UUID,
+        targetType: ReportTargetType,
+        targetId: UUID,
+        status: ReportStatus
+    ): Boolean
+    fun findByTargetTypeAndTargetIdAndStatus(targetType: ReportTargetType, targetId: UUID, status: ReportStatus): List<ContentReportEntity>
+    fun countByStatus(status: ReportStatus): Long
+}
+
+/** Meldungen zu Direktnachrichten; nur für die Anwendungs-Administration. */
+@Repository
+interface DirectReportRepository : JpaRepository<DirectReportEntity, UUID> {
+    fun findByStatusOrderByCreatedAtDesc(status: ReportStatus): List<DirectReportEntity>
+    fun findAllByOrderByCreatedAtDesc(): List<DirectReportEntity>
+    fun existsByReporterIdAndTargetIdAndStatus(reporterId: UUID, targetId: UUID, status: ReportStatus): Boolean
+    fun findByTargetIdAndStatus(targetId: UUID, status: ReportStatus): List<DirectReportEntity>
 }

@@ -1,6 +1,7 @@
 package de.maurer.baseservice.service
 
 import de.maurer.baseservice.domain.ChatMessageEntity
+import de.maurer.baseservice.dto.ChatMediaDto
 import de.maurer.baseservice.domain.ConversationEntity
 import de.maurer.baseservice.live.LiveEvent
 import de.maurer.baseservice.live.LiveUpdateHub
@@ -24,7 +25,8 @@ import java.util.UUID
  *
  * Wer ein Signal bekommt, folgt den Leserechten:
  * - Gruppenchat: alle aktiven Mitglieder der Gruppe
- * - Event-Chat: Owner und Eingeladene, deren Einladung schon verschickt ist
+ * - Event-Chat: Owner und Eingeladene, deren Einladung schon verschickt ist;
+ *   beim Chat einer Serie die aller Termine
  * - Moment-Chat: wer den Chat schon geöffnet hat (Mitglied der Konversation);
  *   dafür gibt es keinen Push, weil diese Chats nach 24 Stunden enden
  *
@@ -39,23 +41,27 @@ class ChatNotifier(
     private val conversationMemberRepository: ConversationMemberRepository,
     private val liveUpdateHub: LiveUpdateHub,
     private val pushDispatcher: PushDispatcher,
-    private val stammtischRepository: StammtischRepository
+    private val stammtischRepository: StammtischRepository,
+    private val blockService: BlockService,
+    private val seriesChats: SeriesChats
 ) {
 
     /** Neue Nachricht: Live-Signal an alle Leser (auch die eigenen anderen Geräte), Push an alle anderen. */
-    fun messageSent(message: ChatMessageEntity) {
+    fun messageSent(message: ChatMessageEntity, media: List<ChatMediaDto> = emptyList()) {
         val conversation = message.conversation ?: return
         val audience = audienceOf(conversation)
         publish(conversation, audience)
         if (conversation.type == ConversationService.TYPE_CLUB || conversation.type == ConversationService.TYPE_EVENT) {
-            val recipients = audience - setOfNotNull(message.sender?.id)
+            // Wer die schreibende Person blockiert hat, bekommt keinen Push (#153).
+            val blockers = message.sender?.id?.let { blockService.blockersOf(it) }.orEmpty()
+            val recipients = audience - setOfNotNull(message.sender?.id) - blockers
             val senderName = message.sender?.displayName ?: message.guest?.displayName ?: ChatService.UNKNOWN_SENDER_NAME
             val link = "/chat?id=${conversation.id}"
             pushDispatcher.dispatch(
                 recipients,
                 PushMessage(
                     title = text(Msg("notification.chat.title", senderName, chatTitle(conversation))),
-                    body = message.message.ifBlank { text(Msg("notification.chat.image")) },
+                    body = message.message.ifBlank { text(mediaNotice(media)) },
                     type = TYPE_CHAT_MESSAGE,
                     link = link,
                     stammtischId = TenantContext.stammtischId()?.toString(),
@@ -69,7 +75,7 @@ class ChatNotifier(
 
     /** Name des Chats wie in den persönlichen Mitteilungen: Event-Titel oder Name der Gruppe. */
     private fun chatTitle(conversation: ConversationEntity): String =
-        conversation.event?.title
+        seriesChats.eventOf(conversation)?.title
             ?: TenantContext.stammtischId()?.let { stammtischRepository.findById(it).orElse(null)?.name }
             ?: "Vereint"
 
@@ -95,7 +101,10 @@ class ChatNotifier(
         ConversationService.TYPE_CLUB -> members.activeUsers().map { it.id }.toSet()
         ConversationService.TYPE_EVENT -> {
             val event = conversation.event
-            if (event == null) {
+            val series = conversation.series
+            if (series != null) {
+                seriesChats.audience(series.id)
+            } else if (event == null) {
                 emptySet()
             } else {
                 val invited = eventParticipantRepository.findByEventId(event.id)
@@ -110,6 +119,10 @@ class ChatNotifier(
     }
 
     companion object {
+        /** Push- und Listentext einer Nachricht ohne Text: Foto oder Video. */
+        fun mediaNotice(media: List<ChatMediaDto>): Msg =
+            if (media.isNotEmpty() && media.all { it.kind == "video" }) Msg("notification.chat.video") else Msg("notification.chat.image")
+
         const val TYPE_CHAT_MESSAGE = "chat_message"
     }
 }

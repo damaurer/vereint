@@ -1,5 +1,6 @@
 package de.maurer.baseservice.service
 
+import de.maurer.baseservice.domain.GroupKind
 import de.maurer.baseservice.domain.ImageStatus
 import de.maurer.baseservice.domain.StammtischEntity
 import de.maurer.baseservice.domain.UserEntity
@@ -59,13 +60,14 @@ class PlatformService(
     fun create(request: CreateStammtischRequest, principal: UserPrincipal): PlatformStammtischDto {
         requirePlatformAdmin(principal)
         val name = requireName(request.name)
+        val kind = requireKind(request.kind)
         val creator = TenantContext.runWithoutTenant { userService.getOrCreateUser(principal) }
         val admin = request.adminEmail?.trim()?.takeIf { it.isNotEmpty() }?.let { email ->
             tenantTransactions.readAsSystem { userRepository.findFirstByEmailIgnoreCase(email).orElse(null) }
                 ?.takeIf { !it.disabled }
         } ?: creator
 
-        return toDto(createStammtisch(name, admin, creator))
+        return toDto(createStammtisch(name, admin, creator, kind))
     }
 
     /**
@@ -73,9 +75,14 @@ class PlatformService(
      * macht [admin] zu seinem Stammtisch-Admin. Gemeinsamer Weg für Plattform-Administration und
      * Selbstregistrierung ([StammtischSignupService]).
      */
-    fun createStammtisch(name: String, admin: UserEntity, creator: UserEntity): StammtischEntity {
+    fun createStammtisch(
+        name: String,
+        admin: UserEntity,
+        creator: UserEntity,
+        kind: GroupKind = GroupKind.DEFAULT
+    ): StammtischEntity {
         val stammtisch = tenantTransactions.asSystem {
-            stammtischRepository.saveAndFlush(StammtischEntity(name = name, createdBy = creator.id))
+            stammtischRepository.saveAndFlush(StammtischEntity(name = name, createdBy = creator.id, kind = kind))
         }
         tenantTransactions.inStammtisch(stammtisch.id) {
             seeder.seed()
@@ -84,7 +91,7 @@ class PlatformService(
                 creator,
                 AuditService.ACTION_STAMMTISCH_CREATED,
                 stammtisch.id,
-                "name=$name; admin=${admin.id}"
+                "name=$name; admin=${admin.id}; kind=${kind.name}"
             )
         }
         return stammtisch
@@ -144,7 +151,8 @@ class PlatformService(
             memberCount = members,
             createdAt = stammtisch.createdAt,
             storageBytes = storageBytes,
-            imageVersion = stammtisch.imageVersion.takeIf { stammtisch.imageKey != null }
+            imageVersion = stammtisch.imageVersion.takeIf { stammtisch.imageKey != null },
+            kind = stammtisch.kind.name
         )
     }
 
@@ -154,6 +162,13 @@ class PlatformService(
             throw InvalidRequestException(Msg("error.stammtisch.nameBlank"), ErrorCode.INVALID_REQUEST)
         }
         return name.take(StammtischService.MAX_NAME_LENGTH)
+    }
+
+    /** Gruppenart aus einer Anfrage; ohne Angabe [GroupKind.DEFAULT]. */
+    fun requireKind(value: String?): GroupKind {
+        if (value.isNullOrBlank()) return GroupKind.DEFAULT
+        return GroupKind.fromValue(value)
+            ?: throw InvalidRequestException(Msg("error.stammtisch.kindInvalid", value.trim()), ErrorCode.INVALID_REQUEST)
     }
 
     companion object {

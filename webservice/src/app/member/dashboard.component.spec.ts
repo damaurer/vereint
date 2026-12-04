@@ -132,13 +132,29 @@ describe('DashboardComponent', () => {
     const fixture = await create();
     const card = (fixture.nativeElement as HTMLElement).querySelector('vereint-balance-card')!;
     expect(card.querySelector('button')).toBeNull();
-    expect(card.querySelector('a[href="/scan"]')).toBeTruthy();
+    const book = card.querySelector('a[href="/scan"]');
+    expect(book?.textContent).toContain('Buchen');
     expect(card.querySelector('a[href="/wallet"]')).toBeTruthy();
+  });
+
+  it('links the event and booking tiles to their pages', async () => {
+    const fixture = await create();
+    const tiles = (fixture.nativeElement as HTMLElement).querySelectorAll('vereint-stat-card a.ui-stat-card');
+    expect(Array.from(tiles).map((tile) => tile.getAttribute('href'))).toEqual(['/events', '/wallet']);
   });
 
   it('shows a retry state on error', async () => {
     api.getBalance.mockReturnValue(throwError(() => new ApiError(503, 'service_unavailable', '')));
     const fixture = await create();
     expect(html(fixture)).toContain('nicht verfügbar');
+  });
+
+  it('shows recording instead of the balance in a group without credit', async () => {
+    api.getBalance.mockReturnValue(throwError(() => new ApiError(403, 'group_feature_disabled', '')));
+    const fixture = await create();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('vereint-balance-card')).toBeNull();
+    expect(root.querySelector('[data-testid="dash-record"]')).not.toBeNull();
+    expect(html(fixture)).not.toContain('nicht verfügbar');
   });
 });

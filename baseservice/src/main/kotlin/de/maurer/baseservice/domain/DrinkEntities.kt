@@ -268,3 +268,29 @@ class TallyCategoryEntity(
     @Column(name = "version", nullable = false)
     var version: Long = 0
 ) : StammtischScoped()
+
+/**
+ * Bestand eines Getränks in der Gruppe: wie viele Flaschen noch da sind.
+ * Fehlt die Zeile, ist das Getränk unbegrenzt buchbar. Käufe ziehen ab,
+ * Gegenbuchungen legen zurück ([de.maurer.baseservice.service.DrinkStockService]).
+ */
+@Entity
+@Table(name = "drink_stock")
+class DrinkStockEntity(
+    @Id
+    @Column(name = "id", nullable = false)
+    var id: UUID = UUID.randomUUID(),
+
+    @Column(name = "drink_id", nullable = false, updatable = false)
+    var drinkId: UUID = UUID.randomUUID(),
+
+    @Column(name = "quantity", nullable = false)
+    var quantity: Int = 0,
+
+    @Column(name = "updated_at", nullable = false)
+    var updatedAt: Instant = Instant.now(),
+
+    @Version
+    @Column(name = "version", nullable = false)
+    var version: Long = 0
+) : StammtischScoped()

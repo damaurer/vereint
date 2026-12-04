@@ -10,15 +10,15 @@ Jeden Mitglieder-Bildschirm einzeln erklärt [Die App Bildschirm für Bildschirm
 | :--- | :--- |
 | zu einem Termin zusagen | **Events** → **Zusagen** bei der Einladung, oder direkt in der Push-Nachricht |
 | selbst ein Event planen | **Events** → **Event anlegen** |
-| mit allen in der Gruppe schreiben | **Chat** → **Gruppenchat** |
-| jemandem persönlich schreiben | **Mehr → Direktnachrichten** → **+** |
+| mit allen in der Gruppe schreiben | **Chat** → Zeile mit dem Namen der Gruppe |
+| jemandem persönlich schreiben | **Chat** → **+** → **Direktnachricht** |
 | alle Termine aus allen meinen Gruppen sehen | **Mehr → Kalender** |
 | jemanden als Freund hinzufügen | **Mehr → Freunde** → **Anfragen** |
 | sehen, wer am meisten Striche hat | **Mehr → Statistik** |
 | sehen, wer was getrunken hat, mit Litern und Kalorien | **Mehr → Statistik** → **Getränkestatistik** |
 | mein Guthaben sehen | **Guthaben** (untere Leiste) |
 | eine Runde ausgeben | Im laufenden Event **Runde ausgeben** → Personen anhaken → **Runde für … ausgeben** |
-| ein Getränk selbst bezahlen oder nur für die Statistik erfassen | **Bezahlen** auf der Startseite oder unter **Guthaben** (oder **Mehr → Bezahlen**) → Strichcode scannen oder **Aus Katalog wählen** |
+| ein Getränk selbst bezahlen oder nur für die Statistik erfassen | **Buchen** auf der Startseite oder unter **Guthaben** (oder **Mehr → Buchen**) → Strichcode scannen oder **Aus Katalog wählen** |
 | prüfen, was mir an der Theke angeschrieben wurde | **Mehr → Käufe** |
 | Guthaben aufladen | Bargeld beim Kassenwart abgeben, er bucht es ein |
 | beim gemeinsamen Anstoßen mitmachen | **Mehr → Moments**, oder im Event auf **Moments** |
@@ -65,6 +65,12 @@ Auf der **Startseite** steht außerdem immer dein nächster Termin.
 
 <br clear="right">
 
+<img src="bilder/m-event-chat-zusagen.png" alt="Zu- und Absagen im Event-Chat" width="300" align="right">
+
+Sagt jemand zu oder ab, erscheint im Chat eine Zeile in der Mitte: **grün** „Anna hat zugesagt“, **rot** „Anna hat abgesagt“, bei Serien mit dem Abend. Unter den Nachrichten einer Person steht klein **Zugesagt** bzw. **Abgesagt**, so wie die Haken. Das gilt jeweils für den Abend, um den es beim Schreiben ging, und verschwindet, wenn er vorbei ist. Bei „Vielleicht“ oder ohne Antwort steht dort nichts.
+
+<br clear="right">
+
 ## Selbst ein Event anlegen
 
 <img src="bilder/m-event-neu.png" alt="Event anlegen" width="300" align="right">
@@ -87,37 +93,88 @@ Danach verwaltest du dein Event wie im [Leitfaden Vorstand](03-vorstand.md#ein-e
 
 <br clear="right">
 
+### Wiederkehrende Events
+
+<img src="bilder/m-event-wiederholung.png" alt="Wiederholung beim Anlegen eines Events" width="300" align="right">
+
+Der Stammtisch ist jeden Dienstag, der Wirt öffnet jeden letzten Samstag im Monat? Dann lege das Event einmal als Serie an.
+
+1. Beim Anlegen **Beginn** auf den ersten Termin setzen.
+2. Unter **Wiederholung** → **Wiederholen** eine Vorlage wählen, zum Beispiel **Wöchentlich am Dienstag**, **Alle 2 Wochen am Dienstag**, **Monatlich am letzten Samstag**, **Monatlich am 15.** oder **Jährlich am 24. November**. Die Vorlagen passen sich dem Beginn an.
+3. **Benutzerdefiniert …** stellt alles frei ein: alle N Tage, Wochen, Monate oder Jahre, mehrere Wochentage, der wievielte Wochentag im Monat (1. bis 5. oder Letzter, auch mehrere, etwa 1. und 3. Donnerstag), ein Tag im Monat oder der letzte Tag und bei jährlichen Serien die Monate.
+4. **Unregelmäßig: eigene Termine wählen** passt, wenn es keinen festen Rhythmus gibt: Füge die Tage einfach unter **Weitere Termine** hinzu.
+5. **Ende**: **Nie**, **Nach Anzahl Terminen** oder **Am Datum**.
+6. **Termine auslassen** für Feiertage oder den Urlaub des Wirts, **Zusätzliche Termine** für Sondertermine.
+7. **Einladung verschicken**: wie viele Tage vor jedem Termin die Eingeladenen ihre Einladung bekommen (Standard 7 Tage).
+
+Unten zeigt die Vorschau die Regel in Worten und die nächsten Termine. Jeder Termin ist danach ein eigenes Event mit eigener Zu- und Absage, eigener Erinnerung und eigener Statistik. Den **Event-Chat** teilen sich alle Termine der Serie: Es gibt nur einen Chat, in dem alle Eingeladenen über alle Abende schreiben, und er steht auch nur einmal in der Chatliste. Alle beginnen zur gleichen Uhrzeit, auch nach der Zeitumstellung.
+
+<br clear="right">
+
+<img src="bilder/m-events-serie.png" alt="Eventliste mit Serien" width="300" align="right">
+
+In der Eventliste steht jede Serie nur einmal, mit dem Hinweis **Wiederkehrend**: unter **Kommend** der Termin, der gerade läuft oder als Nächstes ansteht, unter **Vergangen** der zuletzt vergangene. Die Eventseite zeigt den Rhythmus (etwa „Wöchentlich am Dienstag“) und die nächsten Termine der Serie zum direkten Öffnen. Im Kalender steht jeder Termin einzeln, mit einem Wiederholungssymbol.
+
+<br clear="right">
+
 ## Chat
 
 <img src="bilder/m-chat.png" alt="Chatübersicht" width="300" align="right">
 
-Unter **Chat** (untere Leiste) stehen oben der **Gruppenchat** für alle Mitglieder und darunter die **Event-Chats** deiner Events. Jede Zeile zeigt die letzte Nachricht; eine Zahl rechts steht für ungelesene Nachrichten.
+Unter **Chat** (untere Leiste) stehen alle deine Chats in einer Liste, so wie bei bekannten Messengern: die **Gruppenchats** aller deiner Gruppen, die **Event-Chats** der Events, zu denen du eingeladen bist, deine **Direktnachrichten** und die Chats laufender **Moments**. Oben steht der Chat mit der neuesten Nachricht.
+
+- Jede Zeile zeigt den Namen (Gruppenchats heißen wie ihre Gruppe), die letzte Nachricht und die Uhrzeit. Eine Zahl rechts steht für ungelesene Nachrichten.
+- Bei Event-Chats steht vor der Nachricht **Event** und die Gruppe des Events, bei Moment-Chats **Moment**. Ein Moment-Chat steht 24 Stunden nach dem Start in der Liste, danach verschwindet er.
+- Hat jemand nur ein Foto oder Video geschickt, steht in der Vorschau **📷 Foto** bzw. **🎥 Video**.
+- Mit dem **Suchfeld** findest du Chats nach Name, Gruppe oder Nachricht.
+- Die Knöpfe **Alle**, **Ungelesen**, **Gruppen**, **Events**, **Direkt** und **Moments** grenzen die Liste ein.
+- Chats aus anderen Gruppen öffnen sich direkt, du musst die Gruppe dafür nicht wechseln.
 
 <br clear="right">
 
 <img src="bilder/m-gruppenchat.png" alt="Gruppenchat" width="300" align="right">
 
-Tippe auf eine Unterhaltung, um sie zu öffnen. Oben im Gruppenchat kann der Vorstand eine **Infotafel** anheften, etwa einen wichtigen Termin.
+Tippe auf einen Chat, um ihn zu öffnen. Am Handy füllt er den ganzen Bildschirm, der Pfeil oben links führt zurück zur Liste. Am Rechner und Tablet stehen Liste und Chat nebeneinander. Oben im Gruppenchat kann der Vorstand eine **Infotafel** anheften, etwa einen wichtigen Termin.
 
 - Unten Nachricht eintippen und senden. Neue Nachrichten und Reaktionen der anderen erscheinen sofort, ohne Neuladen.
-- Haken neben deinen Nachrichten: **✓** gesendet, **✓✓** bei allen angekommen, **✓✓ blau** von allen gelesen. Im Gruppen- und Event-Chat zeigt ein Antippen bzw. Darüberfahren, bei wie vielen die Nachricht schon angekommen ist und wie viele sie gelesen haben.
+- Haken neben deinen Nachrichten: **✓** gesendet, **✓✓** bei allen angekommen, **✓✓ blau** von allen gelesen. Im Gruppen- und Event-Chat zeigt ein Antippen bzw. Darüberfahren der Haken, bei wie vielen die Nachricht schon angekommen ist und wie viele sie gelesen haben.
+- **Nachrichten-Info** (Bild unten): Tippe eine deiner Nachrichten an (am Rechner auch Rechtsklick), sie wird markiert. Unter ihr erscheint neben den Reaktionen **Info**. Dort siehst du für jede Person, ob sie die Nachricht **gelesen** hat, ob sie **zugestellt** ist oder **noch nicht zugestellt**.
 - Tippt gerade jemand, steht über dem Eingabefeld zum Beispiel „Anna schreibt…“.
 - Ohne Netz kannst du trotzdem schreiben: Die Nachricht steht mit einer **Uhr** da und geht von allein hinaus, sobald du wieder Netz hast, auch wenn du die App zwischendurch schließt. Klappt es nicht (zum Beispiel weil das Event abgesagt wurde), steht **Nicht gesendet** darunter, mit **Erneut senden** und **Verwerfen**. Beim Abmelden werden ungesendete Nachrichten gelöscht.
-- Mit eingeschaltetem Push bekommst du neue Nachrichten im Gruppenchat und in den Chats deiner Events aufs Handy, mit Name und Text. Je Chat gibt es eine Benachrichtigung, die neueste ersetzt die vorige.
-- Mit **+** unter einer Nachricht reagierst du mit einem Emoji.
-- **← Zurück** führt zur Liste.
+- Mit eingeschaltetem Push bekommst du neue Nachrichten aus allen deinen Chats aufs Handy, mit Name und Text. Je Chat gibt es eine Benachrichtigung, die neueste ersetzt die vorige. Ein Tipp darauf öffnet den Chat.
+- **Fotos und Videos**: Die **Büroklammer** links neben dem Eingabefeld öffnet Kamera bzw. Galerie. Bis zu **4** Fotos oder Videos je Nachricht; Videos bis **60 Sekunden** und **100 MB** (MP4 oder MOV), Fotos werden vor dem Hochladen verkleinert. Die Anhänge laden sofort hoch und stehen mit Fortschrittsbalken über dem Eingabefeld; das **✕** nimmt einen wieder heraus. Text dazu ist freiwillig. Fotos öffnen sich mit einem Tipp in voller Größe, Videos spielen direkt im Chat. Sie sind verschlüsselt gespeichert und nur für alle im Chat sichtbar.
+- **Emojis**: Das **😊** rechts neben dem Eingabefeld öffnet die Auswahl mit **allen** Emojis, nach Gruppen sortiert, mit **Zuletzt verwendet** und Suche (englische Namen, z. B. „beer“).
+- Mit **+** unter einer Nachricht reagierst du mit einem Emoji. Die fünf häufigsten stehen gleich da, **…** öffnet die volle Auswahl.
 
 <br clear="right">
 
-<img src="bilder/m-direkt.png" alt="Direktnachrichten" width="300" align="right">
+<img src="bilder/m-nachrichten-info.png" alt="Nachrichten-Info" width="300" align="right">
 
-**Direktnachrichten** (über **Mehr** oder oben im Chat) sind Gespräche zu zweit, die nur ihr beide seht. Sie gelten über alle Gruppen: Mit jeder Person gibt es genau ein Gespräch, egal in welcher Gruppe du gerade bist.
+Die **Nachrichten-Info** listet zuerst, wer gelesen hat, dann, bei wem die Nachricht zugestellt ist, und zuletzt, bei wem sie noch nicht angekommen ist. Uhrzeiten stehen dort nicht, weil Vereint den Lesestand je Chat speichert und nicht je Nachricht. Die Info gibt es in Gruppen-, Event- und Moment-Chats; in Direktnachrichten zeigen die Haken schon alles.
 
-- **+** (neben dem Suchfeld): Person wählen und losschreiben. Zur Auswahl stehen alle aus deinen Gruppen und deine Freunde. Unter dem Namen siehst du eure gemeinsamen Gruppen.
-- Bestehende Gespräche stehen unter **Gespräche**; mit dem Suchfeld findest du sie schnell. **Freunde** oben rechts führt zur Freundesliste.
-- Seid ihr weder befreundet noch in einer gemeinsamen Gruppe, bleibt das Gespräch lesbar, neue Nachrichten gehen aber nicht mehr.
-- Mit eingeschaltetem Push bekommst du neue Direktnachrichten aufs Handy, egal welche Gruppe gerade gewählt ist. Ein Tipp darauf öffnet das Gespräch.
-- Haken, „schreibt…“ und Schreiben ohne Netz funktionieren wie im [Chat](#chat).
+<br clear="right">
+
+<img src="bilder/m-direkt.png" alt="Neue Nachricht" width="300" align="right">
+
+**Neue Nachricht**: Das **+** oben neben **Chats** fragt zuerst, wohin die Nachricht gehen soll, und dann, an wen:
+
+- **Gruppe**: in den Gruppenchat einer deiner Gruppen.
+- **Event**: in den Chat eines Events, zu dem du eingeladen bist (oder das du angelegt hast).
+- **Direktnachricht**: an eine Person. Zur Auswahl stehen alle aus deinen Gruppen und deine Freunde; unter dem Namen siehst du eure gemeinsamen Gruppen.
+- **Moment**: startet einen neuen Moment (siehe [Moments](#moments)). Nach dem Start öffnet sich gleich sein Chat.
+
+Danach öffnet sich der Chat und du schreibst los. **Andere Art wählen** führt einen Schritt zurück.
+
+**Direktnachrichten** sind Gespräche zu zweit, die nur ihr beide seht. Sie gelten über alle Gruppen: Mit jeder Person gibt es genau ein Gespräch, egal in welcher Gruppe du gerade bist. Seid ihr weder befreundet noch in einer gemeinsamen Gruppe, bleibt das Gespräch lesbar, neue Nachrichten gehen aber nicht mehr.
+
+### Melden oder blockieren
+
+Stört dich eine Nachricht, tippe bei ihr auf **+** (Reaktion) und dann auf **Melden oder blockieren**. Bei Moments steht **Melden** am Moment und an jeder Antwort.
+
+- **Melden**: Wähle einen Grund und schreib bei Bedarf eine Notiz dazu. Meldungen aus Gruppen- und Event-Chats und zu Moments gehen an den Vorstand bzw. die Verwaltung der Gruppe, Meldungen zu Direktnachrichten an die Betreiber von Vereint. Sie sehen deinen Namen und entscheiden, ob der Inhalt entfernt wird.
+- **Blockieren** (zusätzlich per Haken oder mit **Nur blockieren**): Du siehst von der Person keine Nachrichten, Moments und Antworten mehr, in keiner Gruppe. Ihr könnt euch keine Direktnachrichten mehr schreiben und keine Freundschaft anfragen; eine bestehende Freundschaft endet. Die Person bekommt keine Mitteilung darüber.
+
+Unter **Profil** → **Blockierte Personen** siehst du, wen du blockiert hast, und hebst es mit **Aufheben** wieder auf.
 
 <br clear="right">
 
@@ -157,7 +214,7 @@ Unter **Mehr → Freunde** führst du deine Freundesliste. Sie gilt über alle G
 
 Vereint führt für dich ein Guthabenkonto, die „Bierkasse“. Alles, was an der Theke auf deinen Namen angeschrieben wird, wird davon abgezogen.
 
-- Oben steht der **aktuelle Stand**. **Bezahlen** öffnet direkt den Strichcode-Scanner; dort kannst du auch **Aus Katalog wählen**.
+- Oben steht der **aktuelle Stand**. **Buchen** öffnet direkt den Strichcode-Scanner; dort kannst du auch **Aus Katalog wählen**.
 - In der **Historie** siehst du jede Buchung. Mit **Alle**, **Aufladungen** und **Ausgaben** filterst du die Liste.
 
 **Aufladen**: Gib das Geld beim Kassenwart ab. Er bucht den Betrag ein, danach erscheint er hier als „Aufladung“. Selbst aufladen kannst du nicht.
@@ -168,6 +225,8 @@ Ein Guthaben kann auch ins Minus gehen. Dann bitte zeitnah beim Kassenwart ausgl
 
 <br clear="right">
 
+**Gruppen ohne Guthaben**: Hat deine Gruppe die Art **Ohne Guthaben**, gibt es kein Guthaben, keine Käufe-Liste und keine Runden. Auf der Startseite steht stattdessen **Getränke erfassen**: Scannen oder Auswählen bucht beim Event nur einen Strich (ohne Abbuchung), sonst landet das Getränk mit **Nur in die Statistik** in der Statistik. In einer **Light**-Gruppe gibt es nur Chat, Events und Moments; Guthaben, Getränke und Statistik fehlen dort ganz.
+
 ## Getränk selbst bezahlen
 
 Steht keine Theke bereit, etwa am Kühlschrank, bezahlst du ein Getränk selbst mit deinem Guthaben. Du scannst den Strichcode oder wählst das Getränk aus dem Getränkekatalog (siehe [Aus dem Katalog wählen](#aus-dem-katalog-wählen)). Was danach passiert, hängt davon ab, ob du gerade bei einem Event bist:
@@ -177,7 +236,7 @@ Steht keine Theke bereit, etwa am Kühlschrank, bezahlst du ein Getränk selbst 
 
 <img src="bilder/m-bezahlen.png" alt="Getränk scannen" width="300" align="right">
 
-1. **Mehr → Bezahlen** oder auf der Startseite **Getränk bezahlen** öffnen.
+1. **Mehr → Buchen** oder auf der Startseite **Buchen** öffnen.
 2. Den **Strichcode** der Flasche in den Rahmen halten. Beim ersten Mal fragt das Handy, ob Vereint die Kamera benutzen darf.
 3. Klappt das Scannen nicht, die Nummer unter dem Strichcode eintippen und **Suchen** tippen. Hat die Flasche keinen Strichcode, wähle das Getränk aus dem Katalog (siehe unten).
 
@@ -204,7 +263,7 @@ Wird ein Strichcode nicht erkannt, ist das Getränk weder im Katalog noch in der
 
 Statt zu scannen kannst du das Getränk auch aus einer Liste antippen, etwa wenn die Kamera nicht will, das Etikett fehlt oder das Getränk keinen Strichcode hat.
 
-1. Unter **Bezahlen** oben von **Scannen** auf **Aus Katalog wählen** wechseln.
+1. Unter **Buchen** oben von **Scannen** auf **Aus Katalog wählen** wechseln.
 2. Vereint zeigt die Getränke aus dem Getränkekatalog deiner Gruppe, die man bezahlen kann: freigegeben, im Sortiment und mit Preis. Im Feld **Getränk suchen** findest du ein Getränk nach Name oder Sorte.
 3. Das Getränk antippen. Danach geht es **genau wie nach einem Scan** weiter: Bei einem laufenden Event mit Selbstbedienung zahlst du über das Event zu dessen Preis, sonst wählst du zwischen **Mit Guthaben bezahlen** und **Nur in die Statistik** (siehe unten). Erst die Bestätigung bucht, **Rückgängig** geht ebenso 10 Minuten lang.
 
@@ -291,9 +350,15 @@ Ein **Moment** ist eine kurze gemeinsame Aktion während eines Events, zum Beisp
 
 **Fotos und Videos teilen**: Beim Starten unter **Fotos & Videos (optional)** oder später im Moment mit **Foto/Video teilen** hängst du bis zu vier Bilder oder Videos an. Videos dürfen höchstens 60 Sekunden lang und 100 MB groß sein (MP4 oder MOV); zu große Videos am besten in 720p aufnehmen. Standort und Gerätedaten werden vor dem Speichern aus den Dateien entfernt. Eigene Bilder und Videos kannst du mit **Entfernen** wieder löschen.
 
-Die **Timeline** zeigt alle Reaktionen, Bilder und Videos. Wer beim Reagieren den Standort freigibt, erscheint zusätzlich auf der **Weltkarte**. Das ist freiwillig.
+Die **Timeline** zeigt alle Reaktionen, Bilder und Videos. Wer beim Reagieren den Standort freigibt, erscheint zusätzlich auf der **Karte** des Moments. Das ist freiwillig.
 
 Ist ein Moment vorbei, landet er unter **Archivierte Moments & Rituale**.
+
+<br clear="right">
+
+<img src="bilder/m-moments-weltkarte.png" alt="Weltkarte aller Moments" width="300" align="right">
+
+**Weltkarte**: Oben auf der Moments-Seite wechselst du zwischen **Übersicht** und **Weltkarte**. Die Weltkarte zeigt alle Moments mit Standort, laufende und vergangene, die du auch in der Liste sehen darfst. Jeder Moment steht dort, wo ihn jemand gestartet hat (oder, wenn der Starter keinen Standort geteilt hat, wo die erste Reaktion mit Standort herkam). Mehrere Moments am selben Ort teilen sich einen Pin mit einer Zahl. Ein Tipp auf den Pin zeigt die Moments, **Moment öffnen** springt zum Moment. Laufende Moments haben einen farbigen Rand. Unter der Karte stehen dieselben Moments noch einmal als Liste. Auf der Karte landet nur, wer seinen Standort beim Starten oder Reagieren freiwillig teilt.
 
 <br clear="right">
 

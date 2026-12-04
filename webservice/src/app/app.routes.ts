@@ -4,6 +4,7 @@ import { AppShellComponent } from './shell/app-shell.component';
 import {
   authGuard,
   contextGuard,
+  groupFeatureGuard,
   guestGuard,
   homeGuard,
   permissionGuard,
@@ -80,6 +81,18 @@ export const routes: Routes = [
     loadComponent: () => import('./stammtisch/platform.component').then((m) => m.PlatformComponent),
   },
   {
+    // Meldungen zu Direktnachrichten (#153), nur Anwendungs-Administration.
+    path: 'plattform/meldungen',
+    canActivate: [kioskGuard, platformGuard],
+    data: {
+      scope: 'platform',
+      title: 'routes.platformReports.title',
+      description: 'routes.platformReports.description',
+      access: 'routes.access.platform',
+    },
+    loadComponent: () => import('./moderation/reports.component').then((m) => m.ReportsComponent),
+  },
+  {
     // Rechtstexte: ohne Anmeldung und auch im Kiosk-Modus erreichbar.
     path: 'impressum',
     data: { title: 'routes.imprint.title', description: 'routes.imprint.description', access: 'routes.access.public' },
@@ -130,20 +143,20 @@ export const routes: Routes = [
   },
   {
     path: 'wallet',
-    canActivate: [authGuard],
-    data: { title: 'routes.wallet.title', description: 'routes.wallet.description', access: 'routes.access.protected' },
+    canActivate: [authGuard, groupFeatureGuard],
+    data: { groupFeature: 'credit', title: 'routes.wallet.title', description: 'routes.wallet.description', access: 'routes.access.protected' },
     loadComponent: () => import('./member/wallet.component').then((m) => m.WalletComponent),
   },
   {
     path: 'purchases',
-    canActivate: [authGuard],
-    data: { title: 'routes.purchases.title', description: 'routes.purchases.description', access: 'routes.access.protected' },
+    canActivate: [authGuard, groupFeatureGuard],
+    data: { groupFeature: 'credit', title: 'routes.purchases.title', description: 'routes.purchases.description', access: 'routes.access.protected' },
     loadComponent: () => import('./member/purchases.component').then((m) => m.PurchasesComponent),
   },
   {
     path: 'scan',
-    canActivate: [authGuard],
-    data: { back: '/wallet', title: 'routes.scan.title', description: 'routes.scan.description', access: 'routes.access.protected' },
+    canActivate: [authGuard, groupFeatureGuard],
+    data: { groupFeature: 'drinks', back: '/wallet', title: 'routes.scan.title', description: 'routes.scan.description', access: 'routes.access.protected' },
     loadComponent: () => import('./scan/scan.component').then((m) => m.ScanComponent),
   },
   {
@@ -174,8 +187,8 @@ export const routes: Routes = [
   {
     // Runde am eigenen Handy ausgeben (Issue #81).
     path: 'events/:eventId/runde',
-    canActivate: [authGuard],
-    data: { back: '/events/:eventId', title: 'routes.roundGive.title', description: 'routes.roundGive.description', access: 'routes.access.protected' },
+    canActivate: [authGuard, groupFeatureGuard],
+    data: { groupFeature: 'credit', back: '/events/:eventId', title: 'routes.roundGive.title', description: 'routes.roundGive.description', access: 'routes.access.protected' },
     loadComponent: () => import('./rounds/round-give.component').then((m) => m.RoundGiveComponent),
   },
   {
@@ -186,14 +199,14 @@ export const routes: Routes = [
   },
   {
     path: 'catalog',
-    canActivate: [authGuard],
-    data: { title: 'routes.catalog.title', description: 'routes.catalog.description', access: 'routes.access.protected' },
+    canActivate: [authGuard, groupFeatureGuard],
+    data: { groupFeature: 'drinks', title: 'routes.catalog.title', description: 'routes.catalog.description', access: 'routes.access.protected' },
     loadComponent: () => import('./catalog/catalog.component').then((m) => m.CatalogComponent),
   },
   {
     path: 'sublists',
-    canActivate: [authGuard],
-    data: { title: 'routes.sublists.title', description: 'routes.sublists.description', access: 'routes.access.protected' },
+    canActivate: [authGuard, groupFeatureGuard],
+    data: { groupFeature: 'drinks', title: 'routes.sublists.title', description: 'routes.sublists.description', access: 'routes.access.protected' },
     loadComponent: () => import('./sublists/sublists.component').then((m) => m.SublistsComponent),
   },
   {
@@ -203,11 +216,10 @@ export const routes: Routes = [
     loadComponent: () => import('./chat/chat.component').then((m) => m.ChatComponent),
   },
   {
+    // Früher eigene Seite; Direktnachrichten stehen jetzt in der gemeinsamen Chat-Liste.
+    // Alte Links und Mitteilungen (`/direktnachrichten?id=…`) landen dort, `?id` bleibt erhalten.
     path: 'direktnachrichten',
-    canActivate: [authGuard],
-    data: { title: 'routes.directMessages.title', description: 'routes.directMessages.description', access: 'routes.access.protected' },
-    loadComponent: () =>
-      import('./chat/direct-messages.component').then((m) => m.DirectMessagesComponent),
+    redirectTo: 'chat',
   },
   {
     // Persönlicher Kalender über alle eigenen Gruppen.
@@ -264,8 +276,9 @@ export const routes: Routes = [
   },
   {
     path: 'board/treasury',
-    canActivate: [authGuard, contextGuard],
+    canActivate: [authGuard, contextGuard, groupFeatureGuard],
     data: {
+      groupFeature: 'credit',
       back: '/board',
       appContext: 'boardTreasury',
       title: 'routes.treasury.title',
@@ -304,6 +317,20 @@ export const routes: Routes = [
       import('./board/moment-config.component').then((m) => m.MomentConfigComponent),
   },
   {
+    // Meldungen der Gruppe (#153): wer Chats moderiert oder Mitglieder verwaltet.
+    path: 'meldungen',
+    canActivate: [authGuard, permissionGuard],
+    data: {
+      back: '/board',
+      scope: 'group',
+      title: 'routes.reports.title',
+      description: 'routes.reports.description',
+      access: 'routes.access.protected',
+      permissions: ['chat.moderate', 'members.manage'],
+    },
+    loadComponent: () => import('./moderation/reports.component').then((m) => m.ReportsComponent),
+  },
+  {
     path: 'admin',
     canActivate: [authGuard, contextGuard],
     data: {
@@ -317,8 +344,9 @@ export const routes: Routes = [
   },
   {
     path: 'tablet',
-    canActivate: [authGuard, permissionGuard],
+    canActivate: [authGuard, permissionGuard, groupFeatureGuard],
     data: {
+      groupFeature: 'drinks',
       title: 'routes.tablet.title',
       description: 'routes.tablet.description',
       access: 'routes.access.drinkRecorder',
@@ -336,8 +364,9 @@ export const routes: Routes = [
   {
     // Strich-Kategorien: Spalten der Strichliste mit Preis je Strich (Katalogpflege).
     path: 'catalog/categories',
-    canActivate: [authGuard, permissionGuard],
+    canActivate: [authGuard, permissionGuard, groupFeatureGuard],
     data: {
+      groupFeature: 'drinks',
       back: '/catalog',
       title: 'routes.tallyCategories.title',
       description: 'routes.tallyCategories.description',
@@ -347,17 +376,32 @@ export const routes: Routes = [
     loadComponent: () => import('./catalog/tally-categories.component').then((m) => m.TallyCategoriesComponent),
   },
   {
+    // Getränkebestand: wie viele Flaschen je Getränk noch da sind (Katalogpflege).
+    path: 'catalog/stock',
+    canActivate: [authGuard, permissionGuard, groupFeatureGuard],
+    data: {
+      groupFeature: 'drinks',
+      back: '/catalog',
+      title: 'routes.drinkStock.title',
+      description: 'routes.drinkStock.description',
+      access: 'routes.access.protected',
+      permissions: ['catalog.approve'],
+    },
+    loadComponent: () => import('./catalog/drink-stock.component').then((m) => m.DrinkStockComponent),
+  },
+  {
     // Übergreifende Getränkedatenbank: Getränke in den eigenen Katalog übernehmen.
     path: 'catalog/library',
-    canActivate: [authGuard],
-    data: { back: '/catalog', title: 'routes.drinkLibrary.title', description: 'routes.drinkLibrary.description', access: 'routes.access.protected' },
+    canActivate: [authGuard, groupFeatureGuard],
+    data: { groupFeature: 'drinks', back: '/catalog', title: 'routes.drinkLibrary.title', description: 'routes.drinkLibrary.description', access: 'routes.access.protected' },
     loadComponent: () => import('./catalog/drink-library.component').then((m) => m.DrinkLibraryComponent),
   },
   {
     // Statistik sehen alle Angemeldeten (eigene Werte und Vereinsranking).
     path: 'statistik',
-    canActivate: [authGuard],
+    canActivate: [authGuard, groupFeatureGuard],
     data: {
+      groupFeature: 'statistics',
       title: 'routes.statistics.title',
       description: 'routes.statistics.description',
       access: 'routes.access.statistics',
@@ -367,8 +411,9 @@ export const routes: Routes = [
   },
   {
     path: 'statistik/getraenke',
-    canActivate: [authGuard],
+    canActivate: [authGuard, groupFeatureGuard],
     data: {
+      groupFeature: 'statistics',
       back: '/statistik',
       title: 'routes.drinkStatistics.title',
       description: 'routes.drinkStatistics.description',
@@ -379,8 +424,9 @@ export const routes: Routes = [
   },
   {
     path: 'statistik/uebersicht',
-    canActivate: [authGuard],
+    canActivate: [authGuard, groupFeatureGuard],
     data: {
+      groupFeature: 'statistics',
       back: '/statistik',
       title: 'routes.statisticsOverview.title',
       description: 'routes.statisticsOverview.description',
@@ -415,8 +461,9 @@ export const routes: Routes = [
   },
   {
     path: 'statistik/gruppe/events',
-    canActivate: [authGuard],
+    canActivate: [authGuard, groupFeatureGuard],
     data: {
+      groupFeature: 'statistics',
       back: '/statistik',
       title: 'routes.groupEventStatistics.title',
       description: 'routes.groupEventStatistics.description',
@@ -427,8 +474,9 @@ export const routes: Routes = [
   },
   {
     path: 'statistik/funktionen',
-    canActivate: [authGuard],
+    canActivate: [authGuard, groupFeatureGuard],
     data: {
+      groupFeature: 'statistics',
       back: '/statistik',
       title: 'routes.featureStatistics.title',
       description: 'routes.featureStatistics.description',
@@ -439,8 +487,9 @@ export const routes: Routes = [
   },
   {
     path: 'events/:eventId/statistik',
-    canActivate: [authGuard],
+    canActivate: [authGuard, groupFeatureGuard],
     data: {
+      groupFeature: 'statistics',
       back: '/events/:eventId',
       title: 'routes.eventStatistics.title',
       description: 'routes.eventStatistics.description',

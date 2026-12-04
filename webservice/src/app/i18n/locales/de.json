@@ -77,8 +77,12 @@
       "declined": "Du hast abgesagt",
       "maybe": "Du hast mit Vielleicht geantwortet",
       "statementShort": "Kontoauszug",
+      "book": "Buchen",
       "statEventsHint": "diesen Monat",
-      "statEntriesHint": "insgesamt"
+      "statEntriesHint": "insgesamt",
+      "recordHeading": "Getränke erfassen",
+      "recordHint": "Diese Gruppe hat kein Guthaben. Getrunkenes wird nur erfasst, abgebucht wird nichts.",
+      "record": "Erfassen"
     },
     "events": {
       "eyebrow": "Mitglied",
@@ -227,7 +231,25 @@
       "hint": "Schütze dein Konto zusätzlich mit einer Authenticator-App (z. B. Google Authenticator). Danach fragt der Login nach Passwort und einem 6-stelligen Code. Freiwillig, aber empfohlen für Vorstand und Admin.",
       "setupTwoFactor": "Zwei-Faktor-Anmeldung einrichten"
     },
-    "since": "seit {date}"
+    "since": "seit {date}",
+    "deletion": {
+      "title": "Konto löschen",
+      "hint": "Löscht dein Konto in allen Gruppen endgültig. Das lässt sich nicht rückgängig machen.",
+      "open": "Konto löschen …",
+      "dialogTitle": "Konto endgültig löschen?",
+      "removed": "Gelöscht werden: deine Chat- und Direktnachrichten mit Fotos und Videos, deine Direktchats, Moments und Antworten, Reaktionen, Freundschaften, Mitteilungen, Statistikdaten, Zusagen zu künftigen Events, dein Profilbild und dein Login.",
+      "kept": "Bleiben erhalten: Buchungen, Runden und Einträge im Protokoll der Gruppen. Sie zeigen statt deines Namens nur noch „Gelöschtes Konto“.",
+      "blocked": "Du bist in diesen Gruppen die letzte Person mit Verwaltungsrechten: {groups}. Gib die Verwaltung erst an ein anderes Mitglied weiter, dann kannst du dein Konto löschen.",
+      "archived": "Diese Gruppen haben außer dir keine Mitglieder und werden archiviert: {groups}.",
+      "left": "Deine Mitgliedschaft endet in: {groups}.",
+      "balance": "In {group} hast du noch ein Guthaben von {amount}. Kläre es vorher mit der Kasse, danach siehst du es nicht mehr.",
+      "platformAdmin": "Du bist Anwendungs-Admin. Diese Rechte entfallen mit deinem Login.",
+      "loginManual": "Dein Login kann hier nicht automatisch gelöscht werden. Die Betreiber entfernen es von Hand.",
+      "confirmLabel": "Tippe {word} ein, um zu bestätigen",
+      "confirmWord": "LÖSCHEN",
+      "confirm": "Konto endgültig löschen",
+      "deleting": "Wird gelöscht …"
+    }
   },
   "notifications": {
     "eyebrow": "Mitteilungen",
@@ -284,7 +306,6 @@
       "chat": "Chat",
       "wallet": "Guthaben",
       "moments": "Moments",
-      "direct": "Direktnachrichten",
       "purchases": "Käufe",
       "notifications": "Mitteilungen",
       "catalog": "Getränkekatalog",
@@ -296,7 +317,7 @@
       "communications": "Kommunikation",
       "admin": "Administration",
       "tablet": "Thekenterminal",
-      "scan": "Bezahlen",
+      "scan": "Buchen",
       "stammtisch": "Gruppeneinstellungen",
       "calendar": "Kalender",
       "friends": "Freunde",
@@ -468,12 +489,8 @@
       "description": "Wiederverwendbare Getränkelisten."
     },
     "chat": {
-      "title": "Chat",
-      "description": "Mitglieds- und Event-Chats."
-    },
-    "directMessages": {
-      "title": "Direktnachrichten",
-      "description": "Persönliche Einzelgespräche."
+      "title": "Chats",
+      "description": "Gruppenchats, Event-Chats und Direktnachrichten in einer Liste."
     },
     "notifications": {
       "title": "Mitteilungen",
@@ -516,7 +533,7 @@
       "description": "Neues Event planen und Mitglieder einladen."
     },
     "scan": {
-      "title": "Getränk bezahlen",
+      "title": "Getränk buchen",
       "description": "Strichcode scannen oder Getränk aus dem Katalog wählen und mit Guthaben bezahlen oder für die Statistik erfassen."
     },
     "boardMoments": {
@@ -595,31 +612,88 @@
       "title": "Strich-Kategorien",
       "description": "Spalten der Strichliste mit Preis je Strich festlegen."
     },
+    "drinkStock": {
+      "title": "Getränkebestand",
+      "description": "Festlegen, wie viele Flaschen je Getränk noch da sind."
+    },
     "roundGive": {
       "title": "Runde ausgeben",
       "description": "Eine Runde oder den ganzen Abend mit dem eigenen Guthaben ausgeben."
+    },
+    "reports": {
+      "title": "Meldungen",
+      "description": "Gemeldete Inhalte der Gruppe bearbeiten."
+    },
+    "platformReports": {
+      "title": "Meldungen zu Direktnachrichten",
+      "description": "Gemeldete Direktnachrichten bearbeiten."
     }
   },
   "chat": {
-    "eyebrow": "Gruppenchat",
-    "title": "Chat",
-    "toDirectMessages": "Direktnachrichten →",
+    "title": "Chats",
     "loadingMessage": "Die Konversationen werden abgerufen.",
     "unavailable": "Chat nicht verfügbar",
     "online": "online",
     "unread": "{count} ungelesen",
     "you": "Du",
     "list": {
-      "ariaLabel": "Konversationen",
-      "newMessage": "+ Neue Nachricht",
-      "groupOnline": "{count} online",
+      "ariaLabel": "Alle Chats",
+      "newMessage": "Neue Nachricht",
       "clubChat": "Gruppenchat",
-      "eventChats": "Event-Chats",
-      "noEventChats": "Du hast gerade keine Event-Chats. Sie erscheinen, sobald du zu einem Event eingeladen bist.",
-      "noMessages": "Noch keine Nachrichten"
+      "noMessages": "Noch keine Nachrichten",
+      "searchLabel": "Chats durchsuchen",
+      "searchPlaceholder": "Suchen",
+      "emptyTitle": "Keine Chats",
+      "emptyStart": "Du hast noch keine Chats. Starte einen mit dem Plus oben.",
+      "emptyFiltered": "Kein Chat passt zu Suche oder Filter.",
+      "noneSelectedTitle": "Kein Chat ausgewählt",
+      "noneSelectedMessage": "Wähle links einen Chat oder schreibe mit dem Plus eine neue Nachricht.",
+      "photo": "📷 Foto",
+      "video": "🎥 Video"
+    },
+    "filter": {
+      "ariaLabel": "Chats filtern",
+      "all": "Alle",
+      "unread": "Ungelesen",
+      "club": "Gruppen",
+      "event": "Events",
+      "direct": "Direkt",
+      "moment": "Moments"
+    },
+    "kind": {
+      "event": "Event",
+      "direct": "Direktnachricht",
+      "moment": "Moment"
+    },
+    "compose": {
+      "title": "Neue Nachricht",
+      "title_club": "An eine Gruppe",
+      "title_event": "In einen Event-Chat",
+      "title_direct": "An eine Person",
+      "kindHint": "Wohin soll die Nachricht gehen?",
+      "changeKind": "Andere Art wählen",
+      "club": "Gruppe",
+      "clubHint": "In den Gruppenchat einer deiner Gruppen",
+      "event": "Event",
+      "eventHint": "In den Chat eines Events, zu dem du eingeladen bist",
+      "direct": "Direktnachricht",
+      "directHint": "An eine Person aus deinen Gruppen oder deiner Freundesliste",
+      "personLabel": "Person suchen",
+      "personPlaceholder": "Name eingeben…",
+      "contactsLoading": "Deine Kontakte werden abgerufen.",
+      "contactsUnavailable": "Kontakte nicht verfügbar",
+      "nobodyTitle": "Niemand gefunden",
+      "nobodyMessage": "Schreiben kannst du Freunden und Personen aus deinen Gruppen.",
+      "opening": "Wird geöffnet…",
+      "friend": "Freund",
+      "noTargetsTitle": "Nichts zur Auswahl",
+      "noEvents": "Du bist gerade zu keinem offenen Event eingeladen. Event-Chats erscheinen, sobald du eingeladen bist.",
+      "noGroups": "Du bist in keiner Gruppe, in deren Chat du schreiben kannst.",
+      "moment": "Moment",
+      "momentHint": "Einen Moment starten: alle sehen ihn sofort, 24 Stunden lang mit eigenem Chat"
     },
     "thread": {
-      "back": "← Zurück",
+      "back": "Zurück",
       "membersOnline": "{count} Mitglieder online",
       "pinnedTitle": "Infotafel von {name}",
       "emptyTitle": "Noch keine Nachrichten",
@@ -632,7 +706,10 @@
       "image": "Bild zur Nachricht",
       "reactionLabel": "Reaktion {emoji}, {count}",
       "reactWith": "Mit {emoji} reagieren",
-      "reactionFailed": "Die Reaktion konnte nicht gespeichert werden. Bitte erneut versuchen."
+      "reactionFailed": "Die Reaktion konnte nicht gespeichert werden. Bitte erneut versuchen.",
+      "toEventIn": "Zum Event · {group}",
+      "momentUntil": "Moment · offen bis {time}",
+      "toMoment": "Zum Moment"
     },
     "composer": {
       "attach": "Anhang hinzufügen",
@@ -642,32 +719,14 @@
       "sendFailed": "Nachricht konnte nicht gesendet werden. Bitte erneut versuchen.",
       "attachUnavailable": "Anhänge sind derzeit nicht verfügbar.",
       "readOnly": "In diesem Chat kannst du nicht mehr schreiben.",
-      "readOnlyDirect": "Ihr seid weder befreundet noch in einer gemeinsamen Gruppe. Der Verlauf bleibt lesbar, neue Nachrichten gehen nicht."
-    },
-    "direct": {
-      "eyebrow": "Über alle Gruppen",
-      "title": "Einzelgespräche",
-      "badge": "DMs",
-      "toGroupChat": "← Zum Gruppenchat",
-      "unavailable": "Direktnachrichten nicht verfügbar",
-      "searchLabel": "Gespräche durchsuchen",
-      "searchPlaceholder": "Gespräche durchsuchen…",
-      "conversations": "Gespräche ({count})",
-      "emptyTitle": "Keine Konversationen",
-      "emptyMessage": "Es gibt keine passenden Einzelgespräche.",
-      "emptyStart": "Du hast noch keine Einzelgespräche. Starte eins mit „Neue Nachricht“.",
-      "noneSelectedTitle": "Kein Gespräch ausgewählt",
-      "noneSelectedMessage": "Wähle links ein Gespräch oder starte ein neues.",
-      "pickerTitle": "Neue Nachricht",
-      "pickerSearchLabel": "Person suchen",
-      "pickerSearchPlaceholder": "Name eingeben…",
-      "pickerLoading": "Deine Kontakte werden abgerufen.",
-      "pickerUnavailable": "Kontakte nicht verfügbar",
-      "pickerEmptyTitle": "Niemand gefunden",
-      "pickerEmptyMessage": "Schreiben kannst du Freunden und Personen aus deinen Gruppen.",
-      "pickerStarting": "Wird geöffnet…",
-      "toFriends": "Freunde",
-      "friend": "Freund"
+      "readOnlyDirect": "Neue Nachrichten an diese Person sind nicht möglich, zum Beispiel weil ihr weder befreundet seid noch eine Gruppe teilt. Der Verlauf bleibt lesbar.",
+      "attachMedia": "Foto oder Video anhängen",
+      "removeMedia": "Anhang entfernen",
+      "uploading": "Wird hochgeladen… {percent} %",
+      "uploadFailed": "Hochladen fehlgeschlagen",
+      "mediaLimit": "Höchstens {max} Fotos oder Videos je Nachricht.",
+      "waitForUpload": "Warte, bis alle Anhänge hochgeladen sind.",
+      "mediaOffline": "Fotos und Videos lassen sich nur mit Internet hochladen."
     },
     "receipt": {
       "pending": "Wartet auf Netz",
@@ -687,6 +746,36 @@
       "one": "{name} schreibt…",
       "two": "{first} und {second} schreiben…",
       "many": "Mehrere schreiben…"
+    },
+    "media": {
+      "photo": "Foto",
+      "video": "Video",
+      "photos": "{count} Fotos",
+      "open": "Foto in voller Größe öffnen",
+      "pendingCount": "{count} Anhänge"
+    },
+    "rsvp": {
+      "otherAccepted": "{name} hat zugesagt",
+      "otherDeclined": "{name} hat abgesagt",
+      "ownAccepted": "Du hast zugesagt",
+      "ownDeclined": "Du hast abgesagt",
+      "otherAcceptedFor": "{name} hat für {date} zugesagt",
+      "otherDeclinedFor": "{name} hat für {date} abgesagt",
+      "ownAcceptedFor": "Du hast für {date} zugesagt",
+      "ownDeclinedFor": "Du hast für {date} abgesagt",
+      "badgeAccepted": "Zugesagt",
+      "badgeDeclined": "Abgesagt",
+      "previewAccepted": "{name} hat zugesagt",
+      "previewDeclined": "{name} hat abgesagt"
+    },
+    "info": {
+      "open": "Info",
+      "title": "Nachrichten-Info",
+      "read": "Gelesen",
+      "delivered": "Zugestellt",
+      "sent": "Noch nicht zugestellt",
+      "nobody": "Außer dir ist niemand in diesem Chat.",
+      "hint": "Zugestellt heißt: Die Nachricht ist auf einem Gerät angekommen. Gelesen heißt: Der Chat war dort offen."
     }
   },
   "calendar": {
@@ -718,7 +807,7 @@
   "friends": {
     "eyebrow": "Über alle Gruppen",
     "title": "Freunde",
-    "toDirect": "Zu den Direktnachrichten",
+    "toDirect": "Zu den Chats",
     "intro": "Freunde bleiben, auch wenn ihr keine Gruppe mehr teilt.",
     "unavailable": "Freundesliste nicht verfügbar",
     "loadingMessage": "Deine Freunde werden abgerufen.",
@@ -775,7 +864,7 @@
     "detail": {
       "eyebrow": "Ausgewählter Moment",
       "timelineTab": "Timeline ({count})",
-      "mapTab": "Weltkarte ({count})",
+      "mapTab": "Karte ({count})",
       "quickLabel": "Schnell reagieren:",
       "custom": "+ Status & Text",
       "shareMedia": "Foto/Video teilen",
@@ -927,7 +1016,26 @@
       "fromGallery": "Aus Galerie"
     },
     "allMoments": "Alle Moments",
-    "eventFilter": "Moments zum Event „{title}“"
+    "eventFilter": "Moments zum Event „{title}“",
+    "view": {
+      "label": "Ansicht der Moments",
+      "list": "Übersicht",
+      "map": "Weltkarte"
+    },
+    "worldMap": {
+      "title": "Weltkarte aller Moments",
+      "ariaLabel": "Weltkarte mit allen Moments, die einen Standort haben",
+      "subtitle": "Alle Moments mit geteiltem Standort, laufend und abgeschlossen. Tippe auf einen Pin, um den Moment zu öffnen.",
+      "count": "{count} Moments",
+      "emptyTitle": "Noch keine Moments mit Standort",
+      "emptyMessage": "Wer einen Moment startet oder darauf reagiert, kann seinen Standort freiwillig teilen. Solche Moments erscheinen dann hier auf der Karte.",
+      "listTitle": "Moments auf der Karte",
+      "live": "Läuft",
+      "started": "Läuft seit {date}",
+      "ended": "Beendet {date}",
+      "locations": "{count} Standorte",
+      "open": "Moment öffnen →"
+    }
   },
   "catalog": {
     "header": {
@@ -1083,6 +1191,24 @@
       "shared": "Dieses Getränk ist mit der Getränkedatenbank verknüpft.",
       "sharedInfo": "„{name}“ ist jetzt in der Getränkedatenbank (ohne Preis)."
     },
+    "stock": {
+      "open": "Bestand",
+      "eyebrow": "Katalog",
+      "title": "Getränkebestand",
+      "intro": "Trage ein, wie viele Flaschen eines Getränks da sind. Jede Buchung zieht eine ab, jedes Rückgängig legt sie zurück. Bei 0 ist das Getränk ausverkauft und lässt sich nicht mehr buchen. Leer lassen heißt: nicht zählen, unbegrenzt buchbar.",
+      "search": "Getränk suchen",
+      "quantity": "Flaschen",
+      "unlimited": "Unbegrenzt",
+      "save": "Speichern",
+      "stopCounting": "Nicht zählen",
+      "soldOut": "Ausverkauft",
+      "left": "Noch {count} Flaschen",
+      "saved": "Bestand für {name} gespeichert.",
+      "invalid": "Bitte eine ganze Zahl ab 0 eingeben oder das Feld leer lassen.",
+      "loadError": "Bestand konnte nicht geladen werden.",
+      "empty": "Im Katalog sind noch keine freigegebenen Getränke im Sortiment.",
+      "noMatch": "Kein Getränk passt zur Suche."
+    },
     "tally": {
       "open": "Strich-Kategorien",
       "field": "Strich-Kategorie",
@@ -1201,7 +1327,8 @@
     "messages": {
       "undoNotPossible": "Hier lassen sich nur Striche dieser Sitzung zurücknehmen. Ältere Buchungen korrigiert der Vorstand.",
       "undone": "Strich zurückgenommen.",
-      "noDrinksInCategory": "Für {name} ist in diesem Event kein Getränk freigegeben."
+      "noDrinksInCategory": "Für {name} ist in diesem Event kein Getränk freigegeben.",
+      "soldOut": "{name} ist ausverkauft."
     },
     "fallback": {
       "member": "Mitglied",
@@ -1223,7 +1350,9 @@
       "categoryTitle": "{name}: welches Getränk?",
       "otherTitle": "Sonstiges: was wird gebucht?",
       "forMember": "Strich für {name}",
-      "empty": "Für dieses Feld ist im Event nichts freigegeben."
+      "empty": "Für dieses Feld ist im Event nichts freigegeben.",
+      "soldOut": "Ausverkauft",
+      "stockLeft": "Noch {count}"
     }
   },
   "admin": {
@@ -1265,7 +1394,6 @@
       "name": "Name",
       "email": "E-Mail",
       "role": "Rolle",
-      "balance": "Guthaben",
       "status": "Status",
       "joined": "Beitrittsdatum",
       "actions": "Aktionen"
@@ -1487,7 +1615,6 @@
       "infoText": "Jede Buchung zählt nur einmal, auch wenn sie versehentlich doppelt abgeschickt wird.",
       "eventsLoading": "Events werden abgerufen.",
       "unavailable": "Kasse nicht verfügbar",
-      "statEvents": "Events mit Abrechnung",
       "eventsHeading": "Events ({count})",
       "eventsEmpty": "Es sind keine Events mit Abrechnung sichtbar.",
       "summaryButton": "Abrechnung",
@@ -1733,6 +1860,145 @@
       "tab": "Statistik",
       "switch": "Statistik für dieses Event",
       "hint": "Aus heißt: In diesem Event wird nichts erfasst."
+    },
+    "recurrence": {
+      "title": "Wiederholung",
+      "repeat": "Wiederholen",
+      "hint": "Jeder Termin ist ein eigenes Event mit eigener Zu- und Absage, eigenem Chat, eigener Erinnerung und eigener Statistik.",
+      "preset": {
+        "none": "Nicht wiederholen",
+        "daily": "Täglich",
+        "workdays": "Werktags (Mo–Fr)",
+        "weekly": "Wöchentlich am {weekday}",
+        "biweekly": "Alle 2 Wochen am {weekday}",
+        "monthlyNth": "Monatlich am {nth} {weekday}",
+        "monthlyLast": "Monatlich am letzten {weekday}",
+        "monthlyDay": "Monatlich am {day}.",
+        "monthlyLastDay": "Monatlich am letzten Tag",
+        "yearly": "Jährlich am {date}",
+        "irregular": "Unregelmäßig: eigene Termine wählen",
+        "custom": "Benutzerdefiniert …"
+      },
+      "every": "Alle",
+      "unit": {
+        "DAILY": "Tage",
+        "WEEKLY": "Wochen",
+        "MONTHLY": "Monate",
+        "YEARLY": "Jahre"
+      },
+      "unitLabel": "Rhythmus",
+      "intervalLabel": "Abstand",
+      "weekdays": "An diesen Wochentagen",
+      "monthlyMode": "Im Monat",
+      "modeDay": "Am Tag des Monats",
+      "modeWeekday": "An Wochentagen",
+      "monthDay": "Tag",
+      "lastDay": "Letzter Tag",
+      "positions": "Welche",
+      "months": "In diesen Monaten",
+      "end": "Ende",
+      "endNever": "Nie",
+      "endCount": "Nach Anzahl Terminen",
+      "endUntil": "Am Datum",
+      "count": "Anzahl Termine",
+      "until": "Letzter Termin spätestens am",
+      "extra": "Zusätzliche Termine",
+      "extraIrregular": "Weitere Termine",
+      "extraHint": "Termine außerhalb des Rhythmus, z. B. ein Sondertermin.",
+      "excluded": "Termine auslassen",
+      "excludedHint": "Zum Beispiel Feiertage oder Urlaub des Wirts.",
+      "add": "Hinzufügen",
+      "removeDate": "{date} entfernen",
+      "lead": "Einladung verschicken",
+      "leadDays": {
+        "one": "1 Tag vor jedem Termin",
+        "other": "{count} Tage vor jedem Termin"
+      },
+      "leadNow": "Sofort für alle angelegten Termine",
+      "preview": "Nächste Termine",
+      "previewMore": "… und weitere",
+      "previewEmpty": "Diese Wiederholung ergibt keinen Termin.",
+      "previewLoading": "Termine werden berechnet …",
+      "and": "und",
+      "position": {
+        "1": "1.",
+        "2": "2.",
+        "3": "3.",
+        "4": "4.",
+        "5": "5.",
+        "last": "letzten"
+      },
+      "summary": {
+        "none": "Einmalig",
+        "irregular": {
+          "one": "Eigene Termine (1 Termin)",
+          "other": "Eigene Termine ({count} Termine)"
+        },
+        "daily": {
+          "one": "Täglich",
+          "other": "Alle {count} Tage"
+        },
+        "workdays": "Werktags (Mo–Fr)",
+        "weekly": {
+          "one": "Wöchentlich am {weekdays}",
+          "other": "Alle {count} Wochen am {weekdays}"
+        },
+        "monthly": {
+          "one": "Monatlich {when}",
+          "other": "Alle {count} Monate {when}"
+        },
+        "yearly": {
+          "one": "Jährlich {when} im {months}",
+          "other": "Alle {count} Jahre {when} im {months}"
+        },
+        "dayOfMonth": "am {day}.",
+        "lastDay": "am letzten Tag",
+        "nthWeekday": "am {positions} {weekdays}",
+        "count": {
+          "one": "1 Termin",
+          "other": "{count} Termine"
+        },
+        "until": "bis {date}",
+        "yearlyDate": {
+          "one": "Jährlich am {dates}",
+          "other": "Alle {count} Jahre am {dates}"
+        }
+      },
+      "errors": {
+        "interval": "Der Abstand muss zwischen 1 und 99 liegen.",
+        "weekdays": "Bitte mindestens einen Wochentag wählen.",
+        "positions": "Bitte wählen, der wievielte Wochentag gemeint ist.",
+        "months": "Bitte mindestens einen Monat wählen.",
+        "count": "Die Anzahl muss zwischen 1 und 500 liegen.",
+        "until": "Bitte das Enddatum angeben."
+      },
+      "badge": "Serie",
+      "series": "Wiederkehrend",
+      "nextDates": "Nächste Termine der Serie",
+      "detached": "Dieser Termin wurde einzeln geändert.",
+      "scope": {
+        "title": "Wiederkehrendes Event ändern",
+        "question": "Welche Termine sollen sich ändern?",
+        "cancelQuestion": "Welche Termine sollen abgesagt werden?",
+        "this": "Nur dieser Termin",
+        "following": "Dieser und alle folgenden Termine",
+        "all": "Alle kommenden Termine der Serie",
+        "thisHint": "Der Termin folgt späteren Änderungen an der Serie nicht mehr.",
+        "followingHint": "Frühere Termine bleiben, wie sie sind.",
+        "allHint": "Vergangene und einzeln geänderte Termine bleiben, wie sie sind.",
+        "ruleHint": "Eine geänderte Wiederholung gilt nur für mehrere Termine.",
+        "confirm": "Speichern",
+        "removedHint": "Wegfallende Termine werden gelöscht. Hat dort schon jemand geantwortet, gechattet oder gebucht, werden sie stattdessen abgesagt."
+      },
+      "inviteFollowing": "Auch zu allen folgenden Terminen einladen",
+      "copyMenu": "Getränke und Speisen in alle folgenden Termine übernehmen",
+      "copyMenuDone": {
+        "one": "In 1 folgenden Termin übernommen.",
+        "other": "In {count} folgende Termine übernommen."
+      },
+      "makeSeries": "Wiederholen",
+      "calendarHint": "Wiederkehrender Termin",
+      "chipLast": "Letzter"
     }
   },
   "statistics": {
@@ -2112,6 +2378,38 @@
         "disabled": "Mitteilungen sind auf diesem Gerät aus.",
         "disableFailed": "Mitteilungen konnten nicht deaktiviert werden. Bitte später erneut versuchen."
       }
+    },
+    "setup": {
+      "title": "Vereint einrichten",
+      "intro": "Damit Vereint auf diesem Gerät richtig funktioniert, braucht die App ein paar Erlaubnisse. Du entscheidest selbst, was du erlaubst.",
+      "home": {
+        "title": "Auf den Home-Bildschirm legen",
+        "why": "Vereint ist eine App für den Home-Bildschirm. Nur dort startet sie wie eine App ohne Browserleiste und kann dir zuverlässig Mitteilungen schicken. Auf iPhone und iPad gibt es Mitteilungen nur so.",
+        "ios1": "In Safari unten auf „Teilen“ tippen (Quadrat mit Pfeil).",
+        "ios2": "„Zum Home-Bildschirm“ wählen und „Hinzufügen“ tippen.",
+        "ios3": "Vereint ab jetzt über das neue Symbol öffnen."
+      },
+      "push": {
+        "title": "Mitteilungen",
+        "why": "Für neue Chat-Nachrichten, Einladungen und Moments, auch bei geschlossener App.",
+        "needsInstall": "Auf iPhone und iPad erst möglich, wenn Vereint auf dem Home-Bildschirm liegt."
+      },
+      "camera": {
+        "title": "Kamera",
+        "why": "Zum Scannen von Strichcodes, wenn du ein Getränk buchst."
+      },
+      "location": {
+        "title": "Standort",
+        "why": "Nur wenn du bei einem Moment deinen Ort teilen möchtest, etwa für die Weltkarte."
+      },
+      "allow": "Erlauben",
+      "busy": "Einen Moment …",
+      "granted": "Erlaubt",
+      "denied": "Im Browser abgelehnt",
+      "later": "Nach der Installation",
+      "note": "Was du jetzt nicht erlaubst, fragt Vereint beim Start nicht noch einmal. Erst wenn du die Funktion benutzt, fragt der Browser erneut. Ändern kannst du alles später im Profil oder in den Einstellungen des Browsers.",
+      "skip": "Später",
+      "done": "Fertig"
     }
   },
   "scan": {
@@ -2142,7 +2440,9 @@
       "balanceAfter": "Guthaben danach",
       "negative": "Dein Guthaben geht damit ins Minus. Bitte lade es beim Vorstand wieder auf.",
       "pay": "{price} bezahlen",
-      "cancel": "Abbrechen"
+      "cancel": "Abbrechen",
+      "record": "Erfassen",
+      "recordOnlyHint": "Diese Gruppe hat kein Guthaben: Das Getränk wird nur erfasst, abgebucht wird nichts."
     },
     "paying": "Wird bezahlt …",
     "done": {
@@ -2152,7 +2452,9 @@
       "undo": "Rückgängig",
       "next": "Nächstes Getränk scannen",
       "toWallet": "Zum Guthaben",
-      "noStatistics": "Der Kauf zählt in keiner Statistik."
+      "noStatistics": "Der Kauf zählt in keiner Statistik.",
+      "recordedTitle": "Erfasst",
+      "recordedMessage": "{drink} wurde erfasst."
     },
     "undone": {
       "title": "Kauf zurückgenommen",
@@ -2204,6 +2506,7 @@
       "empty": "Im Katalog deiner Gruppe gibt es gerade kein Getränk mit Preis. Du kannst das Getränk aber scannen.",
       "noMatch": "Kein Getränk passt zu deiner Suche.",
       "priceHint": "Preise aus dem Katalog. Läuft gerade ein Event mit Selbstbedienung, gilt nach der Auswahl dessen Preis.",
+      "soldOut": "Ausverkauft",
       "retry": "Zurück zur Auswahl",
       "next": "Nächstes Getränk wählen"
     }
@@ -2362,6 +2665,24 @@
       "title": "Datenexport",
       "hint": "Alle Daten dieser Gruppe als JSON-Datei.",
       "button": "Daten exportieren"
+    },
+    "kind": {
+      "label": "Art der Gruppe",
+      "title": "Art der Gruppe",
+      "changeHint": "Bestimmt, welche Bereiche die Gruppe hat. Ein Wechsel löscht nichts: Guthaben, Buchungen, Katalog und Statistik bleiben gespeichert und sind nach einem Wechsel zurück wieder da.",
+      "changed": "Die Art der Gruppe ist geändert.",
+      "full": {
+        "title": "Mit Guthaben",
+        "desc": "Alles: Events, Chat, Moments, Getränke, Strichliste, Guthaben, Bezahlen, Runden und Statistik."
+      },
+      "noCredit": {
+        "title": "Ohne Guthaben",
+        "desc": "Alles außer Guthaben, Bezahlen und Runden. Getränke werden weiter erfasst (Strichliste, Scannen) und zählen in der Statistik."
+      },
+      "light": {
+        "title": "Light",
+        "desc": "Nur Chat, Events und Moments. Ohne Getränke, Strichliste, Guthaben und Statistik."
+      }
     }
   },
   "legal": {
@@ -2453,5 +2774,99 @@
       "displayOnly": "Nur Anzeige",
       "overviewHint": "Eine Runde gibt jede Person in der App am eigenen Handy aus und zahlt mit ihrem eigenen Guthaben. Am Terminal wird nichts ausgegeben. Wer eingeladen ist, bekommt wie gewohnt einen Strich, er geht dann auf die Runde."
     }
+  },
+  "emoji": {
+    "title": "Emoji auswählen",
+    "search": "Emoji suchen (englisch, z. B. beer)",
+    "results": "Suchergebnisse",
+    "none": "Kein Emoji gefunden",
+    "open": "Emoji einfügen",
+    "more": "Weitere Emojis",
+    "groups": {
+      "recent": "Zuletzt verwendet",
+      "smileys_emotion": "Smileys und Gefühle",
+      "people_body": "Menschen und Körper",
+      "animals_nature": "Tiere und Natur",
+      "food_drink": "Essen und Trinken",
+      "travel_places": "Reisen und Orte",
+      "activities": "Aktivitäten",
+      "objects": "Gegenstände",
+      "symbols": "Symbole",
+      "flags": "Flaggen",
+      "component": "Bausteine"
+    }
+  },
+  "moderation": {
+    "action": {
+      "report": "Melden",
+      "reportOrBlock": "Melden oder blockieren"
+    },
+    "reason": {
+      "spam": "Spam oder Werbung",
+      "harassment": "Belästigung oder Beleidigung",
+      "inappropriate": "Unangemessener Inhalt",
+      "other": "Etwas anderes"
+    },
+    "target": {
+      "chat_message": "Chatnachricht",
+      "moment": "Moment",
+      "moment_response": "Antwort auf einen Moment",
+      "direct_message": "Direktnachricht"
+    },
+    "dialog": {
+      "title": "Melden oder blockieren",
+      "about": "Es geht um einen Inhalt von {name}.",
+      "reason": "Warum meldest du das?",
+      "note": "Notiz (optional)",
+      "alsoBlock": "{name} zusätzlich blockieren",
+      "person": "die Person",
+      "blockHint": "Blockierte Personen siehst du nicht mehr in Chats und Moments, und ihr könnt euch keine Direktnachrichten schreiben. Die Person erfährt davon nichts. Aufheben kannst du das im Profil.",
+      "toGroup": "Die Meldung geht an die Verwaltung der Gruppe. Dein Name ist für sie sichtbar.",
+      "toPlatform": "Die Meldung geht an die Administration der Anwendung. Dein Name ist für sie sichtbar.",
+      "onlyBlock": "Nur blockieren",
+      "send": "Melden",
+      "sending": "Wird gesendet …"
+    },
+    "notice": {
+      "reported": "Danke, die Meldung ist eingegangen.",
+      "blocked": "{name} ist blockiert.",
+      "reportedAndBlocked": "Danke, die Meldung ist eingegangen und {name} ist blockiert."
+    },
+    "blocked": {
+      "title": "Blockierte Personen",
+      "hint": "Von diesen Personen siehst du keine Nachrichten, Moments und Antworten mehr. Direktnachrichten sind in beide Richtungen gesperrt.",
+      "empty": "Du hast niemanden blockiert.",
+      "since": "seit {date}",
+      "unblock": "Aufheben"
+    },
+    "reports": {
+      "back": "Zurück",
+      "eyebrow": "Moderation",
+      "title": {
+        "group": "Meldungen der Gruppe",
+        "platform": "Meldungen zu Direktnachrichten"
+      },
+      "intro": {
+        "group": "Gemeldete Chatnachrichten, Moments und Antworten aus dieser Gruppe. Entferne den Inhalt oder schließe die Meldung ohne Folgen.",
+        "platform": "Gemeldete Direktnachrichten aus allen Gruppen. Entferne die Nachricht oder schließe die Meldung ohne Folgen."
+      },
+      "showResolved": "Erledigte Meldungen zeigen",
+      "empty": "Keine Meldungen.",
+      "byline": "Gemeldet von {reporter}, Inhalt von {author}",
+      "unknown": "unbekannt",
+      "contentGone": "Der Inhalt ist nicht mehr vorhanden.",
+      "note": "Notiz: {note}",
+      "dismiss": "Ohne Folgen schließen",
+      "remove": "Inhalt entfernen",
+      "resolved": {
+        "removed": "Inhalt entfernt von {name} am {date}",
+        "dismissed": "Ohne Folgen geschlossen von {name} am {date}"
+      }
+    },
+    "board": {
+      "title": "Meldungen",
+      "desc": "Gemeldete Inhalte prüfen und entfernen"
+    },
+    "platformLink": "Meldungen zu Direktnachrichten bearbeiten"
   }
 }

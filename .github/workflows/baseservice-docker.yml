@@ -4,7 +4,8 @@ name: baseservice CI/CD
 # wird nur ausgefuehrt, wenn sich etwas im Ordner `baseservice/` oder an
 # diesem Workflow selbst geaendert hat (siehe `paths`-Filter).
 #
-# Bei jedem Pull Request und Push:
+# Bei Push auf develop, qs und main und bei Pull Requests develop -> qs und
+# qs -> main:
 #   1. Tests ausfuehren
 #   2. Docker-Image bauen und mit Trivy auf bekannte Schwachstellen pruefen
 #      (behebbare HIGH/CRITICAL-Funde lassen den Lauf fehlschlagen)
@@ -28,7 +29,6 @@ on:
   workflow_dispatch:
   pull_request:
     branches:
-      - develop
       - main
       - qs
     paths:
@@ -52,6 +52,15 @@ env:
 jobs:
   test:
     name: Tests ausfuehren
+    # Nur fuer main, qs und develop und fuer Pull Requests develop -> qs und
+    # qs -> main aus diesem Repository (siehe docs/betrieb/branches-und-ci.md).
+    if: >-
+      (github.event_name != 'pull_request'
+        && contains(fromJSON('["main", "qs", "develop"]'), github.ref_name))
+      || (github.event_name == 'pull_request'
+        && github.event.pull_request.head.repo.full_name == github.repository
+        && ((github.base_ref == 'qs' && github.head_ref == 'develop')
+          || (github.base_ref == 'main' && github.head_ref == 'qs')))
     runs-on: ubuntu-24.04
 
     steps:
@@ -59,7 +68,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: JDK 25 einrichten
-        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: 'temurin'
           java-version: '25'
@@ -88,6 +97,10 @@ jobs:
       - name: Docker Buildx einrichten
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
+      - name: Tagesdatum fuer frische Systempakete
+        id: stand
+        run: echo "datum=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+
       - name: Image fuer den Scan bauen
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -95,6 +108,8 @@ jobs:
           file: baseservice/Dockerfile
           load: true
           tags: baseservice:scan
+          build-args: |
+            PAKETE_STAND=${{ steps.stand.outputs.datum }}
           cache-from: type=gha,scope=baseservice
           cache-to: type=gha,scope=baseservice,mode=max
 
@@ -133,11 +148,15 @@ jobs:
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: An GitHub Container Registry anmelden
-        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tagesdatum fuer frische Systempakete
+        id: stand
+        run: echo "datum=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
 
       - name: Multi-Arch-Image nach GitHub Packages pushen
         id: build
@@ -149,6 +168,8 @@ jobs:
           push: true
           provenance: true
           sbom: true
+          build-args: |
+            PAKETE_STAND=${{ steps.stand.outputs.datum }}
           cache-from: type=gha,scope=baseservice
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}

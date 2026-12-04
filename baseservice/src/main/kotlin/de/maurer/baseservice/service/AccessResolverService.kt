@@ -1,6 +1,8 @@
 package de.maurer.baseservice.service
 
 import de.maurer.baseservice.domain.EventGuestEntity
+import de.maurer.baseservice.domain.GroupFeature
+import de.maurer.baseservice.domain.GroupKind
 import de.maurer.baseservice.dto.AccessCheckRequest
 import de.maurer.baseservice.dto.AccessCheckResponse
 import de.maurer.baseservice.dto.AccessDecisionDto
@@ -73,11 +75,13 @@ class AccessResolverService(
                 name = it.stammtischName,
                 roles = it.roles,
                 boardRole = it.boardRole,
-                imageVersion = it.imageVersion
+                imageVersion = it.imageVersion,
+                kind = it.kind.name
             )
         }
         val stammtischId = TenantContext.stammtischId()
         val current = stammtischId?.let { id -> memberships.firstOrNull { it.id == id.toString() } }
+        val kind = stammtischId?.let { access.kindOf(it) } ?: GroupKind.DEFAULT
 
         if (current == null) {
             return AccessDecisionDto(
@@ -110,9 +114,11 @@ class AccessResolverService(
             permissions = permissions,
             eventScopes = eventScopes,
             ownedEvents = ownedEvents,
-            allowedAppContexts = computeAllowedAppContexts(permissions, eventScopes, ownedEvents),
+            allowedAppContexts = computeAllowedAppContexts(permissions, eventScopes, ownedEvents, kind),
             stammtischId = current.id,
             stammtischName = current.name,
+            groupKind = kind.name,
+            groupFeatures = kind.features.map { it.name }.toSet(),
             platformAdmin = principal.platformAdmin,
             memberships = memberships
         )
@@ -365,7 +371,8 @@ class AccessResolverService(
     private fun computeAllowedAppContexts(
         permissions: Set<String>,
         eventScopes: Set<String>,
-        ownedEvents: Set<String>
+        ownedEvents: Set<String>,
+        kind: GroupKind = GroupKind.DEFAULT
     ): Set<String> {
         val contexts = mutableSetOf<String>()
         val eventManager = permissions.contains(Permission.EVENT_MANAGE)
@@ -374,7 +381,10 @@ class AccessResolverService(
         if (eventManager || eventScopes.isNotEmpty()) contexts.add(AppContext.EVENT)
         if (eventManager || ownedEvents.isNotEmpty()) contexts.add(AppContext.EVENT_OWNER)
         if (permissions.any { it in BOARD_AREA_PERMISSIONS }) contexts.add(AppContext.BOARD_GENERAL)
-        if (permissions.contains(Permission.LEDGER_READ) || permissions.contains(Permission.LEDGER_CORRECT)) {
+        // Die Kasse bucht Guthaben; Gruppen ohne Guthaben haben sie nicht.
+        if (kind.has(GroupFeature.credit) &&
+            (permissions.contains(Permission.LEDGER_READ) || permissions.contains(Permission.LEDGER_CORRECT))
+        ) {
             contexts.add(AppContext.BOARD_TREASURY)
         }
         if (permissions.contains(Permission.NOTIFICATIONS_BROADCAST)) contexts.add(AppContext.BOARD_COMMUNICATIONS)

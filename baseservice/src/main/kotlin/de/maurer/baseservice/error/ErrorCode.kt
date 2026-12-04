@@ -25,6 +25,7 @@ object ErrorCode {
     const val DRINK_NOT_IN_EVENT = "drink_not_in_event"
     const val CREDIT_PURCHASE_AT_EVENT = "credit_purchase_at_event"
     const val NO_CATALOG_PRICE = "no_catalog_price"
+    const val DRINK_OUT_OF_STOCK = "drink_out_of_stock"
     const val STATISTICS_DISABLED = "statistics_disabled"
     const val INVALID_REQUEST = "invalid_request"
     const val VALIDATION_FAILED = "validation_failed"
@@ -38,7 +39,10 @@ object ErrorCode {
     const val VIDEO_TOO_LONG = "video_too_long"
     const val STAMMTISCH_REQUIRED = "stammtisch_required"
     const val STAMMTISCH_ACCESS_DENIED = "stammtisch_access_denied"
+    /** Die Gruppenart hat diesen Bereich nicht (z. B. Guthaben in einer Gruppe ohne Guthaben). */
+    const val GROUP_FEATURE_DISABLED = "group_feature_disabled"
     const val LAST_ROLE_MANAGER_PROTECTED = "last_role_manager_protected"
+    const val ACCOUNT_DELETION_BLOCKED = "account_deletion_blocked"
     const val STAMMTISCH_LIMIT = "stammtisch_limit"
     const val INTERNAL_ERROR = "internal_error"
 }

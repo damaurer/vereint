@@ -1,5 +1,6 @@
 package de.maurer.baseservice.tenancy
 
+import de.maurer.baseservice.domain.GroupKind
 import de.maurer.baseservice.repository.StammtischMemberRepository
 import de.maurer.baseservice.repository.StammtischRepository
 import de.maurer.baseservice.repository.StammtischRoleRepository
@@ -16,7 +17,9 @@ data class MembershipView(
     val permissions: Set<String>,
     val boardRole: String?,
     /** Version des Gruppenbilds, `null` ohne Bild. */
-    val imageVersion: Int? = null
+    val imageVersion: Int? = null,
+    /** Gruppenart; [permissions] ist bereits danach gefiltert. */
+    val kind: GroupKind = GroupKind.DEFAULT
 )
 
 /**
@@ -55,9 +58,12 @@ class StammtischMemberships(
                 stammtischId = stammtisch.id,
                 stammtischName = stammtisch.name,
                 roles = roles,
-                permissions = roles.flatMapTo(mutableSetOf()) { definitions[it].orEmpty() } + custom,
+                permissions = stammtisch.kind.effectivePermissions(
+                    roles.flatMapTo(mutableSetOf()) { definitions[it].orEmpty() } + custom
+                ),
                 boardRole = member.boardRole?.name,
-                imageVersion = stammtisch.imageVersion.takeIf { stammtisch.imageKey != null }
+                imageVersion = stammtisch.imageVersion.takeIf { stammtisch.imageKey != null },
+                kind = stammtisch.kind
             )
         }.sortedBy { it.stammtischName.lowercase() }
     }

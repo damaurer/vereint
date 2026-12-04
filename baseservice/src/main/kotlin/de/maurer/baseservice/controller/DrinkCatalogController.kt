@@ -4,6 +4,7 @@ import de.maurer.baseservice.dto.*
 import de.maurer.baseservice.security.AuthContext
 import de.maurer.baseservice.service.DrinkCatalogService
 import de.maurer.baseservice.service.DrinkLibraryService
+import de.maurer.baseservice.service.DrinkStockService
 import de.maurer.baseservice.support.Identifiers
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.*
 class DrinkCatalogController(
     private val drinkCatalogService: DrinkCatalogService,
     private val drinkLibraryService: DrinkLibraryService,
+    private val drinkStockService: DrinkStockService,
     private val authContext: AuthContext
 ) {
 
@@ -67,6 +69,20 @@ class DrinkCatalogController(
     ): ResponseEntity<DrinkDto> {
         val principal = authContext.getRequiredPrincipal()
         return ResponseEntity.ok(drinkCatalogService.updateDrink(drinkId(id), request, principal))
+    }
+
+    @PutMapping("/{id}/stock")
+    @Operation(
+        summary = "Bestand setzen",
+        description = "Setzt, wie viele Flaschen des Getränks in der Gruppe noch da sind; quantity = null zählt nicht mehr "
+            + "(unbegrenzt). Käufe ziehen ab, bei 0 ist das Getränk ausverkauft. Erfordert catalog.approve"
+    )
+    fun setStock(
+        @PathVariable id: String,
+        @RequestBody request: SetDrinkStockRequest
+    ): ResponseEntity<DrinkStockDto> {
+        val principal = authContext.getRequiredPrincipal()
+        return ResponseEntity.ok(drinkStockService.setStock(drinkId(id), request, principal))
     }
 
     @PostMapping("/{id}/approve")

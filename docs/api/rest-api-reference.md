@@ -34,6 +34,8 @@ Die Spalte „Berechtigung“ nennt die Permission, die der Fachservice in der g
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/v1/users/me` | Eigenes Profil (`UserProfileDto`) | Angemeldet |
 | `PUT` | `/api/v1/users/me` | Eigenes Profil ändern (`UpdateProfileRequest`) | Angemeldet |
+| `GET` | `/api/v1/users/me/deletion` | Vorschau der Kontolöschung (`AccountDeletionPreviewDto`) | Angemeldet |
+| `POST` | `/api/v1/users/me/deletion` | Eigenes Konto löschen (`{"confirm": true}`, Antwort `AccountDeletedDto`; `409 account_deletion_blocked`, solange man irgendwo letzte Verwaltung ist) | Angemeldet |
 | `GET` | `/api/v1/users` | Mitgliederliste mit Paging (`page`, `size`, `sort`) und Filtern `role`, `disabled`, `search` | `members.read` |
 | `GET` | `/api/v1/users/directory` | Aktive Mitglieder für Auswahllisten | Mitglied |
 | `GET` | `/api/v1/users/{id}` | Profil eines Mitglieds | eigenes Profil oder `members.manage` |
@@ -197,18 +199,24 @@ Fachlich: [Einladungslinks](../domains/member-invites.md).
 | `GET` | `/api/v1/events/{eventId}/chat/conversations/{conversationId}` | Einzelne Unterhaltung des Events | wie oben |
 | `GET` / `POST` | `/api/v1/events/{eventId}/chat/conversations/{conversationId}/messages` | Nachrichten dieser Unterhaltung | wie oben |
 | `GET` / `POST` | `/api/v1/events/{eventId}/chat/guest/messages` | Nachrichten als Gast lesen bzw. senden | Gast (`X-Guest-Token`) |
+| `GET` | `/api/v1/chats` | Alle eigenen Chats in einer Liste: Gruppen-, Event- und laufende Moment-Chats (24 h, mit `momentId`, `expiresAt`) aller eigenen Gruppen (mit `stammtischId`, `stammtischName`) und Direktnachrichten, neueste Nachricht zuerst; `lastMessage.mediaKind` (`image`/`video`) bei Fotos/Videos; ohne gewählte Gruppe | Angemeldet |
+| `GET` | `/api/v1/chats/unread-count` | Ungelesene Nachrichten über alle Chats dieser Liste | Angemeldet |
 | `GET` | `/api/v1/conversations` | Eigene Unterhaltungen der Gruppe (Gruppenchat, Event-Chats) | Mitglied |
 | `GET` | `/api/v1/conversations/unread-count` | Ungelesene Nachrichten der Gruppe plus aller Direktnachrichten | Mitglied |
 | `GET` | `/api/v1/conversations/club` | Gruppenchat | Mitglied |
 | `PUT` | `/api/v1/conversations/club/pin` | Infotafel im Gruppenchat setzen (`PinNoteRequest`) | `chat.moderate` oder `event.manage` |
-| `GET` / `POST` | `/api/v1/conversations/{conversationId}/messages` | Nachrichten lesen bzw. senden | Mitglied der Unterhaltung |
+| `GET` / `POST` | `/api/v1/conversations/{conversationId}/messages` | Nachrichten lesen bzw. senden; `SendMessageRequest.mediaIds` (bis 4) hängt hochgeladene Fotos/Videos an, Text ist dann freiwillig; Antwort mit `media` | Mitglied der Unterhaltung |
+| `POST` | `/api/v1/conversations/{conversationId}/media` | Foto (JPEG/PNG/GIF, 10 MB) oder Video (MP4/MOV, 60 s, 100 MB) als rohen Körper hochladen (`Content-Type`, `Content-Length`); `201` mit `ChatMediaDto`; bis zum Senden nur für den Eigentümer sichtbar, ungesendet nach 6 h gelöscht | Mitglied der Unterhaltung |
+| `GET` | `/api/v1/conversations/{conversationId}/media/{mediaId}/content` | Foto/Video entschlüsselt, mit HTTP-Range (`206`) | Mitglied der Unterhaltung |
 | `POST` | `/api/v1/conversations/{conversationId}/read` | Als gelesen markieren | Mitglied der Unterhaltung |
 | `POST` | `/api/v1/conversations/{conversationId}/typing` | „schreibt gerade…“ an die anderen Lesenden (`204`, höchstens alle 2 s je Person) | Mitglied der Unterhaltung |
 | `POST` | `/api/v1/conversations/{conversationId}/messages/{messageId}/reactions` | Reaktion setzen oder entfernen | Mitglied der Unterhaltung |
 | `GET` | `/api/v1/direct-conversations` | Eigene Direktnachrichten über alle Gruppen | Angemeldet |
 | `GET` | `/api/v1/direct-conversations/unread-count` | Ungelesene Direktnachrichten | Angemeldet |
 | `POST` | `/api/v1/direct-conversations` | Gespräch beginnen oder bestehendes liefern (`StartDirectConversationRequest`) | Freunde oder gemeinsame Gruppe |
-| `GET` / `POST` | `/api/v1/direct-conversations/{conversationId}/messages` | Nachrichten lesen bzw. senden (senden nur mit Freundschaft oder gemeinsamer Gruppe) | Beteiligte |
+| `GET` / `POST` | `/api/v1/direct-conversations/{conversationId}/messages` | Nachrichten lesen bzw. senden (senden nur mit Freundschaft oder gemeinsamer Gruppe); `mediaIds` wie oben | Beteiligte |
+| `POST` | `/api/v1/direct-conversations/{conversationId}/media` | Foto oder Video hochladen, Grenzen wie oben | Beteiligte mit Schreibrecht |
+| `GET` | `/api/v1/direct-conversations/{conversationId}/media/{mediaId}/content` | Foto/Video entschlüsselt, mit HTTP-Range | Beteiligte |
 | `POST` | `/api/v1/direct-conversations/{conversationId}/read` | Als gelesen markieren | Beteiligte |
 | `POST` | `/api/v1/direct-conversations/{conversationId}/typing` | „schreibt gerade…“ an das Gegenüber (`204`) | Beteiligte mit Schreibrecht |
 | `POST` | `/api/v1/direct-conversations/{conversationId}/messages/{messageId}/reactions` | Reaktion setzen oder entfernen | Beteiligte |
@@ -238,6 +246,24 @@ Gruppenübergreifend und ohne gewählte Gruppe, siehe [Kalender, Freunde und Dir
 | `POST` | `/api/v1/friends/requests` | Freundschaftsanfrage senden (`FriendRequestRequest`) | gemeinsame Gruppe |
 | `POST` | `/api/v1/friends/requests/{userId}/accept` | Anfrage annehmen | Angefragte Person |
 | `DELETE` | `/api/v1/friends/{userId}` | Anfrage ablehnen oder zurückziehen, Freundschaft beenden | Beteiligte |
+### 7b. Melden und Blockieren (`ModerationController`)
+Siehe [Melden und Blockieren](../domains/melden-und-blockieren.md). `/api/v1/blocks` läuft ohne gewählte Gruppe.
+
+| Methode | Pfad | Beschreibung | Berechtigung |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/blocks` | Eigene blockierte Personen (`BlockedUserDto`) | Angemeldet |
+| `PUT` | `/api/v1/blocks/{userId}` | Person blockieren; beendet eine Freundschaft | Person bekannt (gemeinsame Gruppe, Freundschaft oder Direktchat) |
+| `DELETE` | `/api/v1/blocks/{userId}` | Blockierung aufheben | Angemeldet |
+| `POST` | `/api/v1/conversations/{conversationId}/messages/{messageId}/report` | Chatnachricht melden (`CreateReportRequest`) | Chat lesbar, fremde Nachricht |
+| `POST` | `/api/v1/moments/{momentId}/report` | Moment melden | Moment sichtbar, fremder Moment |
+| `POST` | `/api/v1/moments/{momentId}/responses/{responseId}/report` | Antwort auf einen Moment melden | Moment sichtbar, fremde Antwort |
+| `POST` | `/api/v1/direct-conversations/{conversationId}/messages/{messageId}/report` | Direktnachricht melden | Teilnehmende, fremde Nachricht |
+| `GET` | `/api/v1/reports?all=` | Meldungen der Gruppe (`ReportDto`), mit `all=true` auch erledigte | `chat.moderate` oder `members.manage` |
+| `GET` | `/api/v1/reports/open-count` | Zahl offener Meldungen (`{ open }`, sonst 0) | Angemeldet |
+| `POST` | `/api/v1/reports/{reportId}/resolve` | Erledigen (`ResolveReportRequest`: `removed` oder `dismissed`) | `chat.moderate` oder `members.manage` |
+| `GET` | `/api/v1/platform/reports?all=` | Meldungen zu Direktnachrichten | Plattform-Admin |
+| `POST` | `/api/v1/platform/reports/{reportId}/resolve` | Meldung zu einer Direktnachricht erledigen | Plattform-Admin |
+
 ### 8. Bilder, Statistik & Audit-Logs (`ImageController`, `StatisticsController`, `AuditLogController`)
 | Methode | Pfad | Beschreibung | Berechtigung |
 | :--- | :--- | :--- | :--- |

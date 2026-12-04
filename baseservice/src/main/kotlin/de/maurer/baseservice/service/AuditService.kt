@@ -147,6 +147,21 @@ class AuditService(
         log.info("audit action={} actor={} target={} {}", action, actor?.id, kioskSessionId, details)
     }
 
+    /** Protokolliert, wenn Vorstand/Admin den Bestand eines Getränks setzt oder freigibt. */
+    fun recordDrinkStockChange(actor: UserEntity?, drinkId: UUID, details: String) {
+        auditLogRepository.save(
+            AuditLogEntity(
+                id = UUID.randomUUID(),
+                actor = actor,
+                action = ACTION_DRINK_STOCK_SET,
+                targetEntity = TARGET_DRINK,
+                targetId = drinkId.toString(),
+                details = details
+            )
+        )
+        log.info("audit action={} actor={} target={} {}", ACTION_DRINK_STOCK_SET, actor?.id, drinkId, details)
+    }
+
     /** Protokolliert Änderungen am Stammtisch selbst (Name, Rollen) und seine Anlage. */
     fun recordStammtischChange(actor: UserEntity?, action: String, targetId: UUID, details: String) {
         auditLogRepository.save(
@@ -173,10 +188,14 @@ class AuditService(
         const val TARGET_STAMMTISCH = "Stammtisch"
         const val ACTION_STAMMTISCH_CREATED = "STAMMTISCH_CREATED"
         const val ACTION_STAMMTISCH_RENAMED = "STAMMTISCH_RENAMED"
+        const val ACTION_STAMMTISCH_KIND_CHANGED = "STAMMTISCH_KIND_CHANGED"
         const val ACTION_STAMMTISCH_ROLE_CHANGED = "STAMMTISCH_ROLE_CHANGED"
         const val ACTION_STAMMTISCH_IMAGE_CHANGED = "STAMMTISCH_IMAGE_CHANGED"
         const val ACTION_STAMMTISCH_PLAN_CHANGED = "STAMMTISCH_PLAN_CHANGED"
         const val ACTION_MEMBER_LEFT = "MEMBER_LEFT"
+        const val ACTION_REPORT_CONTENT_REMOVED = "REPORT_CONTENT_REMOVED"
+        const val ACTION_REPORT_DISMISSED = "REPORT_DISMISSED"
+        const val ACTION_ACCOUNT_DELETED = "ACCOUNT_DELETED"
         const val ACTION_STATISTICS_SWITCHED = "STATISTICS_SWITCHED"
         const val ACTION_STATISTICS_DELETED = "STATISTICS_DELETED"
         const val ACTION_STATISTICS_DELETED_SELF = "STATISTICS_DELETED_SELF"
@@ -184,6 +203,8 @@ class AuditService(
         const val TARGET_NOTIFICATION = "Notification"
         const val TARGET_MOMENT = "Moment"
         const val TARGET_KIOSK = "Kiosk"
+        const val TARGET_DRINK = "Drink"
+        const val ACTION_DRINK_STOCK_SET = "DRINK_STOCK_SET"
         const val TARGET_MOMENT_CONFIG = "MomentConfig"
         const val ACTION_MOMENT_TYPE_SAVED = "MOMENT_TYPE_SAVED"
         const val ACTION_MOMENT_REACTION_SAVED = "MOMENT_REACTION_SAVED"

@@ -45,5 +45,13 @@
     <include file="db/changelog/changes/026-statistic-records.xml"/>
     <include file="db/changelog/changes/027-foreign-drinks.xml"/>
     <include file="db/changelog/changes/028-chat-receipts-and-outbox.xml"/>
+    <include file="db/changelog/changes/029-chat-media.xml"/>
+    <include file="db/changelog/changes/030-event-series.xml"/>
+    <include file="db/changelog/changes/031-account-deletion.xml"/>
+    <include file="db/changelog/changes/032-reports-and-blocks.xml"/>
+    <include file="db/changelog/changes/033-series-chat.xml"/>
+    <include file="db/changelog/changes/034-chat-rsvp-notes.xml"/>
+    <include file="db/changelog/changes/035-group-kinds.xml"/>
+    <include file="db/changelog/changes/036-drink-stock.xml"/>
 
 </databaseChangeLog>

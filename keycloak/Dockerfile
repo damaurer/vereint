@@ -5,7 +5,7 @@
 # mit `start --optimized` schnell und ohne Schreibzugriff auf das Image startet.
 # Dieselbe Version wie in `docker-compose.yml`, weil das Theme auf den
 # FTL-Vorlagen dieser Version basiert (siehe keycloak/README.md).
-ARG KEYCLOAK_IMAGE=quay.io/keycloak/keycloak:26.8.1
+ARG KEYCLOAK_IMAGE=quay.io/keycloak/keycloak:26.8.2-3
 
 # Der Build laeuft nativ auf der Plattform des Runners; das Ergebnis (Jars und
 # Konfiguration) ist plattformunabhaengig.

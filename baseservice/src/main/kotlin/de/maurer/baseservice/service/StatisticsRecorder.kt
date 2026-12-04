@@ -109,7 +109,7 @@ class StatisticsRecorder(
 
     private fun decision(actor: UserEntity?, event: EventEntity?): Decision {
         val stammtischId = TenantContext.stammtischId() ?: return Decision.GROUP_DISABLED
-        val groupEnabled = stammtischRepository.findById(stammtischId).map { it.statisticsEnabled }.orElse(false)
+        val groupEnabled = stammtischRepository.findById(stammtischId).map { it.recordsStatistics }.orElse(false)
         // Aktueller Stand aus der Datenbank: es zählt die Einstellung zum Zeitpunkt der Erfassung.
         val userEnabled = actor?.let { user -> userRepository.findById(user.id).map { it.statisticsEnabled }.orElse(true) }
         val eventEnabled = event?.let { e -> eventRepository.findById(e.id).map { it.statisticsEnabled }.orElse(true) }

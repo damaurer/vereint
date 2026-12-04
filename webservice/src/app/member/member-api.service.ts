@@ -2,6 +2,10 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClient } from '../api/api-client.service';
 import type {
+  AccountDeleted,
+  AccountDeletionPreview,
+  RecurrencePayload,
+  RecurrencePreview,
   ChatMessageDto,
   ConversationSummary,
   CreateEventPayload,
@@ -20,6 +24,7 @@ import type {
   MomentSessionDto,
   MomentSummaryDto,
   MomentTypeDto,
+  MomentWorldMapPinDto,
   PurchasePreview,
   PurchasableDrink,
   DrinkRef,
@@ -53,6 +58,16 @@ export class MemberApiService {
     return this.api.put<MemberProfile>('/users/me', payload);
   }
 
+  /** Vorschau der Kontolöschung (`GET /api/v1/users/me/deletion`). */
+  previewAccountDeletion(): Observable<AccountDeletionPreview> {
+    return this.api.get<AccountDeletionPreview>('/users/me/deletion');
+  }
+
+  /** Löscht das eigene Konto endgültig (`POST /api/v1/users/me/deletion`). */
+  deleteAccount(): Observable<AccountDeleted> {
+    return this.api.post<AccountDeleted>('/users/me/deletion', { confirm: true });
+  }
+
   /** Für das Mitglied sichtbare Events (`GET /api/v1/events`). */
   listEvents(): Observable<EventSummary[]> {
     return this.api.get<EventSummary[]>('/events');
@@ -71,6 +86,11 @@ export class MemberApiService {
   /** Legt ein Event an (`POST /api/v1/events`); jedes Mitglied darf das. */
   createEvent(payload: CreateEventPayload): Observable<EventDetail> {
     return this.api.post<EventDetail>('/events', payload);
+  }
+
+  /** Nächste Termine einer Wiederholung (`POST /api/v1/events/recurrence-preview`). */
+  previewRecurrence(startsAt: string, recurrence: RecurrencePayload, limit = 8): Observable<RecurrencePreview> {
+    return this.api.post<RecurrencePreview>('/events/recurrence-preview', { startsAt, recurrence, limit });
   }
 
   /** Eigene Antwort auf eine Einladung (`PUT /api/v1/events/{id}/rsvp`). */
@@ -217,6 +237,11 @@ export class MemberApiService {
   /** GeoJSON Map FeatureCollection für Kartenansicht (`GET /api/v1/moments/{momentId}/map`). */
   getMomentMapGeoJson(momentId: string): Observable<MomentMapGeoJsonDto> {
     return this.api.get<MomentMapGeoJsonDto>(`/moments/${encodeURIComponent(momentId)}/map`);
+  }
+
+  /** Weltkarte: ein Pin je sichtbarem Moment mit Standort; mit `eventId` nur die eines Events (`GET /api/v1/moments/map`). */
+  getMomentsWorldMap(eventId?: string | null): Observable<MomentWorldMapPinDto[]> {
+    return this.api.get<MomentWorldMapPinDto[]>(`/moments/map${eventQuery(eventId)}`);
   }
 
   /** Schließt einen aktiven Moment ab (`POST /api/v1/moments/{momentId}/complete`). */

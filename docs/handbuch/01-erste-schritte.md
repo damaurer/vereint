@@ -44,13 +44,13 @@ Du bist sofort Mitglied und landest auf der Startseite der neuen Gruppe. Dein Ko
 
 Weitere Möglichkeiten auf dieser Seite:
 
-- **Angemeldet bleiben**: Du musst dich auf diesem Gerät nicht jedes Mal neu anmelden. Nur auf deinem eigenen Gerät anhaken.
+- Ein Häkchen „Angemeldet bleiben“ brauchst du nicht: Vereint hält dich auf jedem Gerät angemeldet, solange du die App mindestens einmal in 30 Tagen öffnest.
 - Einen Link „Passwort vergessen?“ gibt es nicht, weil Vereint keine E-Mails verschickt. Hast du dein Passwort vergessen, melde dich beim Admin deiner Gruppe. Ein neues, vorläufiges Passwort setzt, wer Zugang zur Keycloak-Verwaltung hat (meist der Betreiber von Vereint); du änderst es beim nächsten Anmelden.
 - Oben kannst du die Sprache der Anmeldeseite wählen.
 
 Nach der Anmeldung landest du auf der Startseite. Bist du in mehreren Gruppen, wählst du vorher eine aus (siehe [Gruppe wählen und wechseln](#gruppe-wählen-und-wechseln)).
 
-**Neue Fassung der AGB**: Hast du der aktuellen Fassung der AGB noch nicht zugestimmt (etwa weil dein Konto vom Admin angelegt wurde oder die AGB geändert wurden), zeigt Vereint nach der Anmeldung zuerst die Seite **Bitte stimme den AGB zu**. Dort liest du mit **AGB lesen** den vollen Text und tippst **Zustimmen**; danach geht es weiter wie gewohnt. Bis dahin sind nur Abmelden, Impressum und AGB erreichbar. Mit **Nicht zustimmen und abmelden** meldest du dich ab; dein Konto löscht der Betreiber auf Wunsch, die Adresse steht auf der Seite.
+**Neue Fassung der AGB**: Hast du der aktuellen Fassung der AGB noch nicht zugestimmt (etwa weil dein Konto vom Admin angelegt wurde oder die AGB geändert wurden), zeigt Vereint nach der Anmeldung zuerst die Seite **Bitte stimme den AGB zu**. Dort liest du mit **AGB lesen** den vollen Text und tippst **Zustimmen**; danach geht es weiter wie gewohnt. Bis dahin sind nur Abmelden, Impressum und AGB erreichbar. Mit **Nicht zustimmen und abmelden** meldest du dich ab; löschen kannst du dein Konto danach selbst unter **Profil → Konto löschen** oder per E-Mail an den Betreiber, die Adresse steht auf der Seite.
 
 Unter der Anmeldung steht außerdem „Noch keine Gruppe? **Eigene Gruppe eröffnen**“ (siehe [Eine eigene Gruppe eröffnen](#eine-eigene-gruppe-eröffnen)). Ganz unten führen **Impressum** und **AGB** zu den Rechtstexten.
 
@@ -62,9 +62,9 @@ Unter der Anmeldung steht außerdem „Noch keine Gruppe? **Eigene Gruppe eröff
 
 Die Startseite zeigt auf einen Blick:
 
-- dein **Guthaben** mit **Bezahlen** (Getränk scannen) und dem Link zum **Kontoauszug**,
+- dein **Guthaben** mit **Buchen** (Getränk scannen) und dem Link zum **Kontoauszug**,
 - deinen **nächsten Termin** mit Zu- oder Absage; ein Tipp auf die Karte öffnet das Event,
-- wie viele **Events** und **Buchungen** du hast.
+- wie viele **Events** und **Buchungen** du hast; ein Tipp darauf öffnet die Events bzw. dein Guthaben mit allen Buchungen.
 
 Die **Glocke** oben rechts führt zu deinen Mitteilungen. Die rote Zahl zeigt, wie viele davon noch ungelesen sind. Auch am Reiter **Chat** zeigt eine rote Zahl ungelesene Nachrichten.
 
@@ -76,14 +76,14 @@ Die **Glocke** oben rechts führt zu deinen Mitteilungen. Die rote Zahl zeigt, w
 
 **Am Handy** steht unten eine Leiste mit den vier wichtigsten Bereichen: **Start**, **Events**, **Chat** und **Guthaben**. Alles andere findest du unter **Mehr**, sortiert nach:
 
-- **Gruppe**: Moments, Direktnachrichten, Statistik
-- **Mein Konto**: Kalender, Freunde, Bezahlen, Käufe, Meine Statistik, Mitteilungen, Profil, Gruppeneinstellungen
+- **Gruppe**: Moments, Statistik
+- **Mein Konto**: Kalender, Freunde, Buchen, Käufe, Meine Statistik, Mitteilungen, Profil, Gruppeneinstellungen
 - **Theke**: Getränkekatalog, Getränkelisten, Thekenterminal
 - **Verwaltung**: nur für Vorstand und Administration (dort stehen dann auch die Gruppeneinstellungen)
 
 Auf Unterseiten wie „Event verwalten“ oder „Kasse & Finanzen“ führt der **Pfeil** oben links zurück.
 
-Ganz unten im Mehr-Menü meldest du dich mit **Abmelden** ab. Darunter stehen **Impressum** und **AGB**.
+Vereint hält dich angemeldet, solange du die App mindestens einmal in 30 Tagen öffnest; spätestens nach einem Jahr fragt die Anmeldung einmal neu. Ganz unten im Mehr-Menü meldest du dich mit **Abmelden** ab, auf einem fremden Gerät immer. Darunter stehen **Impressum** und **AGB**.
 
 Das Mehr-Menü schließt du, indem du es mit dem Finger nach unten wischst, daneben tippst oder einen Eintrag wählst. Fenster wie „Mitglied einladen“ füllen am Handy den ganzen Bildschirm; oben rechts schließt sie das **×**.
 
@@ -120,6 +120,7 @@ Jede Person kann selbst eine Gruppe gründen und ist dann ihr Admin. Den Weg dor
 In beiden Fällen gilt:
 
 - Vereint ist kostenlos, ohne Grenzen für Mitglieder oder Speicher.
+- Unter **Art der Gruppe** wählst du **Mit Guthaben** (alles), **Ohne Guthaben** (alles außer Guthaben und Bezahlen, Getränke werden nur erfasst) oder **Light** (nur Chat, Events und Moments). Ändern lässt sich das später in den [Gruppeneinstellungen](04-administration.md#gruppeneinstellungen).
 - Nach der Anmeldung landest du in den **Gruppeneinstellungen**. Mitglieder lädst du per Einladungslink ein (siehe [Neue Mitglieder einladen](04-administration.md#neue-mitglieder-einladen)).
 - Pro Person sind höchstens drei eigene Gruppen möglich.
 - Hat der Betreiber das Eröffnen abgeschaltet, meldet Vereint „Die Registrierung ist gerade nicht möglich“. In eine bestehende Gruppe kommst du dann weiter per Einladungslink.
@@ -134,8 +135,19 @@ Unter **Mehr → Profil** siehst du deine Kontodaten und deine Rollen.
 - **Darstellung**: **System** folgt der Einstellung deines Geräts, **Hell** und **Dunkel** legen das Aussehen fest.
 - **Sprache**: **Deutsch** oder **English**. Die Wahl gilt sofort für die ganze App und auch für die Anmeldeseite. Hast du nichts gewählt, nimmt Vereint die Sprache deines Browsers.
 - **Sicherheit**: **Zwei-Faktor-Anmeldung einrichten** öffnet die Kontoverwaltung. Dort hinterlegst du eine Authenticator-App (z. B. Google Authenticator); danach fragt die Anmeldung nach Passwort und einem 6-stelligen Code. Das ist freiwillig, für Vorstand und Administration aber empfohlen.
+- **Konto löschen**: Ganz unten im Profil. Vereint zeigt vorher, in welchen Gruppen deine Mitgliedschaft endet, ob du noch Guthaben hast und ob eine Gruppe archiviert wird, weil sonst niemand mehr drin ist. Bist du in einer Gruppe die letzte Person mit Verwaltungsrechten, gib diese Rechte erst an ein anderes Mitglied weiter. Zum Bestätigen tippst du **LÖSCHEN** ein. Gelöscht werden deine Nachrichten mit Fotos und Videos, Direktchats, Moments, Freundschaften, Mitteilungen, Statistikdaten und dein Login. Buchungen und das Protokoll der Gruppe bleiben für die Kasse erhalten und zeigen nur noch „Gelöschtes Konto“. Das Löschen lässt sich nicht rückgängig machen.
 
 <br clear="right">
+
+## Vereint einrichten (beim ersten Öffnen)
+
+Öffnest du Vereint nach der Anmeldung zum ersten Mal auf einem Gerät, erscheint **Vereint einrichten**:
+
+- **Auf den Home-Bildschirm legen**: Vereint gehört auf den Home-Bildschirm. Nur dort startet es wie eine App und kann zuverlässig Mitteilungen schicken; auf iPhone und iPad gibt es Mitteilungen nur so. Je nach Gerät steht dort ein Knopf **Installieren** oder eine kurze Anleitung (siehe unten).
+- **Mitteilungen**, **Kamera** (Strichcode beim Buchen scannen) und **Standort** (nur wenn du bei einem Moment deinen Ort teilst): Tippe bei allem, was du nutzen möchtest, auf **Erlauben** und bestätige die Frage deines Handys.
+- **Später** bzw. **Fertig** schließt den Dialog.
+
+Was du hier nicht erlaubst, fragt Vereint beim Start nicht noch einmal. Erst wenn du die Funktion benutzt, zum Beispiel den Scanner öffnest, fragt dein Handy erneut. Mitteilungen schaltest du jederzeit im Profil ein. Auf dem iPhone erscheint der Dialog nach der Installation noch einmal in der App, weil Mitteilungen erst dort gehen. Im Kiosk-Modus des Thekenterminals erscheint er nie.
 
 ## Vereint als App auf dem Handy
 
