@@ -220,6 +220,18 @@ interface DrinkCatalogRepository : JpaRepository<DrinkCatalogEntity, UUID> {
     fun findByTallyCategoryId(tallyCategoryId: UUID): List<DrinkCatalogEntity>
 }
 
+/** Getränkebestand der Gruppe; ohne Zeile ist ein Getränk unbegrenzt. */
+@Repository
+interface DrinkStockRepository : JpaRepository<DrinkStockEntity, UUID> {
+    fun findByDrinkId(drinkId: UUID): Optional<DrinkStockEntity>
+    fun findByDrinkIdIn(drinkIds: Collection<UUID>): List<DrinkStockEntity>
+
+    /** Sperrt den Bestand, damit parallele Käufe nicht dieselbe letzte Flasche buchen. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from DrinkStockEntity s where s.drinkId = :drinkId")
+    fun lockByDrinkId(@Param("drinkId") drinkId: UUID): Optional<DrinkStockEntity>
+}
+
 /** Runden im Event (Issue #81). */
 @Repository
 interface RoundRepository : JpaRepository<RoundEntity, UUID> {

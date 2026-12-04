@@ -67,6 +67,9 @@ type CatalogTab = 'drinks' | 'food';
               <a class="btn-secondary-sm catalog-library-link" routerLink="/catalog/categories">
                 {{ 'catalog.tally.open' | t }}
               </a>
+              <a class="btn-secondary-sm catalog-library-link" routerLink="/catalog/stock">
+                {{ 'catalog.stock.open' | t }}
+              </a>
             }
             <button
               type="button"
@@ -174,6 +177,11 @@ type CatalogTab = 'drinks' | 'food';
                         <span class="catalog-card-category">{{
                           drink.category || ('catalog.card.generalCategory' | t)
                         }}</span>
+                        @if (drink.stock === 0) {
+                          <span class="catalog-stock is-out">{{ 'catalog.stock.soldOut' | t }}</span>
+                        } @else if (drink.stock !== null && drink.stock !== undefined) {
+                          <span class="catalog-stock">{{ 'catalog.stock.left' | t: { count: drink.stock } }}</span>
+                        }
                       </span>
                       <span class="catalog-item-side">
                         <span class="price-val">{{
@@ -794,6 +802,14 @@ type CatalogTab = 'drinks' | 'food';
       .catalog-card-category {
         font-size: 0.85rem;
         color: var(--color-text-muted);
+      }
+      .catalog-stock {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--color-text-muted);
+      }
+      .catalog-stock.is-out {
+        color: var(--color-danger);
       }
       .price-val {
         font-weight: 700;

@@ -169,7 +169,8 @@ class LedgerServiceTest {
                 eventParticipantRepository,
                 eventDrinkRepository,
                 mock(de.maurer.baseservice.repository.DrinkCatalogRepository::class.java)
-            )
+            ),
+            mock(de.maurer.baseservice.service.DrinkStockService::class.java)
         )
         `when`(userRoleRepository.findByIdUserId(any(UUID::class.java) ?: adminId)).thenReturn(emptyList())
         `when`(idempotencyRecordRepository.findByScopeAndIdempotencyKey(anyString(), anyString()))

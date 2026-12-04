@@ -376,6 +376,20 @@ export const routes: Routes = [
     loadComponent: () => import('./catalog/tally-categories.component').then((m) => m.TallyCategoriesComponent),
   },
   {
+    // Getränkebestand: wie viele Flaschen je Getränk noch da sind (Katalogpflege).
+    path: 'catalog/stock',
+    canActivate: [authGuard, permissionGuard, groupFeatureGuard],
+    data: {
+      groupFeature: 'drinks',
+      back: '/catalog',
+      title: 'routes.drinkStock.title',
+      description: 'routes.drinkStock.description',
+      access: 'routes.access.protected',
+      permissions: ['catalog.approve'],
+    },
+    loadComponent: () => import('./catalog/drink-stock.component').then((m) => m.DrinkStockComponent),
+  },
+  {
     // Übergreifende Getränkedatenbank: Getränke in den eigenen Katalog übernehmen.
     path: 'catalog/library',
     canActivate: [authGuard, groupFeatureGuard],

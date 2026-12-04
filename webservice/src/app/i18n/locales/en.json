@@ -618,6 +618,10 @@
       "title": "Tally categories",
       "description": "Set the columns of the tally sheet and their price per mark."
     },
+    "drinkStock": {
+      "title": "Drink stock",
+      "description": "Set how many bottles of each drink are left."
+    },
     "roundGive": {
       "title": "Buy a round",
       "description": "Buy a round or the whole evening from your own balance."
@@ -1220,6 +1224,24 @@
       "shared": "This drink is linked to the drinks database.",
       "sharedInfo": "“{name}” is now in the drinks database (without price)."
     },
+    "stock": {
+      "open": "Stock",
+      "eyebrow": "Catalogue",
+      "title": "Drink stock",
+      "intro": "Enter how many bottles of a drink are left. Every booking takes one, every undo puts it back. At 0 the drink is sold out and can no longer be booked. Leave empty to not count it: it can be booked without limit.",
+      "search": "Search drink",
+      "quantity": "Bottles",
+      "unlimited": "Unlimited",
+      "save": "Save",
+      "stopCounting": "Stop counting",
+      "soldOut": "Sold out",
+      "left": "{count} bottles left",
+      "saved": "Stock for {name} saved.",
+      "invalid": "Enter a whole number from 0 or leave the field empty.",
+      "loadError": "Could not load stock.",
+      "empty": "There are no approved drinks in the catalogue yet.",
+      "noMatch": "No drink matches the search."
+    },
     "tally": {
       "open": "Tally categories",
       "field": "Tally category",
@@ -1338,7 +1360,8 @@
     "messages": {
       "undoNotPossible": "Only marks from this session can be undone here. The board corrects older bookings.",
       "undone": "Mark undone.",
-      "noDrinksInCategory": "No drink of {name} is available at this event."
+      "noDrinksInCategory": "No drink of {name} is available at this event.",
+      "soldOut": "{name} is sold out."
     },
     "fallback": {
       "member": "Member",
@@ -1360,7 +1383,9 @@
       "categoryTitle": "{name}: which drink?",
       "otherTitle": "Other: what is being booked?",
       "forMember": "Mark for {name}",
-      "empty": "Nothing is available for this cell at the event."
+      "empty": "Nothing is available for this cell at the event.",
+      "soldOut": "Sold out",
+      "stockLeft": "{count} left"
     }
   },
   "admin": {
@@ -2514,6 +2539,7 @@
       "empty": "Your group's catalogue has no drink with a price right now. You can still scan the drink.",
       "noMatch": "No drink matches your search.",
       "priceHint": "Catalogue prices. If a self-service event is running, its price applies after you pick.",
+      "soldOut": "Sold out",
       "retry": "Back to the list",
       "next": "Pick next drink"
     }

@@ -133,7 +133,8 @@ class TabletRecorderServiceTest {
             ledgerService,
             ledgerEntryRepository,
             tallyCategoryRepository,
-            roundService
+            roundService,
+            org.mockito.Mockito.mock(de.maurer.baseservice.service.DrinkStockService::class.java)
         )
     }
 

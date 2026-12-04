@@ -327,6 +327,8 @@ export interface PurchasableDrink {
   unitPrice: string;
   currency: string;
   volumeMl?: number | null;
+  /** Flaschen auf Lager; `null`/fehlt = unbegrenzt, `0` = ausverkauft. */
+  stock?: number | null;
 }
 
 /** Welches Getränk: gescannter Strichcode (Text) oder aus dem Katalog gewählt (`drinkId`). */
@@ -444,6 +446,8 @@ export interface TabletPurchasePayload {
 export interface TabletBoardDrink {
   eventDrinkId: string;
   drinkName: string;
+  /** Flaschen auf Lager; `null`/fehlt = unbegrenzt, `0` = ausverkauft. */
+  stock?: number | null;
 }
 
 /** Spalte der Strichliste: Strich-Kategorie mit Preis je Strich. */

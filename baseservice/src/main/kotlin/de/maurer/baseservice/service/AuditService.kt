@@ -147,6 +147,21 @@ class AuditService(
         log.info("audit action={} actor={} target={} {}", action, actor?.id, kioskSessionId, details)
     }
 
+    /** Protokolliert, wenn Vorstand/Admin den Bestand eines Getränks setzt oder freigibt. */
+    fun recordDrinkStockChange(actor: UserEntity?, drinkId: UUID, details: String) {
+        auditLogRepository.save(
+            AuditLogEntity(
+                id = UUID.randomUUID(),
+                actor = actor,
+                action = ACTION_DRINK_STOCK_SET,
+                targetEntity = TARGET_DRINK,
+                targetId = drinkId.toString(),
+                details = details
+            )
+        )
+        log.info("audit action={} actor={} target={} {}", ACTION_DRINK_STOCK_SET, actor?.id, drinkId, details)
+    }
+
     /** Protokolliert Änderungen am Stammtisch selbst (Name, Rollen) und seine Anlage. */
     fun recordStammtischChange(actor: UserEntity?, action: String, targetId: UUID, details: String) {
         auditLogRepository.save(
@@ -188,6 +203,8 @@ class AuditService(
         const val TARGET_NOTIFICATION = "Notification"
         const val TARGET_MOMENT = "Moment"
         const val TARGET_KIOSK = "Kiosk"
+        const val TARGET_DRINK = "Drink"
+        const val ACTION_DRINK_STOCK_SET = "DRINK_STOCK_SET"
         const val TARGET_MOMENT_CONFIG = "MomentConfig"
         const val ACTION_MOMENT_TYPE_SAVED = "MOMENT_TYPE_SAVED"
         const val ACTION_MOMENT_REACTION_SAVED = "MOMENT_REACTION_SAVED"

@@ -10,6 +10,16 @@ export interface TallyPickItem {
   name: string;
   price: string;
   currency: string;
+  /** Flaschen auf Lager; `null`/fehlt = unbegrenzt, `0` = ausverkauft. */
+  stock?: number | null;
+}
+
+/** Ab diesem Bestand zeigt das Terminal „noch N“ an. */
+export const LOW_STOCK = 10;
+
+/** Ausverkauft: Bestand wird gezählt und ist 0. */
+export function isSoldOut(item: { stock?: number | null }): boolean {
+  return item.stock !== null && item.stock !== undefined && item.stock <= 0;
 }
 
 /**
@@ -33,9 +43,21 @@ export interface TallyPickItem {
       } @else {
         <div class="picker-grid" role="list">
           @for (item of items; track item.kind + item.id) {
-            <button type="button" class="picker-card" role="listitem" (click)="pick.emit(item)">
+            <button
+              type="button"
+              class="picker-card"
+              role="listitem"
+              [class.is-sold-out]="isSoldOut(item)"
+              [disabled]="isSoldOut(item)"
+              (click)="pick.emit(item)"
+            >
               <span class="picker-name">{{ item.name }}</span>
               <span class="picker-price">{{ formatMoney(item.price, item.currency) }}</span>
+              @if (isSoldOut(item)) {
+                <span class="picker-stock is-out">{{ 'tablet.picker.soldOut' | t }}</span>
+              } @else if (item.stock !== null && item.stock !== undefined && item.stock <= lowStock) {
+                <span class="picker-stock">{{ 'tablet.picker.stockLeft' | t: { count: item.stock } }}</span>
+              }
             </button>
           }
         </div>
@@ -79,6 +101,22 @@ export interface TallyPickItem {
       .picker-price {
         color: var(--color-text-muted);
       }
+      .picker-stock {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--color-warning, var(--color-text-muted));
+      }
+      .picker-stock.is-out {
+        color: var(--color-danger);
+      }
+      .picker-card.is-sold-out {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      .picker-card.is-sold-out:hover {
+        border-color: var(--color-border);
+        background: var(--color-surface-raised);
+      }
     `,
   ],
 })
@@ -92,4 +130,6 @@ export class TallyPickerComponent {
   @Output() closed = new EventEmitter<void>();
 
   protected readonly formatMoney = formatMoney;
+  protected readonly isSoldOut = isSoldOut;
+  protected readonly lowStock = LOW_STOCK;
 }
