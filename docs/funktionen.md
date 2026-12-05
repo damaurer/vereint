@@ -196,6 +196,10 @@ Thekenterminals.
 
 - Unter *Buchen* (Menü, Guthaben und Dashboard) scannt das Mitglied den EAN-Barcode des
   Getränks mit der Handykamera, alternativ per Eingabe.
+- Der Scanner fragt die Rückkamera in Full HD an (ohne Angabe liefern Handys nur
+  640 × 480, darin ist ein Flaschen-Code zu klein zum Lesen) und liest mit dem
+  eingebauten `BarcodeDetector` des Browsers (Chrome auf Android), sonst mit ZXing
+  (z. B. Safari auf dem iPhone). Erkannt werden EAN-13/-8, UPC-A/-E und Code 128.
 - Alternativ wählt es oben *Aus Katalog wählen* und tippt das Getränk in einer
   durchsuchbaren Liste an (Issue #122). Die Liste zeigt nur Getränke aus dem
   Katalog der eigenen Gruppe, die freigegeben, im Sortiment und mit Preis
