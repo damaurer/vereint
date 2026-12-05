@@ -130,12 +130,19 @@ const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' 
  * enthalten kann (er dient nur Suche und Textauszug).
  */
 export function htmlToText(html) {
-  return html
+  let text = html
     .replace(/<img[^>]*alt="([^"]*)"[^>]*>/g, ' $1 ')
-    .replace(/<\/(p|li|h\d|tr|td|th|blockquote)>/g, ' ')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, name) => ENTITIES[name])
+    .replace(/<\/(p|li|h\d|tr|td|th|blockquote)>/g, ' ');
+  // Bis nichts mehr übrig ist, damit auch verschachtelte Reste wie `<<b>x` verschwinden.
+  let previous;
+  do {
+    previous = text;
+    text = text.replace(/<[^<>]*>/g, '');
+  } while (text !== previous);
+  return text
     .replace(/[<>]/g, ' ')
+    .replace(/&(amp|quot|#39|nbsp);/g, (_, name) => ENTITIES[name])
+    .replace(/&(lt|gt);/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
