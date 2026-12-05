@@ -67,6 +67,20 @@ Thekenterminals.
   erst, wenn die Funktion benutzt wird. Läuft Vereint schon installiert und ist
   alles entschieden, erscheint der Dialog nicht.
 
+## Hilfe
+
+- *Hilfe* (`/hilfe`, unter *Mehr*): freie Fragen an das Benutzerhandbuch
+  (`docs/handbuch`) und diese Funktionsübersicht. Gezeigt werden passende
+  Abschnitte mit Textauszug und Kurzantworten aus den Tabellen „Auf einen
+  Blick“, keine erfundenen Antworten. Ein Abschnitt öffnet sich in der App, mit
+  Bildern und einem Knopf zur passenden Seite.
+- Die Suche läuft ganz im Browser (Stichwortsuche mit Stammformen, Synonymen
+  und Tippfehlern), die Frage verlässt das Gerät nicht. Der Index wird beim
+  Entwickeln aus dem Handbuch gebaut (`scripts/help-search`) und erst beim
+  Öffnen der Hilfe geladen (rund 70 kB übertragen); danach geht sie auch offline.
+- Gezeigt wird, was zu den Rollen und zur Gruppenart der offenen Gruppe passt;
+  andere Rollen lassen sich dazunehmen. Das Handbuch gibt es nur auf Deutsch.
+
 ## Events und Zusagen
 
 - Vorstand und Administration legen Events über eine eigene Seite an

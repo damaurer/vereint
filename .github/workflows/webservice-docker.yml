@@ -1,8 +1,9 @@
 name: webservice CI/CD
 
 # Diese Action ist ausschliesslich fuer den `webservice` zustaendig und
-# wird nur ausgefuehrt, wenn sich etwas im Ordner `webservice/` oder an
-# diesem Workflow selbst geaendert hat (siehe `paths`-Filter).
+# wird nur ausgefuehrt, wenn sich etwas im Ordner `webservice/`, am
+# Handbuch (Quelle der Hilfe-Suche) oder an diesem Workflow selbst geaendert
+# hat (siehe `paths`-Filter).
 #
 # Bei Push auf develop, qs und main und bei Pull Requests develop -> qs und
 # qs -> main:
@@ -24,6 +25,10 @@ on:
       - qs
     paths:
       - 'webservice/**'
+      # Der Index der Hilfe wird aus dem Handbuch gebaut; ein Test prüft, ob er aktuell ist.
+      - 'docs/handbuch/**'
+      - 'docs/funktionen.md'
+      - 'scripts/help-search/**'
       - '.github/workflows/webservice-docker.yml'
   # Von Hand, z. B. um vor dem ersten Deployment alle Images auf main zu bauen.
   workflow_dispatch:
@@ -33,6 +38,10 @@ on:
       - qs
     paths:
       - 'webservice/**'
+      # Der Index der Hilfe wird aus dem Handbuch gebaut; ein Test prüft, ob er aktuell ist.
+      - 'docs/handbuch/**'
+      - 'docs/funktionen.md'
+      - 'scripts/help-search/**'
       - '.github/workflows/webservice-docker.yml'
 
 permissions:

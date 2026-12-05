@@ -77,6 +77,7 @@ export const SECONDARY_NAV: readonly NavItem[] = [
     route: '/statistik/ich',
   },
   { id: 'profil', labelKey: 'nav.items.profil', icon: 'user', route: '/profile' },
+  { id: 'help', labelKey: 'nav.items.help', icon: 'info', route: '/hilfe' },
   { id: 'stammtisch', labelKey: 'nav.items.stammtisch', icon: 'users', route: '/gruppe' },
 ];
 
@@ -143,7 +144,7 @@ const SECTION_LAYOUT: readonly { id: NavSection['id']; labelKey: string; ids: re
     id: 'account',
     labelKey: 'nav.sections.account',
     // Kalender und Freunde sind persönlich und gruppenübergreifend.
-    ids: ['calendar', 'friends', 'wallet', 'scan', 'purchases', 'meine-statistik', 'notifications', 'profil'],
+    ids: ['calendar', 'friends', 'wallet', 'scan', 'purchases', 'meine-statistik', 'notifications', 'profil', 'help'],
   },
   { id: 'bar', labelKey: 'nav.sections.bar', ids: ['catalog', 'sublists', 'tablet'] },
   {

@@ -1,0 +1,14 @@
+{
+  "name": "vereint-help-search",
+  "private": true,
+  "type": "module",
+  "description": "Baut aus docs/handbuch und docs/funktionen.md den Suchindex der Hilfe in der App.",
+  "scripts": {
+    "build": "node build-index.mjs",
+    "check": "node build-index.mjs --check"
+  },
+  "dependencies": {
+    "marked": "16.4.2",
+    "sharp": "0.35.6"
+  }
+}

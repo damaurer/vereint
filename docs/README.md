@@ -72,6 +72,7 @@ docs/
 │
 ├── frontend/                             # Client-Architektur & UI-Bibliothek
 │   ├── angular-ssr-and-pwa.md            # Angular 22 SSR, Express BFF & PWA-Caching
+│   ├── hilfe-suche.md                    # Hilfe unter /hilfe: Index aus dem Handbuch, Stichwortsuche
 │   ├── i18n.md                           # Mehrsprachigkeit: neue Sprache hinzufügen, Texte im Code
 │   └── ui-components-and-design-system.md # Optimus Design Tokens & UI-Komponentenbibliothek
 │
@@ -130,6 +131,7 @@ docs/
 - **Für Frontend- & UI-Entwickler**:
   1. Siehe [Angular SSR & PWA](frontend/angular-ssr-and-pwa.md) bezüglich TransferState und Service Worker.
   2. Siehe [UI-Komponenten & Design System](frontend/ui-components-and-design-system.md) für wiederverwendbare Komponenten.
+  3. Siehe [Hilfe-Suche](frontend/hilfe-suche.md) für die Suche im Handbuch unter `/hilfe`.
 - **Für Vorstände & Gruppenverwalter**:
   1. Siehe [Gruppen](domains/stammtische.md).
   2. Siehe [Kassenbuch & Finanzen](domains/ledger-and-finance.md) für das Buchungs- und Guthabensystem sowie Deckungsbeitragsanalysen.

@@ -327,7 +327,8 @@
       "stammtisch": "Group settings",
       "calendar": "Calendar",
       "friends": "Friends",
-      "myStatistics": "My statistics"
+      "myStatistics": "My statistics",
+      "help": "Help"
     },
     "sections": {
       "club": "Group",
@@ -633,6 +634,10 @@
     "platformReports": {
       "title": "Direct message reports",
       "description": "Handle reported direct messages."
+    },
+    "help": {
+      "title": "Help",
+      "description": "Ask the user handbook, right on your device."
     }
   },
   "chat": {
@@ -2901,5 +2906,31 @@
       "desc": "Review and remove reported content"
     },
     "platformLink": "Handle direct message reports"
+  },
+  "help": {
+    "eyebrow": "Help",
+    "title": "How can we help?",
+    "intro": "Ask your question in your own words, for example “How do I top up my balance?”. Vereint finds the matching parts of the handbook.",
+    "searchLabel": "Question for the handbook",
+    "placeholder": "Enter a question or keyword",
+    "loadingMessage": "Loading the handbook.",
+    "unavailable": "Help unavailable",
+    "unavailableMessage": "The handbook could not be loaded. Check your connection and try again.",
+    "noResultsTitle": "Nothing matching found",
+    "noResultsMessage": "Try other words or a single keyword, such as “balance”, “event” or “chat”.",
+    "resultsTitle": {
+      "one": "One result",
+      "other": "{count} results"
+    },
+    "quickLabel": "In short",
+    "moreAbout": "More in the handbook",
+    "allRoles": "Also show guides for other roles",
+    "frequentTitle": "Frequent questions",
+    "chaptersTitle": "Handbook",
+    "privacy": "The search runs on your device. Your question is neither sent nor stored.",
+    "back": "‹ Back to help",
+    "openPage": "Open this page in the app",
+    "moreInChapter": "More sections in this chapter",
+    "germanOnly": "The handbook is currently available in German only."
   }
 }

@@ -236,6 +236,13 @@ export const routes: Routes = [
     loadComponent: () => import('./personal/friends.component').then((m) => m.FriendsComponent),
   },
   {
+    // Hilfe: Suche im Benutzerhandbuch, läuft ganz auf dem Gerät.
+    path: 'hilfe',
+    canActivate: [authGuard],
+    data: { title: 'routes.help.title', description: 'routes.help.description', access: 'routes.access.protected' },
+    loadComponent: () => import('./help/help.component').then((m) => m.HelpComponent),
+  },
+  {
     path: 'notifications',
     canActivate: [authGuard],
     data: { title: 'routes.notifications.title', description: 'routes.notifications.description', access: 'routes.access.protected' },
