@@ -321,7 +321,8 @@
       "stammtisch": "Gruppeneinstellungen",
       "calendar": "Kalender",
       "friends": "Freunde",
-      "myStatistics": "Meine Statistik"
+      "myStatistics": "Meine Statistik",
+      "help": "Hilfe"
     },
     "sections": {
       "club": "Gruppe",
@@ -627,6 +628,10 @@
     "platformReports": {
       "title": "Meldungen zu Direktnachrichten",
       "description": "Gemeldete Direktnachrichten bearbeiten."
+    },
+    "help": {
+      "title": "Hilfe",
+      "description": "Fragen an das Benutzerhandbuch, direkt auf dem Gerät."
     }
   },
   "chat": {
@@ -2868,5 +2873,31 @@
       "desc": "Gemeldete Inhalte prüfen und entfernen"
     },
     "platformLink": "Meldungen zu Direktnachrichten bearbeiten"
+  },
+  "help": {
+    "eyebrow": "Hilfe",
+    "title": "Wie können wir helfen?",
+    "intro": "Stell deine Frage in eigenen Worten, etwa „Wie lade ich Guthaben auf?“. Vereint sucht die passenden Stellen im Handbuch.",
+    "searchLabel": "Frage an das Handbuch",
+    "placeholder": "Frage oder Stichwort eingeben",
+    "loadingMessage": "Das Handbuch wird geladen.",
+    "unavailable": "Hilfe nicht verfügbar",
+    "unavailableMessage": "Das Handbuch ließ sich nicht laden. Prüfe die Verbindung und versuche es erneut.",
+    "noResultsTitle": "Nichts Passendes gefunden",
+    "noResultsMessage": "Versuche es mit anderen Worten oder einem einzelnen Stichwort, etwa „Guthaben“, „Event“ oder „Chat“.",
+    "resultsTitle": {
+      "one": "Ein Treffer",
+      "other": "{count} Treffer"
+    },
+    "quickLabel": "Kurz gesagt",
+    "moreAbout": "Mehr dazu im Handbuch",
+    "allRoles": "Auch Anleitungen für andere Rollen zeigen",
+    "frequentTitle": "Häufige Fragen",
+    "chaptersTitle": "Handbuch",
+    "privacy": "Die Suche läuft auf deinem Gerät. Deine Frage wird nicht gesendet und nicht gespeichert.",
+    "back": "‹ Zurück zur Hilfe",
+    "openPage": "Zur Seite in der App",
+    "moreInChapter": "Weitere Abschnitte im Kapitel",
+    "germanOnly": "Das Handbuch gibt es bisher nur auf Deutsch."
   }
 }
