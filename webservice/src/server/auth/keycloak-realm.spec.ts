@@ -210,6 +210,8 @@ describe('Keycloak Realm Configuration', () => {
       expect(client.redirectUris).toEqual([]);
       expect(client.webOrigins).toEqual([]);
       expect(isEnvPlaceholder(client.secret)).toBe(true);
+      // Seit Keycloak 26.8.2 nimmt die Admin-API nur Tokens mit diesem Scope an (sonst 401).
+      expect(client.defaultClientScopes).toContain('kc-admin-api');
 
       const serviceAccount = config.users.find(
         (u: any) => u.serviceAccountClientId === 'vereint-registration',

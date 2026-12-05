@@ -1,0 +1,10 @@
+# Nur für den Modellversuch (Phase 0), nicht für den Index der Hilfe.
+# torch kommt als CPU-Paket: pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
+transformers==5.26.0
+tokenizers==0.23.3
+huggingface_hub==2.6.0
+datasets==5.2.0
+onnx==1.23.2
+onnxscript==0.7.2
+onnxruntime==1.32.0
+numpy==2.5.3

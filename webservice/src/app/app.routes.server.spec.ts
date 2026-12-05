@@ -41,6 +41,7 @@ const PRIVATE_CLIENT_PATHS: readonly string[] = [
   'sublists',
   'chat',
   'direktnachrichten',
+  'hilfe',
   'notifications',
   'moments',
   'events/:eventId/moments',

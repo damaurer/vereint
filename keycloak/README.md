@@ -73,6 +73,13 @@ noch nicht gibt; spätere Änderungen am laufenden Realm macht man in der
 Admin-Konsole. Wer eine Kopie von Realm oder Theme woanders pflegt, zieht
 Änderungen an `realm-export.json` und `themes/vereint` dort nach.
 
+Ab Keycloak 26.8.2 braucht der Client `vereint-registration` den Client-Scope
+`kc-admin-api`, sonst lehnt die Admin-API sein Token mit 401 ab und jede
+Registrierung (Einladungslink, Eröffnen einer Gruppe) und Kontolöschung
+scheitert. `realm-export.json` setzt ihn für neue Realms. In einem bestehenden
+Realm: Admin-Konsole → Clients → `vereint-registration` → Client scopes →
+Add client scope → `kc-admin-api` → Default.
+
 Auf der Strato-Plattform ist das genau so: LinuxServerSetup führt eine Kopie
 des Themes (`ansible/roles/keycloak/files/themes/vereint`) und des Realms
 (`ansible/roles/keycloak/templates/realms/vereint-realm.json.j2`). Das Theme
