@@ -237,7 +237,7 @@ Steht keine Theke bereit, etwa am Kühlschrank, bezahlst du ein Getränk selbst 
 <img src="bilder/m-bezahlen.png" alt="Getränk scannen" width="300" align="right">
 
 1. **Mehr → Buchen** oder auf der Startseite **Buchen** öffnen.
-2. Den **Strichcode** der Flasche in den Rahmen halten. Beim ersten Mal fragt das Handy, ob Vereint die Kamera benutzen darf.
+2. Den **Strichcode** der Flasche in den Rahmen halten. Beim ersten Mal fragt das Handy, ob Vereint die Kamera benutzen darf. Am besten klappt es mit etwa 15 bis 25 cm Abstand, quer liegendem Strichcode und genug Licht; ist das Bild unscharf, die Flasche etwas weiter weg halten.
 3. Klappt das Scannen nicht, die Nummer unter dem Strichcode eintippen und **Suchen** tippen. Hat die Flasche keinen Strichcode, wähle das Getränk aus dem Katalog (siehe unten).
 
 <br clear="right">
