@@ -124,13 +124,18 @@ function idSlug(text) {
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' };
 
-/** Reiner Text aus HTML: Tags weg, Entitäten aufgelöst, Leerraum zusammengefasst. */
+/**
+ * Reiner Text aus HTML: Tags weg, Entitäten aufgelöst, Leerraum zusammengefasst.
+ * Spitze Klammern fallen am Ende ganz weg, damit der Text nie wieder Markup
+ * enthalten kann (er dient nur Suche und Textauszug).
+ */
 export function htmlToText(html) {
   return html
     .replace(/<img[^>]*alt="([^"]*)"[^>]*>/g, ' $1 ')
     .replace(/<\/(p|li|h\d|tr|td|th|blockquote)>/g, ' ')
     .replace(/<[^>]+>/g, '')
     .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, name) => ENTITIES[name])
+    .replace(/[<>]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
