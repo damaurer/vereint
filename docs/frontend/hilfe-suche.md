@@ -43,11 +43,19 @@ die abgestimmte Liste (mindestens 90 % richtig unter den ersten drei, Stand
 zeigt, wo reine Stichworte an Grenzen stoßen: Umschreibungen ohne gemeinsames
 Wort („Trinkkönig“, „Kiste Wasser ist leer“).
 
-## Ausblick: Suchmodell (Stufe 2)
+## Suchmodell (Stufe 2): Versuch vom 2026-12-05
 
-Geplant ist ein kleines Embedding-Modell im Browser (gekürztes
-`multilingual-e5-small`, WASM in einem Web Worker, ein Thread, selbst
-gehostet), das die Treffer der Stichwortsuche umsortiert. Es kommt nur, wenn es
-auf der ungesehenen Fragenliste deutlich besser ist, und fällt auf schwachen
-Geräten still auf die Stichwortsuche zurück. Die Stichwortsuche bleibt in
-jedem Fall die Grundlage.
+Geprüft wurde ein kleines Embedding-Modell im Browser (`multilingual-e5-small`,
+auf Deutsch und Englisch gekürzt, int8), das die Treffer der Stichwortsuche
+umsortiert. Skripte und Workflow: `scripts/help-search/modell`,
+`.github/workflows/hilfe-modellversuch.yml`.
+
+- Größe 31,6 MB statt 118 MB; die Vektoren bleiben fast gleich (Kosinus 0,98).
+- Modell allein: 24 von 40 ungesehenen Fragen, also schlechter als die
+  Stichwortsuche (25). Zusammen: 27 von 40.
+- Das Original ohne Kürzen bringt zusammen keinen Gewinn (25 von 40).
+
+Entscheidungsregel war: Stufe 2 nur bei mindestens 10 Prozentpunkten Gewinn auf
+der ungesehenen Liste. Mit +5 Punkten (zwei Fragen) bleibt die Hilfe vorerst bei
+der Stichwortsuche. Der Versuch lässt sich mit einem anderen Modell oder mehr
+Fragen jederzeit wiederholen (Workflow von Hand starten).
