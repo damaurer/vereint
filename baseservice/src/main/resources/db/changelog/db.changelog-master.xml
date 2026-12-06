@@ -53,5 +53,6 @@
     <include file="db/changelog/changes/034-chat-rsvp-notes.xml"/>
     <include file="db/changelog/changes/035-group-kinds.xml"/>
     <include file="db/changelog/changes/036-drink-stock.xml"/>
+    <include file="db/changelog/changes/037-chat-polls.xml"/>
 
 </databaseChangeLog>

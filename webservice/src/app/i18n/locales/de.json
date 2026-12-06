@@ -654,7 +654,8 @@
       "noneSelectedTitle": "Kein Chat ausgewählt",
       "noneSelectedMessage": "Wähle links einen Chat oder schreibe mit dem Plus eine neue Nachricht.",
       "photo": "📷 Foto",
-      "video": "🎥 Video"
+      "video": "🎥 Video",
+      "poll": "📊 {question}"
     },
     "filter": {
       "ariaLabel": "Chats filtern",
@@ -781,6 +782,37 @@
       "sent": "Noch nicht zugestellt",
       "nobody": "Außer dir ist niemand in diesem Chat.",
       "hint": "Zugestellt heißt: Die Nachricht ist auf einem Gerät angekommen. Gelesen heißt: Der Chat war dort offen."
+    },
+    "poll": {
+      "create": "Umfrage erstellen",
+      "createTitle": "Umfrage erstellen",
+      "question": "Frage",
+      "questionPlaceholder": "Was möchtest du fragen?",
+      "options": "Antworten",
+      "optionNumber": "Antwort {number}",
+      "removeOption": "Antwort {number} entfernen",
+      "addOption": "Antwort hinzufügen",
+      "allowMultiple": "Mehrere Antworten erlauben",
+      "makeAnonymous": "Anonym abstimmen",
+      "anonymousHint": "Anonym: Alle sehen nur die Zahlen, niemand sieht, wer was gewählt hat.",
+      "endsAt": "Ende (optional)",
+      "endsAtHint": "Ohne Ende läuft die Umfrage, bis du sie beendest.",
+      "duplicateOption": "Jede Antwort darf nur einmal vorkommen.",
+      "endInPast": "Das Ende muss in der Zukunft liegen.",
+      "send": "Umfrage senden",
+      "sending": "Wird gesendet…",
+      "modeSingle": "Eine Antwort wählen",
+      "modeMultiple": "Mehrere Antworten möglich",
+      "anonymous": "anonym",
+      "optionLabel": "{label}, Stimmen: {count}",
+      "voters": "Abgestimmt: {count}",
+      "closesAt": "endet {time}",
+      "closed": "Beendet",
+      "showVoters": "Stimmen ansehen",
+      "hideVoters": "Stimmen ausblenden",
+      "close": "Umfrage beenden",
+      "closeConfirm": "Umfrage wirklich beenden?",
+      "closeYes": "Ja, beenden"
     }
   },
   "calendar": {

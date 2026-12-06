@@ -133,6 +133,7 @@ Thekenterminals.
 - „Neue Nachricht“ fragt zuerst die Art (Gruppe, Event, Direktnachricht, Moment) und dann das Ziel: eine eigene Gruppe, ein Event, zu dem man eingeladen ist, oder eine Person aus den eigenen Gruppen bzw. der Freundesliste. „Moment“ startet einen Moment und öffnet danach seinen Chat.
 - Fotos und kurze Videos in allen Chats (Gruppe, Event, Moment, Direktnachricht): bis zu 4 je Nachricht, Text freiwillig, mit denselben Grenzen und derselben Verschlüsselung wie bei Moments (Fotos bis 10 MB und im Browser verkleinert, Videos MP4/MOV bis 60 Sekunden und 100 MB, Ort und Kameradaten entfernt). Abruf nur über den berechtigungsgeprüften Endpunkt; Videos mit Spulen (HTTP-Range). Nicht gesendete Uploads löscht der Server nach 6 Stunden. Vorschau und Push zeigen „📷 Foto“ bzw. „🎥 Video“.
 - Alle Emojis für Nachrichten und Reaktionen: Auswahl mit „Zuletzt verwendet“, Reitern je Unicode-Gruppe und Suche (englische Namen); fünf schnelle Reaktionen bleiben. Die vom Vorstand festgelegten Moment-Reaktionen ändern sich dadurch nicht.
+- Umfragen in allen Chats (Gruppe, Event und Serie, Moment, Direktnachricht): Frage mit 2 bis 12 Antworten, auf Wunsch mit mehreren Antworten, anonym und mit Ende. Alle sehen die Ergebnisse sofort als Balken mit Zahlen; bei nicht anonymen Umfragen zeigt „Stimmen ansehen“, wer was gewählt hat. Umentscheiden und Stimme zurücknehmen bis zum Ende. Beenden kann, wer gefragt hat, in Gruppen auch Vorstand und Administration. Die Chat-Liste und der Push zeigen „📊“ und die Frage. Gäste im Event-Chat sehen nur die Frage.
 - Zähler für ungelesene Nachrichten am Chat-Eintrag, über alle eigenen Chats.
 - Live: Neue Nachrichten, Reaktionen und Mitteilungen erscheinen sofort, ohne Neuladen; Zähler gleichen sich über alle eigenen Geräte ab.
 - Haken wie bei bekannten Messengern an eigenen Nachrichten: einer = gesendet, zwei = zugestellt (auf einem Gerät angekommen), zwei farbige = gelesen. In Gruppen- und Event-Chats wechseln die Haken erst, wenn alle Empfänger so weit sind; ein Antippen bzw. Darüberfahren zeigt „Zugestellt an 3 von 5, gelesen von 2“.
@@ -342,7 +343,8 @@ Thekenterminals.
 - Erfasst werden Käufe und Striche (auch Kiosk, Barcode, Runden, Guthabenkäufe
   ohne Event), Fremdgetränke (nur Statistik, ohne Event), Aufladungen,
   Events, Zusagen, Moments mit Reaktionen und Bildern, Chatnachrichten und
-  Chat-Reaktionen in Gruppen- und Event-Chats, Einladungslinks und Beitritte.
+  Chat-Reaktionen in Gruppen- und Event-Chats (Stimmen in Umfragen zählen als
+  Antwort dazu), Einladungslinks und Beitritte.
   Direktnachrichten werden nicht erfasst. Ein stornierter Kauf verschwindet
   wieder aus der Statistik.
 - Drei Schalter, alle standardmäßig an: *Meine Statistik erfassen*
@@ -399,7 +401,7 @@ Thekenterminals.
   Rollen verwaltet, muss das erst übergeben; bis dahin lehnt Vereint ab.
 - Gelöscht werden in allen Gruppen: eigene Chat- und Direktnachrichten mit
   Fotos und Videos, Direktchats (für beide Seiten), eigene Moments mit ihren
-  Chats, Antworten und Medien, Reaktionen, Freundschaften, Mitteilungen,
+  Chats, Antworten und Medien, Reaktionen, Stimmen in Umfragen, Freundschaften, Mitteilungen,
   Push-Abos, Statistikeinträge, Zusagen zu künftigen Events und Serien,
   Profilbild, Rollen und Rechte sowie das Login in Keycloak.
 - Erhalten bleiben Buchungen, Runden, Events, Thekensitzungen und das

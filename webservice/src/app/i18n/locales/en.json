@@ -663,7 +663,8 @@
       "noneSelectedTitle": "No chat selected",
       "noneSelectedMessage": "Pick a chat on the left or write a new message with the plus button.",
       "photo": "📷 Photo",
-      "video": "🎥 Video"
+      "video": "🎥 Video",
+      "poll": "📊 {question}"
     },
     "filter": {
       "ariaLabel": "Filter chats",
@@ -793,6 +794,37 @@
       "sent": "Not delivered yet",
       "nobody": "Nobody else is in this chat.",
       "hint": "Delivered means the message reached a device. Read means the chat was open there."
+    },
+    "poll": {
+      "create": "Create poll",
+      "createTitle": "Create poll",
+      "question": "Question",
+      "questionPlaceholder": "What do you want to ask?",
+      "options": "Options",
+      "optionNumber": "Option {number}",
+      "removeOption": "Remove option {number}",
+      "addOption": "Add option",
+      "allowMultiple": "Allow multiple answers",
+      "makeAnonymous": "Anonymous voting",
+      "anonymousHint": "Anonymous: everyone sees only the numbers, nobody sees who chose what.",
+      "endsAt": "End (optional)",
+      "endsAtHint": "Without an end the poll runs until you end it.",
+      "duplicateOption": "Each option may appear only once.",
+      "endInPast": "The end must be in the future.",
+      "send": "Send poll",
+      "sending": "Sending…",
+      "modeSingle": "Choose one answer",
+      "modeMultiple": "Multiple answers possible",
+      "anonymous": "anonymous",
+      "optionLabel": "{label}, votes: {count}",
+      "voters": "Voted: {count}",
+      "closesAt": "ends {time}",
+      "closed": "Ended",
+      "showVoters": "View votes",
+      "hideVoters": "Hide votes",
+      "close": "End poll",
+      "closeConfirm": "Really end the poll?",
+      "closeYes": "Yes, end it"
     }
   },
   "calendar": {

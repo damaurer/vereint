@@ -198,6 +198,7 @@ class AccountDeletionService(
         // Eigene Nachrichten in Gruppen-, Event- und Moment-Chats anderer.
         update("delete from chat_media where owner_id = :u", p)
         update("delete from chat_reactions where user_id = :u", p)
+        update("delete from chat_poll_votes where user_id = :u", p)
         update("delete from chat_messages where sender_id = :u", p)
         update("update conversations set pinned_text = null, pinned_by = null, pinned_at = null where pinned_by = :u", p)
         update("delete from conversation_members where user_id = :u", p)
@@ -211,6 +212,7 @@ class AccountDeletionService(
         }
         update("delete from direct_media where owner_id = :u", p)
         update("delete from direct_reactions where user_id = :u", p)
+        update("delete from direct_poll_votes where user_id = :u", p)
 
         // Persönliches.
         update("delete from friendships where requester_id = :u or addressee_id = :u", p)
