@@ -145,6 +145,25 @@ Tippe auf einen Chat, um ihn zu öffnen. Am Handy füllt er den ganzen Bildschir
 - **Fotos und Videos**: Die **Büroklammer** links neben dem Eingabefeld öffnet Kamera bzw. Galerie. Bis zu **4** Fotos oder Videos je Nachricht; Videos bis **60 Sekunden** und **100 MB** (MP4 oder MOV), Fotos werden vor dem Hochladen verkleinert. Die Anhänge laden sofort hoch und stehen mit Fortschrittsbalken über dem Eingabefeld; das **✕** nimmt einen wieder heraus. Text dazu ist freiwillig. Fotos öffnen sich mit einem Tipp in voller Größe, Videos spielen direkt im Chat. Sie sind verschlüsselt gespeichert und nur für alle im Chat sichtbar.
 - **Emojis**: Das **😊** rechts neben dem Eingabefeld öffnet die Auswahl mit **allen** Emojis, nach Gruppen sortiert, mit **Zuletzt verwendet** und Suche (englische Namen, z. B. „beer“).
 - Mit **+** unter einer Nachricht reagierst du mit einem Emoji. Die fünf häufigsten stehen gleich da, **…** öffnet die volle Auswahl.
+- **Umfragen**: Das **Balken-Symbol** neben der Büroklammer öffnet **Umfrage erstellen** (siehe unten).
+
+<br clear="right">
+
+<img src="bilder/m-umfrage.png" alt="Umfrage im Chat" width="300" align="right">
+
+**Umfragen** gibt es in jedem Chat, in dem du schreiben kannst: im Gruppenchat, im Event-Chat, im Moment-Chat und in Direktnachrichten. Tippe auf das **Balken-Symbol** links neben dem Eingabefeld, schreib die **Frage** und mindestens zwei **Antworten** (bis zu 12, **Antwort hinzufügen** gibt ein weiteres Feld, das **✕** nimmt eines heraus). Darunter kannst du wählen:
+
+- **Mehrere Antworten erlauben**: Jeder darf mehr als eine Antwort ankreuzen.
+- **Anonym abstimmen**: Alle sehen nur die Zahlen, niemand sieht, wer was gewählt hat, auch du nicht.
+- **Ende (optional)**: Ab diesem Zeitpunkt nimmt die Umfrage keine Stimmen mehr an. Ohne Ende läuft sie, bis du sie beendest.
+
+**Umfrage senden** stellt sie in den Chat. Alle bekommen sie wie eine Nachricht, mit **📊** vor der Frage.
+
+- **Abstimmen**: Tippe eine Antwort an. Bei nur einer Antwort wechselst du mit einem Tipp auf eine andere, ein zweiter Tipp auf deine Antwort nimmt die Stimme zurück. Bei mehreren Antworten schaltest du jede einzeln an und aus.
+- Die **Ergebnisse** siehst du sofort, auch bevor du abgestimmt hast: ein Balken und die Zahl der Stimmen je Antwort, darunter, wie viele abgestimmt haben. Neue Stimmen erscheinen ohne Neuladen.
+- **Stimmen ansehen** zeigt bei nicht anonymen Umfragen die Namen unter jeder Antwort.
+- **Umfrage beenden**: Wer die Umfrage gestellt hat, beendet sie unter der Umfrage (nach einer Rückfrage). Im Gruppen- und Event-Chat dürfen das auch Vorstand und Administration. Danach steht **Beendet** darunter, die Ergebnisse bleiben sichtbar.
+- Gäste ohne Konto sehen im Event-Chat nur die Frage und können nicht abstimmen.
 
 <br clear="right">
 

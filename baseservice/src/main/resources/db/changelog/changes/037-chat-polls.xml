@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <property name="uuid.type" value="UUID" dbms="postgresql"/>
+    <property name="uuid.type" value="UUID" dbms="h2"/>
+    <property name="text.type" value="TEXT" dbms="postgresql"/>
+    <property name="text.type" value="VARCHAR(65535)" dbms="h2"/>
+
+    <preConditions>
+        <or>
+            <dbms type="postgresql"/>
+            <dbms type="h2"/>
+        </or>
+    </preConditions>
+
+    <!-- 410. Umfragen in Gruppen-, Event-, Serien- und Moment-Chats. Eine
+         Umfrage hängt an genau einer Chatnachricht; deren Text ist die Frage.
+         Die Antwortmöglichkeiten stehen verschlüsselt als JSON-Liste in
+         `options`, Stimmen verweisen auf ihre Position in dieser Liste. -->
+    <changeSet id="410-create-chat-polls" author="claude">
+        <createTable tableName="chat_polls">
+            <column name="id" type="${uuid.type}">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="stammtisch_id" type="${uuid.type}">
+                <constraints nullable="false" foreignKeyName="fk_chat_polls_stammtisch" references="stammtische(id)"/>
+            </column>
+            <column name="message_id" type="${uuid.type}">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uk_chat_polls_message"
+                             foreignKeyName="fk_chat_polls_message" references="chat_messages(id)" deleteCascade="true"/>
+            </column>
+            <column name="options" type="${text.type}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="multiple_choice" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="anonymous" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="closes_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="closed_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex tableName="chat_polls" indexName="ix_chat_polls_stammtisch">
+            <column name="stammtisch_id"/>
+        </createIndex>
+
+        <createTable tableName="chat_poll_votes">
+            <column name="id" type="${uuid.type}">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="stammtisch_id" type="${uuid.type}">
+                <constraints nullable="false" foreignKeyName="fk_chat_poll_votes_stammtisch" references="stammtische(id)"/>
+            </column>
+            <column name="poll_id" type="${uuid.type}">
+                <constraints nullable="false" foreignKeyName="fk_chat_poll_votes_poll" references="chat_polls(id)" deleteCascade="true"/>
+            </column>
+            <column name="user_id" type="${uuid.type}">
+                <constraints nullable="false" foreignKeyName="fk_chat_poll_votes_user" references="users(id)" deleteCascade="true"/>
+            </column>
+            <column name="option_index" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint tableName="chat_poll_votes" columnNames="poll_id, user_id, option_index"
+                             constraintName="uk_chat_poll_votes_choice"/>
+        <sql>ALTER TABLE chat_poll_votes ADD CONSTRAINT ck_chat_poll_votes_index CHECK (option_index &gt;= 0)</sql>
+        <createIndex tableName="chat_poll_votes" indexName="ix_chat_poll_votes_user">
+            <column name="user_id"/>
+        </createIndex>
+        <createIndex tableName="chat_poll_votes" indexName="ix_chat_poll_votes_stammtisch">
+            <column name="stammtisch_id"/>
+        </createIndex>
+        <rollback>
+            <dropTable tableName="chat_poll_votes"/>
+            <dropTable tableName="chat_polls"/>
+        </rollback>
+    </changeSet>
+
+    <!-- 411. Umfragen in Direktnachrichten. Gehören wie die Direktnachrichten
+         selbst keiner Gruppe. -->
+    <changeSet id="411-create-direct-polls" author="claude">
+        <createTable tableName="direct_polls">
+            <column name="id" type="${uuid.type}">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="message_id" type="${uuid.type}">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uk_direct_polls_message"
+                             foreignKeyName="fk_direct_polls_message" references="direct_messages(id)" deleteCascade="true"/>
+            </column>
+            <column name="options" type="${text.type}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="multiple_choice" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="anonymous" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="closes_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="closed_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="direct_poll_votes">
+            <column name="id" type="${uuid.type}">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="poll_id" type="${uuid.type}">
+                <constraints nullable="false" foreignKeyName="fk_direct_poll_votes_poll" references="direct_polls(id)" deleteCascade="true"/>
+            </column>
+            <column name="user_id" type="${uuid.type}">
+                <constraints nullable="false" foreignKeyName="fk_direct_poll_votes_user" references="users(id)" deleteCascade="true"/>
+            </column>
+            <column name="option_index" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint tableName="direct_poll_votes" columnNames="poll_id, user_id, option_index"
+                             constraintName="uk_direct_poll_votes_choice"/>
+        <sql>ALTER TABLE direct_poll_votes ADD CONSTRAINT ck_direct_poll_votes_index CHECK (option_index &gt;= 0)</sql>
+        <createIndex tableName="direct_poll_votes" indexName="ix_direct_poll_votes_user">
+            <column name="user_id"/>
+        </createIndex>
+        <rollback>
+            <dropTable tableName="direct_poll_votes"/>
+            <dropTable tableName="direct_polls"/>
+        </rollback>
+    </changeSet>
+
+    <!-- 412. Row Level Security für die Umfragen der Gruppen wie in Changeset 165. -->
+    <changeSet id="412-chat-polls-row-level-security" author="claude" dbms="postgresql">
+        <sql splitStatements="false">
+            ALTER TABLE chat_polls ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE chat_polls FORCE ROW LEVEL SECURITY;
+            CREATE POLICY stammtisch_isolation ON chat_polls
+                USING (current_setting('vereint.rls_bypass', true) = 'on'
+                       OR stammtisch_id = nullif(current_setting('vereint.stammtisch_id', true), '')::uuid)
+                WITH CHECK (current_setting('vereint.rls_bypass', true) = 'on'
+                       OR stammtisch_id = nullif(current_setting('vereint.stammtisch_id', true), '')::uuid);
+            ALTER TABLE chat_poll_votes ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE chat_poll_votes FORCE ROW LEVEL SECURITY;
+            CREATE POLICY stammtisch_isolation ON chat_poll_votes
+                USING (current_setting('vereint.rls_bypass', true) = 'on'
+                       OR stammtisch_id = nullif(current_setting('vereint.stammtisch_id', true), '')::uuid)
+                WITH CHECK (current_setting('vereint.rls_bypass', true) = 'on'
+                       OR stammtisch_id = nullif(current_setting('vereint.stammtisch_id', true), '')::uuid);
+        </sql>
+        <rollback>
+            <sql>DROP POLICY IF EXISTS stammtisch_isolation ON chat_poll_votes; ALTER TABLE chat_poll_votes NO FORCE ROW LEVEL SECURITY; ALTER TABLE chat_poll_votes DISABLE ROW LEVEL SECURITY; DROP POLICY IF EXISTS stammtisch_isolation ON chat_polls; ALTER TABLE chat_polls NO FORCE ROW LEVEL SECURITY; ALTER TABLE chat_polls DISABLE ROW LEVEL SECURITY</sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
