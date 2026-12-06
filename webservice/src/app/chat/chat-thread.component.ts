@@ -179,7 +179,7 @@ export const QUICK_REACTIONS = [DRINK_EMOJI, '👍', '❤️', '😂', '🎉'] a
                 </span>
               </p>
             } @else {
-            <article class="chat-message" [class.is-own]="isOwn(message)" [class.is-direct]="conversation.type === 'direct'">
+            <article class="chat-message" [class.is-own]="isOwn(message)" [class.is-direct]="conversation.type === 'direct'" [class.is-poll]="!!message.poll">
               @if (!isOwn(message) && conversation.type !== 'direct') {
                 <vereint-avatar-badge class="chat-message-avatar" [name]="message.senderName" />
               }
@@ -654,6 +654,13 @@ export const QUICK_REACTIONS = [DRINK_EMOJI, '👍', '❤️', '😂', '🎉'] a
       .chat-message-avatar {
         flex: none;
       }
+      /* Umfragen: feste, gut lesbare Breite; die Blase umschließt die Antworten ganz. */
+      .chat-message.is-poll {
+        width: min(85%, 26rem);
+      }
+      .chat-message.is-poll .chat-message-body {
+        flex: 1;
+      }
       .chat-message-body {
         min-width: 0;
         display: flex;
@@ -955,6 +962,19 @@ export const QUICK_REACTIONS = [DRINK_EMOJI, '👍', '❤️', '😂', '🎉'] a
       }
       .chat-thread.is-embedded .chat-history {
         max-height: min(55vh, 32rem);
+      }
+      /* Schmale Displays: Büroklammer, Umfrage und Emoji enger, damit das Eingabefeld Platz behält. */
+      @media (max-width: 640px) {
+        .chat-composer {
+          gap: 0.25rem;
+        }
+        .chat-icon-button {
+          min-width: 2.25rem;
+          padding: 0.2rem;
+        }
+        .chat-input {
+          padding: 0.65rem 0.8rem;
+        }
       }
       @media (min-width: 641px) {
         .chat-back {

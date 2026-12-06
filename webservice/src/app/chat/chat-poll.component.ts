@@ -30,7 +30,7 @@ import { IconComponent } from '../ui/icon.component';
       <p class="chat-poll-mode">
         {{ (poll.multipleChoice ? 'chat.poll.modeMultiple' : 'chat.poll.modeSingle') | t }}
         @if (poll.anonymous) {
-          · {{ 'chat.poll.anonymous' | t }}
+          <span aria-hidden="true">·</span> {{ 'chat.poll.anonymous' | t }}
         }
       </p>
       <ul class="chat-poll-options">
@@ -64,8 +64,10 @@ import { IconComponent } from '../ui/icon.component';
       <p class="chat-poll-foot">
         <span>{{ 'chat.poll.voters' | t: { count: poll.voters } }}</span>
         @if (poll.closed) {
+          <span aria-hidden="true">·</span>
           <span class="chat-poll-state">{{ 'chat.poll.closed' | t }}</span>
         } @else if (poll.closesAt) {
+          <span aria-hidden="true">·</span>
           <span>{{ 'chat.poll.closesAt' | t: { time: formatShortDateTime(poll.closesAt) } }}</span>
         }
       </p>
@@ -95,20 +97,23 @@ import { IconComponent } from '../ui/icon.component';
     `
       .chat-poll {
         display: grid;
-        gap: 0.4rem;
-        min-width: min(16rem, 70vw);
+        gap: 0.5rem;
+        min-width: 0;
+        padding-top: 0.15rem;
       }
       .chat-poll-question {
         display: flex;
-        gap: 0.4rem;
-        align-items: flex-start;
+        gap: 0.45rem;
+        align-items: baseline;
         margin: 0;
         color: var(--color-text);
+        line-height: 1.3;
         white-space: pre-line;
       }
       .chat-poll-question vereint-icon {
         flex: none;
-        margin-top: 0.15rem;
+        align-self: flex-start;
+        margin-top: 0.1rem;
         color: var(--color-brand);
       }
       .chat-poll-mode,
@@ -117,11 +122,15 @@ import { IconComponent } from '../ui/icon.component';
         margin: 0;
         color: var(--color-text-muted);
         font-size: 0.75rem;
+        line-height: 1.35;
+      }
+      .chat-poll-mode {
+        margin-top: -0.25rem;
       }
       .chat-poll-foot {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.5rem;
+        gap: 0.3rem;
       }
       .chat-poll-state {
         font-weight: 700;
@@ -131,7 +140,11 @@ import { IconComponent } from '../ui/icon.component';
         margin: 0;
         padding: 0;
         display: grid;
-        gap: 0.35rem;
+        gap: 0.4rem;
+      }
+      .chat-poll-options li {
+        display: grid;
+        gap: 0.2rem;
       }
       .chat-poll-option {
         position: relative;
@@ -140,7 +153,7 @@ import { IconComponent } from '../ui/icon.component';
         gap: 0.5rem;
         width: 100%;
         min-height: 2.5rem;
-        padding: 0.35rem 0.6rem;
+        padding: 0.4rem 0.65rem;
         border: 1px solid var(--color-border);
         border-radius: var(--radius-sm);
         background-color: var(--color-surface);
@@ -188,6 +201,7 @@ import { IconComponent } from '../ui/icon.component';
       .chat-poll-label {
         flex: 1;
         min-width: 0;
+        line-height: 1.3;
         overflow-wrap: anywhere;
       }
       .chat-poll-count {
@@ -196,13 +210,14 @@ import { IconComponent } from '../ui/icon.component';
         font-size: 0.85rem;
       }
       .chat-poll-voters {
-        padding: 0.15rem 0.6rem 0;
+        padding: 0 0.65rem;
       }
       .chat-poll-link {
         justify-self: start;
         border: 0;
         background: none;
-        padding: 0.2rem 0;
+        padding: 0;
+        min-height: 1.75rem;
         color: var(--color-primary, var(--color-brand));
         font: inherit;
         font-size: 0.8rem;
