@@ -18,7 +18,7 @@ import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom, type Subscription } from 'rxjs';
-import type { ChatMedia, ChatMessageDto, ConversationSummary, MessageInfo, MessageInfoRecipient, MessageReceipt } from '../api/api.types';
+import type { ChatMedia, ChatMessageDto, ConversationSummary, MessageInfo, MessageReceipt } from '../api/api.types';
 import { describeApiError } from '../api/api-client.service';
 import { formatDateTime, formatDayTime, formatShortDateTime, formatTime } from '../member/member-format';
 import { AvatarBadgeComponent, InfoPanelComponent, ModalComponent } from '../ui';
@@ -38,6 +38,7 @@ import { I18nService } from '../i18n/i18n.service';
 import { MediaPrepareError, type PreparedMedia } from '../moments/moment-media';
 import { ModerationApiService } from '../moderation/moderation-api.service';
 import { ReportDialogComponent, type ReportDialogResult } from '../moderation/report-dialog.component';
+import { ChatMessageInfoComponent } from './chat-message-info.component';
 import { ChatPollComponent } from './chat-poll.component';
 import { ChatPollDialogComponent, type ChatPollDraft } from './chat-poll-dialog.component';
 
@@ -97,6 +98,7 @@ export const QUICK_REACTIONS = [DRINK_EMOJI, '👍', '❤️', '😂', '🎉'] a
     EmojiPickerComponent,
     ReportDialogComponent,
     ModalComponent,
+    ChatMessageInfoComponent,
     ChatPollComponent,
     ChatPollDialogComponent,
   ],
@@ -356,41 +358,7 @@ export const QUICK_REACTIONS = [DRINK_EMOJI, '👍', '❤️', '😂', '🎉'] a
 
       <vereint-modal [open]="!!infoTarget()" [title]="'chat.info.title' | t" (closed)="closeInfo()">
         @if (infoTarget(); as target) {
-          <div class="chat-info" data-testid="chat-info">
-            <p class="chat-info-quote">
-              @if (target.message) {
-                {{ target.message }}
-              } @else {
-                {{ 'chat.list.photo' | t }}
-              }
-              <time [attr.datetime]="target.createdAt">{{ formatDateTime(target.createdAt) }}</time>
-            </p>
-            @if (infoError(); as error) {
-              <p class="manage-action-error" role="alert">{{ error }}</p>
-            } @else if (info(); as data) {
-              @for (group of infoGroups(data); track group.status) {
-                <section class="chat-info-group" [attr.data-status]="group.status">
-                  <h3>
-                    <vereint-icon [name]="group.status === 'sent' ? 'check' : 'checkDouble'" />
-                    {{ 'chat.info.' + group.status | t }} · {{ group.people.length }}
-                  </h3>
-                  <ul>
-                    @for (person of group.people; track person.userId) {
-                      <li>
-                        <vereint-avatar-badge [name]="person.displayName" />
-                        <span>{{ person.displayName }}</span>
-                      </li>
-                    }
-                  </ul>
-                </section>
-              } @empty {
-                <p class="member-muted">{{ 'chat.info.nobody' | t }}</p>
-              }
-              <p class="chat-info-hint">{{ 'chat.info.hint' | t }}</p>
-            } @else {
-              <p class="member-muted">{{ 'common.loading' | t }}</p>
-            }
-          </div>
+          <app-chat-message-info [target]="target" [info]="info()" [error]="infoError()" />
         }
       </vereint-modal>
 
@@ -526,8 +494,6 @@ export const QUICK_REACTIONS = [DRINK_EMOJI, '👍', '❤️', '😂', '🎉'] a
       }
       .chat-thread.is-fill {
         height: 100%;
-      }
-      .chat-thread.is-fill {
         min-height: 0;
       }
       .chat-thread.is-fill .chat-history {
@@ -788,51 +754,6 @@ export const QUICK_REACTIONS = [DRINK_EMOJI, '👍', '❤️', '😂', '🎉'] a
         font-weight: 600;
         cursor: pointer;
         padding: 0 var(--space-1);
-      }
-      .chat-info {
-        display: grid;
-        gap: var(--space-2);
-      }
-      .chat-info-quote {
-        display: grid;
-        gap: 0.25rem;
-        margin: 0;
-        padding: 0.6rem 0.8rem;
-        border-radius: var(--radius-sm);
-        background-color: var(--color-surface-muted);
-        white-space: pre-line;
-      }
-      .chat-info-quote time {
-        color: var(--color-text-muted);
-        font-size: 0.75rem;
-      }
-      .chat-info-group h3 {
-        display: flex;
-        align-items: center;
-        gap: 0.35rem;
-        margin: 0 0 0.35rem;
-        font-size: 0.9rem;
-        color: var(--color-text-muted);
-      }
-      .chat-info-group[data-status='read'] h3 {
-        color: var(--color-info, #2f8fdc);
-      }
-      .chat-info-group ul {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: grid;
-        gap: 0.4rem;
-      }
-      .chat-info-group li {
-        display: flex;
-        align-items: center;
-        gap: 0.6rem;
-      }
-      .chat-info-hint {
-        margin: 0;
-        color: var(--color-text-muted);
-        font-size: 0.8rem;
       }
       .chat-picker-report {
         border: 0;
@@ -1422,13 +1343,6 @@ export class ChatThreadComponent implements OnInit, OnChanges, OnDestroy {
 
   protected closeInfo(): void {
     this.infoTarget.set(null);
-  }
-
-  /** Gelesen, zugestellt, noch nicht zugestellt; leere Gruppen fallen weg. */
-  protected infoGroups(info: MessageInfo): { status: MessageInfoRecipient['status']; people: MessageInfoRecipient[] }[] {
-    return (['read', 'delivered', 'sent'] as const)
-      .map((status) => ({ status, people: info.recipients.filter((person) => person.status === status) }))
-      .filter((group) => group.people.length > 0);
   }
 
   protected openReport(message: ChatMessageDto): void {
