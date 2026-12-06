@@ -1,6 +1,7 @@
 package de.maurer.baseservice.dto
 
 import com.fasterxml.jackson.annotation.JsonIgnore
+import jakarta.validation.Valid
 import jakarta.validation.constraints.AssertTrue
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Pattern
@@ -33,7 +34,11 @@ data class SendMessageRequest(
      */
     @field:Size(max = 64, message = "clientId {validation.size.max}")
     @field:Pattern(regexp = "^[A-Za-z0-9_-]+$", message = "clientId {validation.clientId}")
-    val clientId: String? = null
+    val clientId: String? = null,
+
+    /** Macht die Nachricht zur Umfrage; [message] ist dann die Frage. */
+    @field:Valid
+    val poll: PollRequest? = null
 ) {
     /** Eine Nachricht braucht Text oder mindestens ein Foto/Video. */
     @get:JsonIgnore
@@ -41,6 +46,52 @@ data class SendMessageRequest(
     val hasContent: Boolean
         get() = !message.isNullOrBlank() || !mediaIds.isNullOrEmpty()
 }
+
+/**
+ * Neue Umfrage: zwei bis zwölf Antworten, Einfach- oder Mehrfachauswahl,
+ * auf Wunsch anonym und mit Ende. Die Frage ist der Text der Nachricht.
+ */
+data class PollRequest(
+    @field:Size(max = 12, message = "options {validation.size.max}")
+    val options: List<@Size(max = 100, message = "options {validation.size.max}") String>? = null,
+    /** Mehrere Antworten wählbar. */
+    val multipleChoice: Boolean = false,
+    /** Niemand sieht, wer was gewählt hat; nur die Zahlen. */
+    val anonymous: Boolean = false,
+    /** Optionales Ende; danach zählen keine Stimmen mehr. */
+    val closesAt: Instant? = null
+)
+
+/** Eigene Stimmen setzen: Positionen der gewählten Antworten, leer nimmt die Stimme zurück. */
+data class PollVoteRequest(
+    @field:Size(max = 12, message = "options {validation.size.max}")
+    val options: List<Int>? = null
+)
+
+/**
+ * Umfrage einer Chatnachricht mit dem aktuellen Stand. Namen gibt es nur bei
+ * nicht anonymen Umfragen.
+ */
+data class ChatPollDto(
+    val options: List<ChatPollOptionDto>,
+    val multipleChoice: Boolean,
+    val anonymous: Boolean,
+    val closesAt: Instant?,
+    val closed: Boolean,
+    /** Wie viele Personen abgestimmt haben. */
+    val voters: Int,
+    /** Ob die lesende Person die Umfrage beenden darf. */
+    val canClose: Boolean
+)
+
+data class ChatPollOptionDto(
+    val index: Int,
+    val label: String,
+    val votes: Int,
+    val votedByMe: Boolean,
+    /** Wer diese Antwort gewählt hat; bei anonymen Umfragen leer. */
+    val voterNames: List<String> = emptyList()
+)
 
 /**
  * Öffentliche Sicht auf eine Konversation. Enthält keine Mitgliederliste, sondern
@@ -84,7 +135,9 @@ data class ChatMessageDto(
      * Antwort der Absenderin (`accepted`/`declined`) auf den Termin, für den die
      * Nachricht geschrieben wurde; nur solange der Termin nicht vorbei ist.
      */
-    val senderRsvp: String? = null
+    val senderRsvp: String? = null,
+    /** Umfrage, wenn die Nachricht eine ist; [message] ist dann die Frage. */
+    val poll: ChatPollDto? = null
 )
 
 /**
@@ -156,7 +209,9 @@ data class ChatMessagePreviewDto(
     /** `image` oder `video`, wenn die Nachricht Fotos/Videos enthält. */
     val mediaKind: String? = null,
     /** Zu-/Absage-Hinweis statt Nachricht (`rsvp_accepted`/`rsvp_declined`). */
-    val kind: String? = null
+    val kind: String? = null,
+    /** Die Nachricht ist eine Umfrage; [message] ist die Frage. */
+    val poll: Boolean = false
 )
 
 /**

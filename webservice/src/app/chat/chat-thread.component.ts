@@ -38,6 +38,8 @@ import { I18nService } from '../i18n/i18n.service';
 import { MediaPrepareError, type PreparedMedia } from '../moments/moment-media';
 import { ModerationApiService } from '../moderation/moderation-api.service';
 import { ReportDialogComponent, type ReportDialogResult } from '../moderation/report-dialog.component';
+import { ChatPollComponent } from './chat-poll.component';
+import { ChatPollDialogComponent, type ChatPollDraft } from './chat-poll-dialog.component';
 
 /** Ein Anhang im Composer: lokal vorbereitet, wird sofort hochgeladen. */
 interface DraftMedia {
@@ -95,6 +97,8 @@ export const QUICK_REACTIONS = [DRINK_EMOJI, '👍', '❤️', '😂', '🎉'] a
     EmojiPickerComponent,
     ReportDialogComponent,
     ModalComponent,
+    ChatPollComponent,
+    ChatPollDialogComponent,
   ],
   template: `
     <div class="chat-thread" [class.is-embedded]="embedded" [class.is-fill]="fill">
@@ -175,7 +179,7 @@ export const QUICK_REACTIONS = [DRINK_EMOJI, '👍', '❤️', '😂', '🎉'] a
                 </span>
               </p>
             } @else {
-            <article class="chat-message" [class.is-own]="isOwn(message)" [class.is-direct]="conversation.type === 'direct'">
+            <article class="chat-message" [class.is-own]="isOwn(message)" [class.is-direct]="conversation.type === 'direct'" [class.is-poll]="!!message.poll">
               @if (!isOwn(message) && conversation.type !== 'direct') {
                 <vereint-avatar-badge class="chat-message-avatar" [name]="message.senderName" />
               }
@@ -197,7 +201,16 @@ export const QUICK_REACTIONS = [DRINK_EMOJI, '👍', '❤️', '😂', '🎉'] a
                   @if (message.media?.length) {
                     <app-chat-media-grid [tiles]="tilesOf(message)" (loaded)="onMediaLoaded()" />
                   }
-                  @if (message.message) {
+                  @if (message.poll; as poll) {
+                    <app-chat-poll
+                      [poll]="poll"
+                      [question]="message.message"
+                      [canVote]="conversation.canWrite"
+                      [busy]="voting() === message.id"
+                      (vote)="votePoll(message, $event)"
+                      (closePoll)="closePoll(message)"
+                    />
+                  } @else if (message.message) {
                     <span class="chat-bubble-text">{{ message.message }}</span>
                   }
                   @if (message.imageUrl) {
@@ -381,6 +394,14 @@ export const QUICK_REACTIONS = [DRINK_EMOJI, '👍', '❤️', '😂', '🎉'] a
         }
       </vereint-modal>
 
+      <app-chat-poll-dialog
+        [open]="pollDialog()"
+        [busy]="pollBusy()"
+        [error]="pollError()"
+        (closed)="closePollDialog()"
+        (submitted)="sendPoll($event)"
+      />
+
       <app-report-dialog
         [open]="!!reportTarget()"
         [personName]="reportTarget()?.senderName ?? null"
@@ -416,6 +437,16 @@ export const QUICK_REACTIONS = [DRINK_EMOJI, '👍', '❤️', '😂', '🎉'] a
             (click)="fileInput.click()"
           >
             <vereint-icon name="attach" />
+          </button>
+          <button
+            type="button"
+            class="chat-icon-button chat-poll-open"
+            data-testid="chat-poll-open"
+            [attr.aria-label]="'chat.poll.create' | t"
+            [attr.title]="'chat.poll.create' | t"
+            (click)="openPollDialog()"
+          >
+            <vereint-icon name="poll" />
           </button>
           <label class="chat-input-label" for="chat-draft">{{ 'chat.composer.placeholder' | t }}</label>
           <input
@@ -622,6 +653,13 @@ export const QUICK_REACTIONS = [DRINK_EMOJI, '👍', '❤️', '😂', '🎉'] a
       }
       .chat-message-avatar {
         flex: none;
+      }
+      /* Umfragen: feste, gut lesbare Breite; die Blase umschließt die Antworten ganz. */
+      .chat-message.is-poll {
+        width: min(85%, 26rem);
+      }
+      .chat-message.is-poll .chat-message-body {
+        flex: 1;
       }
       .chat-message-body {
         min-width: 0;
@@ -925,6 +963,19 @@ export const QUICK_REACTIONS = [DRINK_EMOJI, '👍', '❤️', '😂', '🎉'] a
       .chat-thread.is-embedded .chat-history {
         max-height: min(55vh, 32rem);
       }
+      /* Schmale Displays: Büroklammer, Umfrage und Emoji enger, damit das Eingabefeld Platz behält. */
+      @media (max-width: 640px) {
+        .chat-composer {
+          gap: 0.25rem;
+        }
+        .chat-icon-button {
+          min-width: 2.25rem;
+          padding: 0.2rem;
+        }
+        .chat-input {
+          padding: 0.65rem 0.8rem;
+        }
+      }
       @media (min-width: 641px) {
         .chat-back {
           display: none;
@@ -1004,6 +1055,11 @@ export class ChatThreadComponent implements OnInit, OnChanges, OnDestroy {
   protected readonly reportBusy = signal(false);
   protected readonly reportError = signal<string | null>(null);
   protected readonly actionNotice = signal<string | null>(null);
+  /** Umfrage-Dialog und die Nachricht, in deren Umfrage gerade abgestimmt wird. */
+  protected readonly pollDialog = signal(false);
+  protected readonly pollBusy = signal(false);
+  protected readonly pollError = signal<string | null>(null);
+  protected readonly voting = signal<string | null>(null);
 
   /** Id der offenen Konversation als Signal, für die wartenden Nachrichten. */
   private readonly conversationId = signal<string | null>(null);
@@ -1133,6 +1189,8 @@ export class ChatThreadComponent implements OnInit, OnChanges, OnDestroy {
     this.clearDrafts();
     this.composerPicker.set(false);
     this.fullPicker.set(false);
+    this.pollDialog.set(false);
+    this.voting.set(null);
     this.conversationId.set(this.conversation.id);
     this.refresh();
   }
@@ -1452,6 +1510,79 @@ export class ChatThreadComponent implements OnInit, OnChanges, OnDestroy {
         this.actionError.set(translate('chat.thread.reactionFailed'));
       },
     });
+  }
+
+  protected openPollDialog(): void {
+    this.pollError.set(null);
+    this.composerPicker.set(false);
+    this.pollDialog.set(true);
+  }
+
+  protected closePollDialog(): void {
+    if (this.pollBusy()) return;
+    this.pollDialog.set(false);
+  }
+
+  /** Stellt die Umfrage; Umfragen brauchen Netz und gehen nicht in die Warteschlange. */
+  protected sendPoll(draft: ChatPollDraft): void {
+    const id = this.conversation?.id;
+    if (!id || !this.conversation.canWrite || this.pollBusy()) return;
+    this.pollBusy.set(true);
+    this.pollError.set(null);
+    const clientId = `poll-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    this.api.sendPoll(id, draft.question, draft.poll, clientId, this.conversation.type, this.conversation.stammtischId).subscribe({
+      next: (message) => {
+        this.pollBusy.set(false);
+        this.pollDialog.set(false);
+        if (id !== this.conversation.id) return;
+        this.messages.update((list) =>
+          list?.some((existing) => existing.id === message.id) ? list : [...(list ?? []), message],
+        );
+        this.sent.emit(message);
+        this.scrollToEnd();
+      },
+      error: (error: unknown) => {
+        this.pollBusy.set(false);
+        this.pollError.set(describeApiError(error));
+      },
+    });
+  }
+
+  /** Setzt die eigene Auswahl und übernimmt den Serverstand. */
+  protected votePoll(message: ChatMessageDto, options: number[]): void {
+    if (this.voting()) return;
+    const id = this.conversation.id;
+    this.voting.set(message.id);
+    this.actionError.set(null);
+    this.api.votePoll(id, message.id, options, this.conversation.type, this.conversation.stammtischId).subscribe({
+      next: (updated) => this.applyUpdate(id, updated),
+      error: (error: unknown) => {
+        this.voting.set(null);
+        this.actionError.set(describeApiError(error));
+      },
+    });
+  }
+
+  protected closePoll(message: ChatMessageDto): void {
+    const id = this.conversation.id;
+    this.voting.set(message.id);
+    this.actionError.set(null);
+    this.api.closePoll(id, message.id, this.conversation.type, this.conversation.stammtischId).subscribe({
+      next: (updated) => this.applyUpdate(id, updated),
+      error: (error: unknown) => {
+        this.voting.set(null);
+        this.actionError.set(describeApiError(error));
+      },
+    });
+  }
+
+  private applyUpdate(conversationId: string, updated: ChatMessageDto): void {
+    this.voting.set(null);
+    if (conversationId !== this.conversation.id) return;
+    // Haken und App-Id bleiben, die Antwort enthält sie nicht immer.
+    this.messages.update((list) =>
+      (list ?? []).map((entry) => (entry.id === updated.id ? { ...entry, ...updated, receipt: updated.receipt ?? entry.receipt } : entry)),
+    );
   }
 
   /** Gelesen gilt erst, wenn der Chat auch zu sehen ist. */

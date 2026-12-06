@@ -212,10 +212,16 @@ class ChatService(
      * Push; siehe [ChatNotifier]) und zählt sie für die Statistik.
      * Direktnachrichten zählen nicht.
      */
-    fun recordMessage(message: ChatMessageEntity, sender: UserEntity?, event: EventEntity?, media: List<ChatMediaDto> = emptyList()) {
+    fun recordMessage(
+        message: ChatMessageEntity,
+        sender: UserEntity?,
+        event: EventEntity?,
+        media: List<ChatMediaDto> = emptyList(),
+        poll: Boolean = false
+    ) {
         val type = message.conversation?.type
         if (type == ConversationService.TYPE_DIRECT) return
-        chatNotifier.messageSent(message, media)
+        chatNotifier.messageSent(message, media, poll)
         statisticsRecorder.record(
             StatisticFeature.CHAT_MESSAGE,
             actor = sender,

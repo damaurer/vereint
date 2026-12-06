@@ -65,7 +65,8 @@ class DirectMessageService(
     private val liveUpdateHub: LiveUpdateHub,
     private val chatReceipts: ChatReceipts,
     private val typingSignals: TypingSignals,
-    private val mediaAttachments: ChatMediaAttachments
+    private val mediaAttachments: ChatMediaAttachments,
+    private val chatPolls: ChatPolls
 ) {
 
     fun list(principal: UserPrincipal): List<ConversationSummaryDto> {
@@ -162,6 +163,7 @@ class DirectMessageService(
         if (text.isEmpty() && mediaIds.isEmpty()) {
             throw InvalidRequestException(Msg("error.field.blank", "message"), ErrorCode.INVALID_REQUEST)
         }
+        val poll = request.poll?.let { chatPolls.parse(it, text, mediaIds.isNotEmpty()) }
         val saved = messageRepository.save(
             DirectMessageEntity(
                 conversation = conversation,
@@ -172,6 +174,7 @@ class DirectMessageService(
             )
         )
         val media = mediaAttachments.attachDirect(mediaIds, conversation.id, caller.id, saved.id)
+        poll?.let { chatPolls.createDirect(saved.id, it) }
         // Eigene Nachrichten gelten als gelesen.
         participant.lastReadAt = saved.createdAt
         // Beide Seiten sehen die Nachricht sofort, auch auf weiteren eigenen Geräten.
@@ -180,7 +183,11 @@ class DirectMessageService(
             listOf(partner.id),
             PushMessage(
                 title = Messages.defaultText(Msg("notification.direct.title", caller.displayName)).trim(),
-                body = saved.message.ifBlank { Messages.defaultText(ChatNotifier.mediaNotice(media)).trim() },
+                body = if (poll != null) {
+                    Messages.defaultText(ChatNotifier.pollNotice(saved.message)).trim()
+                } else {
+                    saved.message.ifBlank { Messages.defaultText(ChatNotifier.mediaNotice(media)).trim() }
+                },
                 type = PersonalAlertService.TYPE_DIRECT_MESSAGE,
                 link = "/chat?id=${conversation.id}",
                 // Je Gespräch eine Benachrichtigung: eine neue ersetzt die vorige.
@@ -241,6 +248,36 @@ class DirectMessageService(
         return withReactions(listOf(message), caller).first()
     }
 
+    /** Stimmt in einer Umfrage ab; [choice] ist die ganze eigene Auswahl (leer nimmt sie zurück). */
+    fun votePoll(conversationId: UUID, messageId: UUID, choice: List<Int>?, principal: UserPrincipal): ChatMessageDto {
+        val caller = userService.getOrCreateUser(principal)
+        val conversation = requireWritableDirect(conversationId, caller)
+        val message = requireMessage(conversation, messageId)
+        chatPolls.voteDirect(message.id, caller.id, choice)
+        publishChange(conversation)
+        return withReactions(listOf(message), caller).first()
+    }
+
+    /** Beendet eine Umfrage; nur wer sie gestellt hat. */
+    fun closePoll(conversationId: UUID, messageId: UUID, principal: UserPrincipal): ChatMessageDto {
+        val caller = userService.getOrCreateUser(principal)
+        val conversation = requireReadableDirect(conversationId, caller)
+        val message = requireMessage(conversation, messageId)
+        chatPolls.closeDirect(message.id, allowed = message.sender?.id == caller.id)
+        publishChange(conversation)
+        return withReactions(listOf(message), caller).first()
+    }
+
+    private fun requireMessage(conversation: DirectConversationEntity, messageId: UUID): DirectMessageEntity =
+        messageRepository.findById(messageId)
+            .filter { it.conversation?.id == conversation.id }
+            .orElseThrow { ResourceNotFoundException(Msg("error.chat.messageNotFound", messageId), ErrorCode.NOT_FOUND) }
+
+    private fun publishChange(conversation: DirectConversationEntity) {
+        val participants = participantRepository.findByConversationId(conversation.id).mapNotNull { it.user?.id }
+        liveUpdateHub.publish(participants, LiveEvent(LiveEvent.DIRECT, conversationId = conversation.id.toString()))
+    }
+
     /** Lesezugriff auf ein Gespräch für Beteiligte (sonst `404`). */
     internal fun requireReadableDirect(conversationId: UUID, caller: UserEntity): DirectConversationEntity =
         requireParticipant(conversationId, caller).conversation!!
@@ -299,7 +336,8 @@ class DirectMessageService(
                     senderName = it.sender?.displayName ?: ChatService.UNKNOWN_SENDER_NAME,
                     message = it.message,
                     createdAt = it.createdAt,
-                    mediaKind = ChatMediaAttachments.previewKind(mediaAttachments.directMedia(listOf(it.id))[it.id])
+                    mediaKind = ChatMediaAttachments.previewKind(mediaAttachments.directMedia(listOf(it.id))[it.id]),
+                    poll = chatPolls.isDirectPoll(it.id)
                 )
             },
             unreadCount = unreadFor(conversation, own, caller),
@@ -327,13 +365,15 @@ class DirectMessageService(
         toMessageDto(message).copy(
             clientId = message.clientId,
             receipt = chatReceipts.receiptsForDirect(conversation, listOf(message), caller)[message.id],
-            media = mediaAttachments.directMedia(listOf(message.id))[message.id].orEmpty()
+            media = mediaAttachments.directMedia(listOf(message.id))[message.id].orEmpty(),
+            poll = chatPolls.directPolls(mapOf(message.id to message.sender?.id), caller.id)[message.id]
         )
 
     private fun withReactions(messages: List<DirectMessageEntity>, caller: UserEntity): List<ChatMessageDto> {
         if (messages.isEmpty()) return emptyList()
         val byMessage = reactionRepository.findByMessageIdIn(messages.map { it.id }).groupBy { it.message?.id }
         val media = mediaAttachments.directMedia(messages.map { it.id })
+        val polls = chatPolls.directPolls(messages.associate { it.id to it.sender?.id }, caller.id)
         return messages.map { message ->
             val reactions = byMessage[message.id].orEmpty()
                 .groupBy { it.emoji }
@@ -344,7 +384,8 @@ class DirectMessageService(
             toMessageDto(message).copy(
                 reactions = reactions,
                 clientId = message.clientId.takeIf { message.sender?.id == caller.id },
-                media = media[message.id].orEmpty()
+                media = media[message.id].orEmpty(),
+                poll = polls[message.id]
             )
         }
     }

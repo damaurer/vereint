@@ -47,7 +47,7 @@ class ChatNotifier(
 ) {
 
     /** Neue Nachricht: Live-Signal an alle Leser (auch die eigenen anderen Geräte), Push an alle anderen. */
-    fun messageSent(message: ChatMessageEntity, media: List<ChatMediaDto> = emptyList()) {
+    fun messageSent(message: ChatMessageEntity, media: List<ChatMediaDto> = emptyList(), poll: Boolean = false) {
         val conversation = message.conversation ?: return
         val audience = audienceOf(conversation)
         publish(conversation, audience)
@@ -61,7 +61,7 @@ class ChatNotifier(
                 recipients,
                 PushMessage(
                     title = text(Msg("notification.chat.title", senderName, chatTitle(conversation))),
-                    body = message.message.ifBlank { text(mediaNotice(media)) },
+                    body = if (poll) text(pollNotice(message.message)) else message.message.ifBlank { text(mediaNotice(media)) },
                     type = TYPE_CHAT_MESSAGE,
                     link = link,
                     stammtischId = TenantContext.stammtischId()?.toString(),
@@ -122,6 +122,9 @@ class ChatNotifier(
         /** Push- und Listentext einer Nachricht ohne Text: Foto oder Video. */
         fun mediaNotice(media: List<ChatMediaDto>): Msg =
             if (media.isNotEmpty() && media.all { it.kind == "video" }) Msg("notification.chat.video") else Msg("notification.chat.image")
+
+        /** Push-Text einer Umfrage: „📊 Umfrage: Frage“. */
+        fun pollNotice(question: String): Msg = Msg("notification.chat.poll", question)
 
         const val TYPE_CHAT_MESSAGE = "chat_message"
     }

@@ -885,6 +885,39 @@ export interface ChatMessageDto {
   rsvpEventStartsAt?: string | null;
   /** Antwort der Absenderin auf den Termin, für den sie schrieb (bis er vorbei ist). */
   senderRsvp?: 'accepted' | 'declined' | null;
+  /** Umfrage, wenn die Nachricht eine ist; `message` ist dann die Frage. */
+  poll?: ChatPoll | null;
+}
+
+/** Umfrage einer Chatnachricht mit aktuellem Stand. */
+export interface ChatPoll {
+  options: ChatPollOption[];
+  multipleChoice: boolean;
+  /** Niemand sieht Namen, nur Zahlen. */
+  anonymous: boolean;
+  closesAt: string | null;
+  closed: boolean;
+  /** Wie viele Personen abgestimmt haben. */
+  voters: number;
+  /** Ob man selbst die Umfrage beenden darf. */
+  canClose: boolean;
+}
+
+export interface ChatPollOption {
+  index: number;
+  label: string;
+  votes: number;
+  votedByMe: boolean;
+  /** Wer diese Antwort gewählt hat; bei anonymen Umfragen leer. */
+  voterNames?: string[];
+}
+
+/** Neue Umfrage; die Frage ist der Text der Nachricht. */
+export interface NewChatPoll {
+  options: string[];
+  multipleChoice: boolean;
+  anonymous: boolean;
+  closesAt?: string | null;
 }
 
 /** Nachrichten-Info: Stand einer eigenen Nachricht je Person. */
@@ -947,6 +980,8 @@ export interface ConversationSummary {
     /** Foto/Video in der Nachricht (Vorschau „📷 Foto“). */
     mediaKind?: 'image' | 'video' | null;
     kind?: ChatNoteKind | null;
+    /** Die Nachricht ist eine Umfrage (Vorschau „📊 Frage“). */
+    poll?: boolean;
   } | null;
   unreadCount: number;
   pinned: PinnedNote | null;

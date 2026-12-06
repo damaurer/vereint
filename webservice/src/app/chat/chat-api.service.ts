@@ -10,6 +10,7 @@ import type {
   FriendContact,
   MemberProfile,
   MessageInfo,
+  NewChatPoll,
   ReportCreated,
 } from '../api/api.types';
 
@@ -116,6 +117,49 @@ export class ChatApiService {
     return this.api.post<ChatMessageDto>(
       `${this.path(conversationId, type)}/messages/${encodeURIComponent(messageId)}/reactions`,
       { emoji },
+      this.headers(type, group),
+    );
+  }
+
+  /**
+   * Stellt eine Umfrage: eine Nachricht mit der Frage als Text. Geht ohne
+   * Warteschlange direkt hinaus, damit Fehler gleich im Dialog stehen.
+   */
+  sendPoll(
+    conversationId: string,
+    question: string,
+    poll: NewChatPoll,
+    clientId: string,
+    type?: ConversationType,
+    group?: string | null,
+  ): Observable<ChatMessageDto> {
+    return this.api.post<ChatMessageDto>(
+      `${this.path(conversationId, type)}/messages`,
+      { message: question, clientId, poll },
+      this.headers(type, group),
+    );
+  }
+
+  /** Setzt die eigene Auswahl einer Umfrage (Positionen der Antworten; leer = Stimme zurück). */
+  votePoll(
+    conversationId: string,
+    messageId: string,
+    options: number[],
+    type?: ConversationType,
+    group?: string | null,
+  ): Observable<ChatMessageDto> {
+    return this.api.post<ChatMessageDto>(
+      `${this.path(conversationId, type)}/messages/${encodeURIComponent(messageId)}/poll/votes`,
+      { options },
+      this.headers(type, group),
+    );
+  }
+
+  /** Beendet eine Umfrage (Erstellerin, in Gruppen auch Vorstand/Administration). */
+  closePoll(conversationId: string, messageId: string, type?: ConversationType, group?: string | null): Observable<ChatMessageDto> {
+    return this.api.post<ChatMessageDto>(
+      `${this.path(conversationId, type)}/messages/${encodeURIComponent(messageId)}/poll/close`,
+      {},
       this.headers(type, group),
     );
   }

@@ -740,6 +740,30 @@ interface DirectMediaRepository : JpaRepository<DirectMediaEntity, UUID> {
     fun findByMessageIdIsNullAndCreatedAtBefore(cutoff: Instant): List<DirectMediaEntity>
 }
 
+@Repository
+interface ChatPollRepository : JpaRepository<ChatPollEntity, UUID> {
+    fun findByMessageIdIn(messageIds: Collection<UUID>): List<ChatPollEntity>
+    fun findByMessageId(messageId: UUID): Optional<ChatPollEntity>
+}
+
+@Repository
+interface ChatPollVoteRepository : JpaRepository<ChatPollVoteEntity, UUID> {
+    fun findByPollIdIn(pollIds: Collection<UUID>): List<ChatPollVoteEntity>
+    fun findByPollIdAndUserId(pollId: UUID, userId: UUID): List<ChatPollVoteEntity>
+}
+
+@Repository
+interface DirectPollRepository : JpaRepository<DirectPollEntity, UUID> {
+    fun findByMessageIdIn(messageIds: Collection<UUID>): List<DirectPollEntity>
+    fun findByMessageId(messageId: UUID): Optional<DirectPollEntity>
+}
+
+@Repository
+interface DirectPollVoteRepository : JpaRepository<DirectPollVoteEntity, UUID> {
+    fun findByPollIdIn(pollIds: Collection<UUID>): List<DirectPollVoteEntity>
+    fun findByPollIdAndUserId(pollId: UUID, userId: UUID): List<DirectPollVoteEntity>
+}
+
 // --- Persönliche, gruppenübergreifende Daten (keine Gruppe, keine Row-Level-Security) ---
 
 @Repository
