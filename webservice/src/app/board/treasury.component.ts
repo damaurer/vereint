@@ -11,7 +11,7 @@ import { BoardApiService } from './board-api.service';
 import type {
   EventLedgerSummary,
   EventStatus,
-  EventSummary,
+  TreasuryEvent,
   LedgerEntry,
   MemberBalance,
   MemberBalanceOverview,
@@ -256,7 +256,11 @@ interface MemberLedger {
                       }
                       @if (entry.note) {
                         <span class="member-list-note treasury-entry-note">
-                          <span class="visually-hidden">{{ 'member.wallet.noteLabel' | t }}: </span>{{ entry.note }}
+                          @if (entry.entryType === 'correction') {
+                            <span class="treasury-entry-reason">{{ 'member.wallet.reasonLabel' | t }}:</span> {{ entry.note }}
+                          } @else {
+                            <span class="visually-hidden">{{ 'member.wallet.noteLabel' | t }}: </span>{{ entry.note }}
+                          }
                         </span>
                       }
                     </li>
@@ -289,19 +293,27 @@ interface MemberLedger {
             <ul class="member-list">
               @for (event of list; track event.id) {
                 <li class="member-list-item treasury-event">
-                  <span class="member-list-title">{{ event.title }}</span>
+                  <span class="treasury-event-head">
+                    <span class="member-list-title">{{ event.title }}</span>
+                    <span class="member-list-meta">
+                      <time [attr.datetime]="event.startsAt">{{ formatShortDate(event.startsAt) }}</time>
+                    </span>
+                  </span>
                   <vereint-status-badge
                     [label]="eventStatusLabel(event.status)"
                     [tone]="eventTone(event.status)"
                   />
-                  <button
-                    type="button"
-                    class="member-button member-button-secondary"
-                    [disabled]="busy()"
-                    (click)="loadSummary(event.id)"
-                  >
-                    {{ 'board.treasury.summaryButton' | t }}
-                  </button>
+                  @if (event.hasSettlement) {
+                    <button
+                      type="button"
+                      class="member-button member-button-secondary"
+                      [disabled]="busy()"
+                      [attr.aria-label]="'board.treasury.summaryAria' | t: { event: event.title }"
+                      (click)="loadSummary(event.id)"
+                    >
+                      {{ 'board.treasury.summaryButton' | t }}
+                    </button>
+                  }
                 </li>
               }
             </ul>
@@ -506,6 +518,14 @@ interface MemberLedger {
       .treasury-entry-note {
         grid-column: 1 / -1;
       }
+      .treasury-entry-reason {
+        font-weight: 600;
+      }
+      .treasury-event-head {
+        display: grid;
+        gap: 0.15rem;
+        min-width: 0;
+      }
       .treasury-entry-chosen {
         outline: 2px solid var(--color-brand);
         outline-offset: -2px;
@@ -545,7 +565,7 @@ interface MemberLedger {
         .treasury-event {
           grid-template-columns: minmax(0, 1fr) auto;
         }
-        .treasury-event .member-list-title {
+        .treasury-event-head {
           grid-column: 1 / -1;
         }
         .treasury-event vereint-status-badge {
@@ -560,7 +580,7 @@ export class TreasuryComponent implements OnInit, OnDestroy {
   private readonly api = inject(BoardApiService);
   private readonly document = inject(DOCUMENT);
 
-  protected readonly events = new AsyncState<EventSummary[]>();
+  protected readonly events = new AsyncState<TreasuryEvent[]>();
   protected readonly balances = new AsyncState<MemberBalanceOverview[]>();
   protected readonly ledger = new AsyncState<MemberLedger>();
 
@@ -666,7 +686,7 @@ export class TreasuryComponent implements OnInit, OnDestroy {
   }
 
   protected reload(): void {
-    this.events.run(this.api.listEvents());
+    this.events.run(this.api.listTreasuryEvents());
   }
 
   protected reloadBalances(): void {

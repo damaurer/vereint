@@ -4,7 +4,7 @@ Für den Thekendienst. Das Thekenterminal ist die digitale Strichliste: Ein Tabl
 
 Runden gibt jede Person am eigenen Handy aus; das Terminal zeigt sie nur an (siehe [Runden](#runden)).
 
-Voraussetzung: Das Tablet ist mit dem Thekenkonto angemeldet (siehe [Thekentablet einrichten](04-administration.md#thekentablet-einrichten)), und der Vorstand hat das Event auf **Aktiv** gestellt.
+Voraussetzung: Das Tablet ist mit dem Thekenkonto angemeldet (siehe [Thekentablet einrichten](04-administration.md#thekentablet-einrichten)), und das Event ist **Aktiv**. Veröffentlichte Events werden 30 Minuten vor Beginn von selbst aktiv.
 
 ## Abend auswählen
 
@@ -12,7 +12,7 @@ Voraussetzung: Das Tablet ist mit dem Thekenkonto angemeldet (siehe [Thekentable
 
 Öffne **Thekenterminal** (am Handy unter **Mehr**, Abschnitt **Verwaltung**; am Rechner links unter **Verwaltung**). Unter **Aktive Events** stehen alle Abende, die gerade laufen. Tippe beim richtigen Abend auf **Auswählen**.
 
-Erscheint kein Event, ist der Abend noch nicht auf **Aktiv** gestellt. Bitte den Vorstand oder Gastgeber darum.
+Ein Abend erscheint hier 30 Minuten vor Beginn von selbst; die Liste aktualisiert sich alle 30 Sekunden. Erscheint kein Event, ist es noch nicht veröffentlicht, beginnt erst später oder ist schon vorbei. Bitte dann den Vorstand oder Gastgeber, es auf **Aktiv** zu stellen.
 
 ## Kiosk-Modus
 

@@ -7,6 +7,8 @@ import de.maurer.baseservice.domain.UserRoleId
 import de.maurer.baseservice.error.ErrorCode
 import de.maurer.baseservice.error.InvalidRequestException
 import de.maurer.baseservice.error.Msg
+import de.maurer.baseservice.domain.EventStatus
+import de.maurer.baseservice.repository.EventParticipantRepository
 import de.maurer.baseservice.repository.StammtischMemberRepository
 import de.maurer.baseservice.repository.StammtischRoleRepository
 import de.maurer.baseservice.repository.UserRoleRepository
@@ -14,6 +16,7 @@ import de.maurer.baseservice.security.UserRole
 import de.maurer.baseservice.tenancy.TenantContext
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.time.Instant
 
 /**
  * Mitgliedschaften im aktuellen Stammtisch anlegen und beenden.
@@ -26,7 +29,8 @@ import org.springframework.transaction.annotation.Transactional
 class MembershipService(
     private val memberRepository: StammtischMemberRepository,
     private val roleRepository: StammtischRoleRepository,
-    private val userRoleRepository: UserRoleRepository
+    private val userRoleRepository: UserRoleRepository,
+    private val eventParticipantRepository: EventParticipantRepository
 ) {
 
     /**
@@ -55,13 +59,26 @@ class MembershipService(
         return !wasActive
     }
 
-    /** Beendet die Mitgliedschaft; Buchungen und Verläufe bleiben erhalten, Rollen entfallen. */
-    fun deactivate(user: UserEntity) {
+    /**
+     * Beendet die Mitgliedschaft; Buchungen und Verläufe bleiben erhalten, Rollen
+     * entfallen. Einladungen zu kommenden Events (Entwurf oder veröffentlicht)
+     * fallen weg, damit keine Erinnerungen mehr kommen und die Gästeliste stimmt;
+     * vergangene und laufende Events behalten die Person.
+     */
+    fun deactivate(user: UserEntity, now: Instant = Instant.now()) {
         val member = memberRepository.findByUserId(user.id).orElse(null) ?: return
         member.active = false
         memberRepository.save(member)
         userRoleRepository.deleteByIdUserId(user.id)
         userRoleRepository.flush()
+        val upcoming = eventParticipantRepository.findByUserId(user.id).filter { participant ->
+            val event = participant.event ?: return@filter false
+            event.startsAt.isAfter(now) && event.status in UPCOMING_STATUSES
+        }
+        if (upcoming.isNotEmpty()) {
+            eventParticipantRepository.deleteAll(upcoming)
+            eventParticipantRepository.flush()
+        }
     }
 
     @Transactional(readOnly = true)
@@ -69,4 +86,8 @@ class MembershipService(
 
     @Transactional(readOnly = true)
     fun membership(user: UserEntity): StammtischMemberEntity? = memberRepository.findByUserId(user.id).orElse(null)
+
+    private companion object {
+        val UPCOMING_STATUSES = setOf(EventStatus.draft, EventStatus.published)
+    }
 }

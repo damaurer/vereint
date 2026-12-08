@@ -159,4 +159,46 @@ describe('NotificationsComponent', () => {
     expect(root.querySelector('.item-accept')).toBeNull();
     expect(root.querySelector('.item-decline')).toBeTruthy();
   });
+
+  it('offers no second acceptance once the server knows the answer', async () => {
+    api.list.mockReturnValue(
+      of([
+        {
+          ...mockNotifications[0],
+          id: 'n-10',
+          read: true,
+          type: 'event_invitation',
+          title: 'Einladung: Grillen',
+          link: '/events/e-1',
+          rsvp: 'accepted',
+        },
+      ]),
+    );
+    const fixture = await create();
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.textContent).toContain('Du hast zugesagt');
+    expect(root.querySelector('.item-accept')).toBeNull();
+    expect(root.querySelector('.item-decline')).toBeTruthy();
+  });
+
+  it('applies an answer to every invitation of the same event', async () => {
+    const invitation = {
+      ...mockNotifications[0],
+      type: 'event_invitation',
+      title: 'Einladung: Grillen',
+      link: '/events/e-1',
+      rsvp: 'invited' as const,
+    };
+    api.list.mockReturnValue(of([{ ...invitation, id: 'n-11' }, { ...invitation, id: 'n-12' }]));
+    const fixture = await create();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelectorAll('.item-accept').length).toBe(2);
+
+    (root.querySelector('.item-accept') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(api.respondToEvent).toHaveBeenCalledTimes(1);
+    expect(root.querySelectorAll('.item-accept').length).toBe(0);
+  });
 });

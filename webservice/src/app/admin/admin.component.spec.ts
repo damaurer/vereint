@@ -4,7 +4,8 @@ import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { ApiError } from '../api/api-client.service';
 import type { PagedResponse, UserSummary } from '../auth/auth.types';
-import type { AuditLogEntry, MemberProfile } from '../api/api.types';
+import type { AuditLogEntry, MemberProfile, MemberRemovalPreview } from '../api/api.types';
+import { AuthService } from '../auth/auth.service';
 import { AdminApiService } from './admin-api.service';
 import { AdminComponent } from './admin.component';
 import { StammtischApiService, type StammtischRolesDto } from '../stammtisch/stammtisch-api.service';
@@ -103,6 +104,23 @@ interface AdminInternals {
   page(): number;
   filteredUsers(): UserSummary[];
   pagedUsers(): UserSummary[];
+  openRemoval(user: UserSummary): void;
+  confirmRemoval(preview: MemberRemovalPreview): void;
+  removal(): MemberRemovalPreview | null;
+  removalTarget(): UserSummary | null;
+  confirmBalance: boolean;
+}
+
+function preview(extra: Partial<MemberRemovalPreview> = {}): MemberRemovalPreview {
+  return {
+    userId: 'u-2',
+    displayName: 'Bob',
+    currency: 'EUR',
+    creditBalance: '0.00',
+    upcomingInvitations: 0,
+    blockedReason: null,
+    ...extra,
+  };
 }
 
 describe('AdminComponent', () => {
@@ -114,7 +132,10 @@ describe('AdminComponent', () => {
     assignRoles: ReturnType<typeof vi.fn>;
     updateUser: ReturnType<typeof vi.fn>;
     updateStatus: ReturnType<typeof vi.fn>;
+    removalPreview: ReturnType<typeof vi.fn>;
+    removeMember: ReturnType<typeof vi.fn>;
   };
+  let permissions: string[];
 
   const create = async () => {
     TestBed.configureTestingModule({
@@ -123,6 +144,7 @@ describe('AdminComponent', () => {
         provideRouter([]),
         { provide: AdminApiService, useValue: api },
         { provide: StammtischApiService, useValue: groups },
+        { provide: AuthService, useValue: { getSession: vi.fn(async () => ({ permissions })) } },
       ],
     });
     const fixture = TestBed.createComponent(AdminComponent);
@@ -147,7 +169,10 @@ describe('AdminComponent', () => {
       assignRoles: vi.fn(() => of(profile)),
       updateUser: vi.fn(() => of(profile)),
       updateStatus: vi.fn(() => of(profile)),
+      removalPreview: vi.fn(() => of(preview())),
+      removeMember: vi.fn(() => of(undefined)),
     };
+    permissions = ['members.read', 'members.manage', 'roles.manage', 'members.remove'];
   });
 
   it('renders the members table and the audit log', async () => {
@@ -275,5 +300,69 @@ describe('AdminComponent', () => {
     api.listUsers.mockReturnValue(throwError(() => new ApiError(403, 'permission_denied', '')));
     const fixture = await create();
     expect(html(fixture)).toContain('nicht verfügbar');
+  });
+
+  it('lets the board remove members but not edit roles', async () => {
+    permissions = ['members.read', 'members.invite', 'members.remove'];
+    const fixture = await create();
+    const buttons = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button')).map((b) =>
+      b.textContent?.trim(),
+    );
+    expect(buttons).not.toContain('Bearbeiten');
+    expect(buttons).toContain('Entfernen');
+  });
+
+  it('hides the remove action without permission', async () => {
+    permissions = ['members.read', 'roles.manage'];
+    const fixture = await create();
+    const buttons = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button')).map((b) =>
+      b.textContent?.trim(),
+    );
+    expect(buttons).not.toContain('Entfernen');
+  });
+
+  it('asks for an extra confirmation when credit is still open', async () => {
+    api.removalPreview.mockReturnValue(of(preview({ creditBalance: '-3.50', upcomingInvitations: 2 })));
+    const fixture = await create();
+    const cmp = fixture.componentInstance as unknown as AdminInternals;
+    cmp.openRemoval(manyUsers.content[1]);
+    fixture.detectChanges();
+    expect(api.removalPreview).toHaveBeenCalledWith('u-2');
+    expect(document.body.textContent).toContain('Bob aus der Gruppe entfernen?');
+    expect(document.body.textContent).toContain('Offene Schulden');
+    expect(document.body.textContent).toContain('2 kommenden Events');
+    const confirm = document.querySelector('[data-testid="removal-confirm"]') as HTMLButtonElement;
+    expect(confirm.disabled).toBe(true);
+
+    cmp.confirmBalance = true;
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(confirm.disabled).toBe(false);
+    confirm.click();
+    expect(api.removeMember).toHaveBeenCalledWith('u-2', true);
+    fixture.detectChanges();
+    expect(cmp.removalTarget()).toBeNull();
+    expect(html(fixture)).toContain('Bob wurde aus der Gruppe entfernt.');
+    expect(api.listUsers).toHaveBeenCalledTimes(2);
+  });
+
+  it('removes without balance confirmation when nothing is open', async () => {
+    const fixture = await create();
+    const cmp = fixture.componentInstance as unknown as AdminInternals;
+    cmp.openRemoval(manyUsers.content[1]);
+    fixture.detectChanges();
+    cmp.confirmRemoval(cmp.removal()!);
+    expect(api.removeMember).toHaveBeenCalledWith('u-2', false);
+  });
+
+  it('explains why a removal is not possible', async () => {
+    api.removalPreview.mockReturnValue(of(preview({ blockedReason: 'managerProtected' })));
+    const fixture = await create();
+    const cmp = fixture.componentInstance as unknown as AdminInternals;
+    cmp.openRemoval(manyUsers.content[0]);
+    fixture.detectChanges();
+    expect(document.body.textContent).toContain('Nur ein Admin kann sie entfernen');
+    expect(document.querySelector('[data-testid="removal-confirm"]')).toBeNull();
   });
 });

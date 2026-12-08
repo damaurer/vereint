@@ -90,7 +90,7 @@ import { translate } from '../i18n/i18n.service';
 
                   <p class="item-body">{{ item.body }}</p>
 
-                  @if (answered()[item.id]; as answer) {
+                  @if (answerOf(item); as answer) {
                     <p class="item-answered" role="status">{{ answeredText(answer) }}</p>
                   }
                   @if (rsvpErrors()[item.id]; as error) {
@@ -101,7 +101,7 @@ import { translate } from '../i18n/i18n.service';
                     <time class="item-time" [attr.datetime]="item.createdAt">{{ formatDayTime(item.createdAt) }}</time>
                     <div class="item-actions">
                       @if (item.type === 'event_invitation' && eventIdOf(item.link); as eventId) {
-                        @if (answered()[item.id] !== 'accepted') {
+                        @if (answerOf(item) !== 'accepted') {
                           <button
                             type="button"
                             class="btn-primary-sm item-accept"
@@ -111,7 +111,7 @@ import { translate } from '../i18n/i18n.service';
                             {{ 'member.rsvp.accept' | t }}
                           </button>
                         }
-                        @if (answered()[item.id] !== 'declined') {
+                        @if (answerOf(item) !== 'declined') {
                           <button
                             type="button"
                             class="btn-secondary-sm item-decline"
@@ -326,7 +326,10 @@ export class NotificationsComponent implements OnInit, OnDestroy {
   /** Geteilt mit dem Glocken-Badge in der Shell. */
   protected readonly unreadCount = inject(UnreadBadgeStore).count;
   protected readonly busy = signal(false);
-  /** Antworten auf Einladungen, die in dieser Ansicht gegeben wurden. */
+  /**
+   * Antworten je Event, die in dieser Ansicht gegeben wurden. Gilt für alle
+   * Einladungen zum selben Event und geht der Antwort vom Server vor.
+   */
   protected readonly answered = signal<Record<string, 'accepted' | 'declined'>>({});
   protected readonly rsvpErrors = signal<Record<string, string>>({});
 
@@ -416,6 +419,19 @@ export class NotificationsComponent implements OnInit, OnDestroy {
     return match && match[1] !== 'new' ? decodeURIComponent(match[1]) : null;
   }
 
+  /**
+   * Aktuelle Zu- oder Absage zur Einladung: zuerst die hier gegebene, sonst die
+   * vom Server. So bietet die Liste auch nach dem Neuladen oder einer Antwort
+   * aus der Push-Mitteilung keine zweite gleiche Zusage an.
+   */
+  protected answerOf(item: NotificationItem): 'accepted' | 'declined' | null {
+    if (item.type !== 'event_invitation') return null;
+    const eventId = this.eventIdOf(item.link);
+    const local = eventId ? this.answered()[eventId] : undefined;
+    if (local) return local;
+    return item.rsvp === 'accepted' || item.rsvp === 'declined' ? item.rsvp : null;
+  }
+
   protected answeredText(answer: 'accepted' | 'declined'): string {
     return translate(answer === 'accepted' ? 'notifications.answered.accepted' : 'notifications.answered.declined');
   }
@@ -431,7 +447,7 @@ export class NotificationsComponent implements OnInit, OnDestroy {
     this.notificationsApi.respondToEvent(eventId, status).subscribe({
       next: () => {
         this.busy.set(false);
-        this.answered.update((map) => ({ ...map, [item.id]: status }));
+        this.answered.update((map) => ({ ...map, [eventId]: status }));
         if (!item.read) this.markAsRead(item.id);
       },
       error: (error: unknown) => {

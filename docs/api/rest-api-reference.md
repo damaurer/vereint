@@ -52,6 +52,7 @@ Für die eigene Person lehnt der Fachservice Rollen-, Berechtigungs- und Status�
 | `GET` | `/api/v1/ledger/balances` | Guthaben aller Mitglieder | `ledger.read` |
 | `GET` | `/api/v1/ledger/members/{memberId}/balance` | Guthaben und Kennzahlen eines Mitglieds (`MemberBalanceDto`) | eigenes Konto oder `ledger.read` |
 | `GET` | `/api/v1/ledger/members/{memberId}/entries` | Buchungen eines Mitglieds (`List<LedgerEntryDto>`) | eigenes Konto oder `ledger.read` |
+| `GET` | `/api/v1/ledger/events` | Aktive und abgeschlossene Events der Kasse mit Zahl der Buchungen (`TreasuryEventDto`) | `ledger.read` oder `event.manage` |
 | `GET` | `/api/v1/ledger/events/{eventId}/summary` | Abrechnung eines Events (`EventLedgerSummaryDto`) | `ledger.read` oder `event.manage` |
 | `GET` | `/api/v1/ledger/purchases/catalog` | Getränke des Gruppenkatalogs, die man statt zu scannen wählen und bezahlen kann (freigegeben, aktiv, mit Preis): `id`, `name`, `category`, `unitPrice`, `currency` (Issue #122) | `purchase.self` |
 | `POST` | `/api/v1/ledger/purchases/preview` | Preis und Event zu einem Barcode oder einem aus dem Katalog gewählten Getränk (`drinkId` statt `barcode`, genau eines von beiden) vorab ermitteln; ohne laufendes Event mit Selbstbedienung stattdessen `creditPurchase` (Katalogpreis oder `null`) und `foreignDrink` (Fremdgetränk möglich), `drinkId` ist `null` bei Getränken nur aus der Getränkedatenbank | `purchase.self` |
@@ -303,6 +304,8 @@ Fachlich: [Gruppen](../domains/stammtische.md).
 | `GET` | `/api/v1/stammtisch` | Gewählte Gruppe mit eigenen Rechten | Mitglied |
 | `PUT` | `/api/v1/stammtisch` | Gruppe umbenennen | `stammtisch.manage` |
 | `POST` | `/api/v1/stammtisch/leave` | Gruppe verlassen | Mitglied |
+| `GET` | `/api/v1/stammtisch/members/{id}/removal` | Vorschau vor dem Entfernen: Guthaben, kommende Einladungen, `blockedReason` (`self`, `managerProtected`, `lastManager`) | `members.remove` oder `members.manage` |
+| `POST` | `/api/v1/stammtisch/members/{id}/removal` | Person aus der Gruppe entfernen; Body `{ "confirmBalance": true }` nötig bei offenem Guthaben (sonst `400 member_removal_balance_open`) | `members.remove` oder `members.manage` |
 | `PUT` / `DELETE` | `/api/v1/stammtisch/image` | Bild der Gruppe setzen oder entfernen (PNG/JPEG/GIF bis 5 MB) | `stammtisch.manage` |
 | `GET` | `/api/v1/stammtische/{id}/image` | Bild einer Gruppe | Mitglied dieser Gruppe |
 | `GET` | `/api/v1/stammtisch/roles` | Rollen der Gruppe | `roles.manage` oder `members.read` |

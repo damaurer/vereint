@@ -11,6 +11,8 @@ export interface NotificationItem {
   createdAt: string;
   /** Ziel in der App, z. B. `/events/{id}` bei Einladungen. */
   link?: string | null;
+  /** Nur bei Einladungen: die aktuelle eigene Antwort auf das Event. */
+  rsvp?: 'invited' | 'accepted' | 'maybe' | 'declined' | null;
 }
 
 export interface UnreadCountResponse {

@@ -7,7 +7,7 @@ import type { EventDrink, EventFood } from '../events/event-manage.types';
 import type { LedgerEntry, Round, TabletBoard, TabletEvent, TabletMember } from '../api/api.types';
 import { TabletApiService } from './tablet-api.service';
 import { KioskModeService } from '../kiosk/kiosk-mode.service';
-import { TabletComponent } from './tablet.component';
+import { BOARD_REFRESH_MS, TabletComponent } from './tablet.component';
 import type { TallyCell } from './tally-grid.component';
 import type { TallyPickItem } from './tally-picker.component';
 
@@ -378,6 +378,24 @@ describe('TabletComponent', () => {
     api.listEvents.mockReturnValue(of([]));
     const fixture = await create();
     expect(html(fixture)).toContain('Keine aktiven Events');
+  });
+
+  it('picks up an event that became active while the terminal is open', async () => {
+    vi.useFakeTimers();
+    try {
+      api.listEvents.mockReturnValueOnce(of([]));
+      const fixture = await create();
+      expect(html(fixture)).toContain('Keine aktiven Events');
+
+      await vi.advanceTimersByTimeAsync(BOARD_REFRESH_MS);
+      fixture.detectChanges();
+
+      expect(api.listEvents).toHaveBeenCalledTimes(2);
+      expect(html(fixture)).not.toContain('Keine aktiven Events');
+      expect(html(fixture)).toContain(events[0].title);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('shows a neutral error state when access is denied', async () => {

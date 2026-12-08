@@ -67,6 +67,19 @@ describe('AdminApiService', () => {
     req.flush({});
   });
 
+  it('previews and removes a member from the group', () => {
+    service.removalPreview('u-1').subscribe();
+    const preview = http.expectOne('/api/v1/stammtisch/members/u-1/removal');
+    expect(preview.request.method).toBe('GET');
+    preview.flush({});
+
+    service.removeMember('u-1', true).subscribe();
+    const req = http.expectOne('/api/v1/stammtisch/members/u-1/removal');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ confirmBalance: true });
+    req.flush(null);
+  });
+
   it('reads the full audit log', () => {
     service.listAuditLogs().subscribe();
     const req = http.expectOne('/api/v1/audit-logs');

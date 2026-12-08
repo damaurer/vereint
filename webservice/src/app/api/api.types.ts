@@ -55,6 +55,20 @@ export interface EventSummary {
   seriesId?: string | null;
 }
 
+/**
+ * Event in „Kasse & Finanzen“ (`GET /api/v1/ledger/events`): nur aktive und
+ * abgeschlossene Events. Eine Abrechnung gibt es nur bei `hasSettlement`.
+ */
+export interface TreasuryEvent {
+  id: string;
+  title: string;
+  status: EventStatus;
+  startsAt: string;
+  endsAt: string | null;
+  entryCount: number;
+  hasSettlement: boolean;
+}
+
 /** Antwort eines Eingeladenen; `invited` heißt: noch keine Antwort. */
 export type RsvpStatus = 'invited' | 'accepted' | 'maybe' | 'declined';
 
@@ -653,6 +667,20 @@ export interface AssignPermissionsPayload {
 /** Aktiviert/deaktiviert einen Benutzer (`PUT /api/v1/users/{id}/status`). */
 export interface UpdateUserStatusPayload {
   disabled: boolean;
+}
+
+/** Warum das Entfernen verwehrt ist (`null` = erlaubt). */
+export type MemberRemovalBlock = 'self' | 'managerProtected' | 'lastManager';
+
+/** Vorschau vor dem Entfernen (`GET /api/v1/stammtisch/members/{id}/removal`). */
+export interface MemberRemovalPreview {
+  userId: string;
+  displayName: string;
+  currency: string;
+  /** Guthaben in dieser Gruppe als Dezimalzahl, negativ = Schulden. */
+  creditBalance: string | number;
+  upcomingInvitations: number;
+  blockedReason: MemberRemovalBlock | null;
 }
 
 /** Query-Parameter der administrativen Benutzerliste (`GET /api/v1/users`). */

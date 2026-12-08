@@ -4,16 +4,18 @@ import { catchError, forkJoin, map, of } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { AsyncState } from '../member/async-state';
 import { describeApiError } from '../api/api-client.service';
-import { formatDateTime } from '../member/member-format';
+import { formatDateTime, formatMoney } from '../member/member-format';
 import { auditActionLabel, auditDetails, auditTargetLabel } from '../board/board-format';
 import { AdminApiService } from './admin-api.service';
 import { StammtischApiService, type StammtischRoleDto } from '../stammtisch/stammtisch-api.service';
 import { InviteModalComponent } from './invite-modal.component';
 import type { BoardRole, PagedResponse, UserSummary } from '../auth/auth.types';
-import type { AuditLogEntry, MemberProfile } from '../api/api.types';
+import type { AuditLogEntry, MemberProfile, MemberRemovalPreview } from '../api/api.types';
+import { AuthService } from '../auth/auth.service';
 import {
   AvatarBadgeComponent,
   DataTableComponent,
+  ModalComponent,
   type DataTableColumn,
   RoleChipComponent,
   StatusBadgeComponent,
@@ -115,6 +117,7 @@ function roleLabel(code: string, groupRoles: readonly StammtischRoleDto[]): stri
     RoleChipComponent,
     StatusBadgeComponent,
     InviteModalComponent,
+    ModalComponent,
     RouterLink,
     TranslatePipe,
   ],
@@ -221,9 +224,23 @@ function roleLabel(code: string, groupRoles: readonly StammtischRoleDto[]): stri
                 <span class="member-list-meta">{{ formatDate(user.createdAt) }}</span>
               }
               @case ('actions') {
-                <button type="button" class="member-button member-button-ghost" (click)="selectUser(user.id)">
-                  {{ 'admin.members.edit' | t }}
-                </button>
+                <span class="admin-actions">
+                  @if (canManage()) {
+                    <button type="button" class="member-button member-button-ghost" (click)="selectUser(user.id)">
+                      {{ 'admin.members.edit' | t }}
+                    </button>
+                  }
+                  @if (canRemove() && !user.disabled) {
+                    <button
+                      type="button"
+                      class="member-button member-button-ghost admin-remove"
+                      [attr.aria-label]="'admin.remove.buttonNamed' | t: { name: user.displayName }"
+                      (click)="openRemoval(user)"
+                    >
+                      {{ 'admin.remove.button' | t }}
+                    </button>
+                  }
+                </span>
               }
             }
           </ng-template>
@@ -294,13 +311,16 @@ function roleLabel(code: string, groupRoles: readonly StammtischRoleDto[]): stri
               <button type="submit" class="member-button" [disabled]="busy()">{{ 'admin.user.saveProfile' | t }}</button>
             </form>
 
-            <form class="manage-form manage-inline" (ngSubmit)="toggleStatus(user.id)">
-              <label class="admin-check">
-                <input type="checkbox" name="disabled" [(ngModel)]="disabled" />
-                <span>{{ 'admin.user.disabled' | t }}</span>
-              </label>
-              <button type="submit" class="member-button" [disabled]="busy()">{{ 'admin.user.saveStatus' | t }}</button>
-            </form>
+            <!-- Entfernen läuft über „Entfernen“ in der Liste (Rückfrage, Guthaben, Push); hier nur wieder aufnehmen. -->
+            @if (user.disabled) {
+              <form class="manage-form manage-inline" (ngSubmit)="toggleStatus(user.id)">
+                <label class="admin-check">
+                  <input type="checkbox" name="disabled" [(ngModel)]="disabled" />
+                  <span>{{ 'admin.user.disabled' | t }}</span>
+                </label>
+                <button type="submit" class="member-button" [disabled]="busy()">{{ 'admin.user.saveStatus' | t }}</button>
+              </form>
+            }
           }
 
           <h2 class="member-subtitle">{{ 'admin.audit.heading' | t: { count: view.audit.length } }}</h2>
@@ -338,6 +358,65 @@ function roleLabel(code: string, groupRoles: readonly StammtischRoleDto[]): stri
     </main>
 
     <app-admin-invite-modal [open]="inviteOpen()" (closed)="closeInvite()" />
+
+    <vereint-modal
+      [open]="removalTarget() !== null"
+      [title]="'admin.remove.title' | t: { name: removalTarget()?.displayName ?? '' }"
+      (closed)="closeRemoval()"
+    >
+      @if (removalError(); as err) {
+        <p class="manage-action-error" role="alert">{{ err }}</p>
+      }
+      @if (removal(); as preview) {
+        @if (preview.blockedReason) {
+          <p class="member-hint" data-testid="removal-blocked">{{ 'admin.remove.blocked.' + preview.blockedReason | t }}</p>
+          <div class="admin-remove-actions">
+            <button type="button" class="member-button" (click)="closeRemoval()">{{ 'common.close' | t }}</button>
+          </div>
+        } @else {
+          <p>{{ 'admin.remove.intro' | t: { name: preview.displayName } }}</p>
+          <ul class="admin-remove-facts">
+            <li>{{ 'admin.remove.keeps' | t }}</li>
+            <li>{{ 'admin.remove.loses' | t }}</li>
+            @if (preview.upcomingInvitations > 0) {
+              <li>{{ 'admin.remove.invitations' | t: { count: preview.upcomingInvitations } }}</li>
+            }
+            <li>{{ 'admin.remove.notified' | t }}</li>
+          </ul>
+          @if (hasOpenBalance(preview)) {
+            <div class="admin-remove-balance" role="alert" data-testid="removal-balance">
+              <strong>
+                {{
+                  (isDebt(preview) ? 'admin.remove.debt' : 'admin.remove.credit')
+                    | t: { amount: balanceLabel(preview) }
+                }}
+              </strong>
+              <span>{{ 'admin.remove.balanceHint' | t }}</span>
+              <label class="admin-check">
+                <input type="checkbox" name="confirmBalance" [(ngModel)]="confirmBalance" />
+                <span>{{ 'admin.remove.confirmBalance' | t: { amount: balanceLabel(preview) } }}</span>
+              </label>
+            </div>
+          }
+          <div class="admin-remove-actions">
+            <button type="button" class="member-button member-button-ghost" (click)="closeRemoval()">
+              {{ 'common.cancel' | t }}
+            </button>
+            <button
+              type="button"
+              class="member-button member-button-danger"
+              data-testid="removal-confirm"
+              [disabled]="busy() || (hasOpenBalance(preview) && !confirmBalance)"
+              (click)="confirmRemoval(preview)"
+            >
+              {{ 'admin.remove.confirm' | t }}
+            </button>
+          </div>
+        }
+      } @else if (!removalError()) {
+        <vereint-state kind="loading" [title]="'common.loading' | t" />
+      }
+    </vereint-modal>
   `,
   styles: [
     `
@@ -398,6 +477,33 @@ function roleLabel(code: string, groupRoles: readonly StammtischRoleDto[]): stri
         align-items: center;
         gap: 0.35rem;
       }
+      .admin-actions {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .admin-remove {
+        color: var(--color-danger);
+      }
+      .admin-remove-facts {
+        margin: 0.5rem 0 1rem;
+        padding-left: 1.25rem;
+      }
+      .admin-remove-balance {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 0.75rem;
+        margin-bottom: 1rem;
+        border: 1px solid var(--color-danger);
+        border-radius: var(--radius-sm);
+      }
+      .admin-remove-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0.5rem;
+      }
       .admin-disabled {
         color: var(--color-danger);
       }
@@ -448,6 +554,7 @@ function roleLabel(code: string, groupRoles: readonly StammtischRoleDto[]): stri
 export class AdminComponent implements OnInit, OnDestroy {
   private readonly api = inject(AdminApiService);
   private readonly groups = inject(StammtischApiService);
+  private readonly auth = inject(AuthService);
 
   protected readonly load = new AsyncState<AdminView>();
   protected readonly selected = signal<MemberProfile | null>(null);
@@ -466,6 +573,16 @@ export class AdminComponent implements OnInit, OnDestroy {
   protected readonly roleFilter = signal<RoleFilter>('all');
   protected readonly page = signal(0);
   protected readonly inviteOpen = signal(false);
+
+  /** Rollen, Profil und Status bearbeiten (Admin: `members.manage`/`roles.manage`). */
+  protected readonly canManage = signal(false);
+  /** Personen aus der Gruppe entfernen (Vorstand und Admin). */
+  protected readonly canRemove = signal(false);
+  /** Person, deren Entfernen gerade bestätigt wird. */
+  protected readonly removalTarget = signal<UserSummary | null>(null);
+  protected readonly removal = signal<MemberRemovalPreview | null>(null);
+  protected readonly removalError = signal<string | null>(null);
+  protected confirmBalance = false;
 
   /** Name der gewählten Gruppe für den Einleitungstext; `null`, solange unbekannt. */
   protected readonly groupName = signal<string | null>(null);
@@ -553,7 +670,63 @@ export class AdminComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    void this.loadPermissions();
     this.reload();
+  }
+
+  private async loadPermissions(): Promise<void> {
+    const permissions = (await this.auth.getSession())?.permissions ?? [];
+    const manage = permissions.includes('members.manage');
+    this.canManage.set(manage || permissions.includes('roles.manage'));
+    this.canRemove.set(manage || permissions.includes('members.remove'));
+  }
+
+  protected openRemoval(user: UserSummary): void {
+    this.removalTarget.set(user);
+    this.removal.set(null);
+    this.removalError.set(null);
+    this.confirmBalance = false;
+    this.api.removalPreview(user.id).subscribe({
+      next: (preview) => this.removal.set(preview),
+      error: (error: unknown) => this.removalError.set(describeApiError(error)),
+    });
+  }
+
+  protected closeRemoval(): void {
+    this.removalTarget.set(null);
+    this.removal.set(null);
+    this.removalError.set(null);
+  }
+
+  protected hasOpenBalance(preview: MemberRemovalPreview): boolean {
+    return Number(preview.creditBalance) !== 0;
+  }
+
+  protected isDebt(preview: MemberRemovalPreview): boolean {
+    return Number(preview.creditBalance) < 0;
+  }
+
+  protected balanceLabel(preview: MemberRemovalPreview): string {
+    return formatMoney(String(Math.abs(Number(preview.creditBalance))), preview.currency);
+  }
+
+  protected confirmRemoval(preview: MemberRemovalPreview): void {
+    this.busy.set(true);
+    this.removalError.set(null);
+    this.api.removeMember(preview.userId, this.hasOpenBalance(preview) && this.confirmBalance).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.closeRemoval();
+        if (this.selected()?.id === preview.userId) this.selected.set(null);
+        this.actionError.set(null);
+        this.actionInfo.set(translate('admin.remove.done', { name: preview.displayName }));
+        this.reload();
+      },
+      error: (error: unknown) => {
+        this.busy.set(false);
+        this.removalError.set(describeApiError(error));
+      },
+    });
   }
 
   ngOnDestroy(): void {
