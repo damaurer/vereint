@@ -55,6 +55,20 @@ export interface EventSummary {
   seriesId?: string | null;
 }
 
+/**
+ * Event in „Kasse & Finanzen“ (`GET /api/v1/ledger/events`): nur aktive und
+ * abgeschlossene Events. Eine Abrechnung gibt es nur bei `hasSettlement`.
+ */
+export interface TreasuryEvent {
+  id: string;
+  title: string;
+  status: EventStatus;
+  startsAt: string;
+  endsAt: string | null;
+  entryCount: number;
+  hasSettlement: boolean;
+}
+
 /** Antwort eines Eingeladenen; `invited` heißt: noch keine Antwort. */
 export type RsvpStatus = 'invited' | 'accepted' | 'maybe' | 'declined';
 

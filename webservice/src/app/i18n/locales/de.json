@@ -188,6 +188,7 @@
       "treasurerHint": "Guthaben wird vom Kassenwart verwaltet. Änderungen bedürfen einer Freigabe.",
       "historyHeading": "Historie",
       "noteLabel": "Notiz",
+      "reasonLabel": "Begründung",
       "emptyTitle": "Keine Buchungen",
       "emptyMessage": "Für dein Konto liegen noch keine Buchungen vor.",
       "filter": {
@@ -1678,8 +1679,9 @@
       "eventsLoading": "Events werden abgerufen.",
       "unavailable": "Kasse nicht verfügbar",
       "eventsHeading": "Events ({count})",
-      "eventsEmpty": "Es sind keine Events mit Abrechnung sichtbar.",
+      "eventsEmpty": "Es gibt noch keine aktiven oder abgeschlossenen Events.",
       "summaryButton": "Abrechnung",
+      "summaryAria": "Abrechnung für {event} anzeigen",
       "summary": {
         "title": "Eventabrechnung",
         "revenue": "Umsatz: {amount}",

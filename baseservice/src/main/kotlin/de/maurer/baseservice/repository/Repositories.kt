@@ -109,6 +109,9 @@ interface EventRepository : JpaRepository<EventEntity, UUID> {
     fun findByOwnerId(ownerId: UUID): List<EventEntity>
     fun findByStatus(status: EventStatus): List<EventEntity>
 
+    /** Events mehrerer Status (z. B. aktive und abgeschlossene für die Kasse). */
+    fun findByStatusIn(statuses: Collection<EventStatus>): List<EventEntity>
+
     /** Events eines Status, die bis [until] beginnen (automatisches Aktivieren). */
     fun findByStatusAndStartsAtLessThanEqual(status: EventStatus, until: Instant): List<EventEntity>
 
@@ -353,6 +356,17 @@ interface LedgerEntryRepository : org.springframework.data.repository.Repository
     @EntityGraph(attributePaths = ["event", "member", "drink", "actor"])
     fun findByEventIdAndMemberIdOrderByCreatedAtAsc(eventId: UUID, memberId: UUID): List<LedgerEntryEntity>
 
+    /** Anzahl der Buchungen je Event, ohne die Buchungen selbst zu laden (Kasse). */
+    @Query(
+        """
+        select l.event.id as eventId, count(l) as entryCount
+        from LedgerEntryEntity l
+        where l.event.id in :eventIds
+        group by l.event.id
+        """
+    )
+    fun countByEventIds(@Param("eventIds") eventIds: Collection<UUID>): List<EventEntryCount>
+
     /** Buchungen im Zeitraum ohne N+1-Nachladen. */
     @Query(
         """
@@ -369,6 +383,12 @@ interface LedgerEntryRepository : org.springframework.data.repository.Repository
         @Param("from") from: Instant,
         @Param("until") until: Instant
     ): List<LedgerEntryEntity>
+}
+
+/** Projektion für [LedgerEntryRepository.countByEventIds]. */
+interface EventEntryCount {
+    val eventId: UUID
+    val entryCount: Long
 }
 
 @Repository
