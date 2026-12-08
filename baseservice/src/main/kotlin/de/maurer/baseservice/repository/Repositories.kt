@@ -134,6 +134,15 @@ interface EventParticipantRepository : JpaRepository<EventParticipantEntity, UUI
     fun findByUserId(userId: UUID): List<EventParticipantEntity>
     fun findByEventIdAndUserId(eventId: UUID, userId: UUID): Optional<EventParticipantEntity>
 
+    /**
+     * Wie [findByEventIdAndUserId], sperrt die Zeile aber bis zum Ende der
+     * Transaktion: Zwei Antworten gleichzeitig (Doppeltipp, Push und App)
+     * laufen nacheinander, die zweite sieht die erste.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from EventParticipantEntity p where p.event.id = :eventId and p.user.id = :userId")
+    fun lockByEventIdAndUserId(@Param("eventId") eventId: UUID, @Param("userId") userId: UUID): Optional<EventParticipantEntity>
+
     /** Einladungen zu allen Terminen einer Serie samt ihrer abgeteilten Serien. */
     @Query("select p from EventParticipantEntity p join p.event e join e.series s where s.id = :rootId or s.chatRootId = :rootId")
     fun findByChatRoot(@Param("rootId") rootId: UUID): List<EventParticipantEntity>
