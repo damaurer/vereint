@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <preConditions>
+        <or>
+            <dbms type="postgresql"/>
+            <dbms type="h2"/>
+        </or>
+    </preConditions>
+
+    <!-- 430. Neues Recht members.remove: Vorstand und Admin dürfen Personen aus
+         der Gruppe entfernen. Die Systemrollen board und admin jeder Gruppe
+         erhalten es. stammtisch_roles hat Row-Level-Security, daher der Bypass. -->
+    <changeSet id="430-members-remove-permission" author="claude">
+        <sql dbms="postgresql">SET LOCAL vereint.rls_bypass = 'on'</sql>
+        <update tableName="stammtisch_roles">
+            <column name="permissions" valueComputed="permissions || ',members.remove'"/>
+            <where>code IN ('board', 'admin') AND permissions NOT LIKE '%members.remove%'</where>
+        </update>
+        <rollback>
+            <sql dbms="postgresql">SET LOCAL vereint.rls_bypass = 'on'</sql>
+            <update tableName="stammtisch_roles">
+                <column name="permissions"
+                        valueComputed="TRIM(BOTH ',' FROM REPLACE(REPLACE(',' || permissions || ',', ',members.remove,', ','), ',,', ','))"/>
+                <where>permissions LIKE '%members.remove%'</where>
+            </update>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

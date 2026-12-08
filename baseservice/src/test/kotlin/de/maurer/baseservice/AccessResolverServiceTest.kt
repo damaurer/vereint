@@ -173,7 +173,10 @@ class AccessResolverServiceTest {
         assertTrue(decision.allowedAppContexts.contains(AppContext.MEMBER_PWA))
         assertTrue(decision.allowedAppContexts.contains(AppContext.BOARD_GENERAL))
         assertTrue(decision.allowedAppContexts.contains(AppContext.BOARD_TREASURY))
-        assertFalse(decision.allowedAppContexts.contains(AppContext.ADMIN))
+        // Mitgliederliste mit „Aus der Gruppe entfernen“ (members.remove), ohne Rollenverwaltung.
+        assertTrue(decision.allowedAppContexts.contains(AppContext.ADMIN))
+        assertTrue(decision.permissions.contains(Permission.MEMBERS_REMOVE))
+        assertFalse(decision.permissions.contains(Permission.MEMBERS_MANAGE))
         assertTrue(decision.permissions.contains(Permission.LEDGER_READ))
         assertTrue(decision.permissions.contains(Permission.LEDGER_CORRECT))
         assertTrue(decision.permissions.contains(Permission.CATALOG_APPROVE))

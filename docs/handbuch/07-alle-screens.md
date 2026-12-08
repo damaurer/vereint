@@ -867,7 +867,8 @@ Die Administration ist für die Arbeit am Rechner gebaut. Links steht die Seiten
 - Hinweis oben: Änderungen gelten sofort für die offene Gruppe; der Server prüft jede Berechtigung.
 - **Mitglieder suchen** und Filter **Rolle** (alle, Mitglied, Vorstand, Admin, Theke).
 - **Mitglied einladen** öffnet den [Einladungsdialog](#mitglied-einladen).
-- Tabelle mit **Name**, **E-Mail**, **Rolle**, **Guthaben**, **Status** (Aktiv, Deaktiviert), **Seit** und **Bearbeiten**. Auch das Thekenkonto steht hier.
+- Tabelle mit **Name**, **E-Mail**, **Rolle**, **Guthaben**, **Status** (Aktiv, Deaktiviert), **Seit**, **Bearbeiten** (nur Admin) und **Entfernen** (Vorstand und Admin). Auch das Thekenkonto steht hier.
+- **Entfernen** fragt nach: was bleibt, was wegfällt, offenes Guthaben oder Schulden (mit eigenem Haken zum Bestätigen). Siehe [Jemanden aus der Gruppe entfernen](04-administration.md#jemanden-aus-der-gruppe-entfernen).
 
 ### Mitglied bearbeiten
 
@@ -881,7 +882,7 @@ Die Administration ist für die Arbeit am Rechner gebaut. Links steht die Seiten
   - **Thekenterminal**: Striche für andere buchen.
 - Eigene Rollen verwaltet man in den [Gruppeneinstellungen](#rollen-und-berechtigungen).
 - **Vorstandsamt**: keines, **Vorsitz**, **Kassenwart**, **Schriftwart** oder **Beisitzer**. Das Amt steht neben dem Namen.
-- **Konto deaktivieren**: Die Person kann sich nicht mehr anmelden; Buchungen bleiben erhalten.
+- **Deaktiviert** (nur bei entfernten oder ausgetretenen Personen): Haken weg nimmt die Person wieder in die Gruppe auf.
 - **Speichern**.
 - **Audit-Protokoll**: alles, was dieses Mitglied betrifft, mit Bereich (Finanzen, Kommunikation, Konto), Inhalt, Person und Zeit.
 

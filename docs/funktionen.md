@@ -429,10 +429,26 @@ Thekenterminals.
 - Vorstand: Events, Kasse, Kommunikation (Rundbriefe, Infotafel), Einladungen,
   Moment-Typen und Reaktionen, Kiosk-Geräte. Die Übersicht zeigt unter
   *Letzte Aktionen* das Protokoll mit Namen.
-- Administration: Mitglieder, Konten deaktivieren, Audit-Protokoll. Rollen,
+- Administration: Mitglieder, Personen aus der Gruppe entfernen und wieder
+  aufnehmen, Audit-Protokoll. Rollen,
   auch eigene, weist man unter *Administration → Bearbeiten → Rollen* zu;
   anlegen und zuschneiden lassen sie sich unter *Gruppeneinstellungen →
   Rollen & Berechtigungen*.
+- **Aus der Gruppe entfernen** (Vorstand und Admin): unter *Administration*
+  hat jedes aktive Mitglied den Knopf **Entfernen**. Eine Rückfrage nennt,
+  was bleibt und was wegfällt. Offenes Guthaben oder offene Schulden
+  verhindern das Entfernen nicht, müssen aber eigens bestätigt werden (die
+  Person taucht danach nicht mehr in der Kasse auf). Es endet nur die
+  Mitgliedschaft in dieser Gruppe: Rollen dort entfallen, Einladungen zu
+  kommenden Events (Entwurf, veröffentlicht) fallen weg; Buchungen,
+  Statistik, Chatnachrichten und Audit-Log bleiben. Konto, andere Gruppen,
+  Freundschaften und Direktnachrichten bleiben ebenfalls, wie beim Verlassen
+  einer Gruppe. Die Person bekommt einen Push „Aus Gruppe entfernt“ und kann
+  über einen neuen Einladungslink wieder beitreten (dann als Mitglied). Der
+  Vorstand sieht dafür die Mitgliederliste der Administration, aber keine
+  Rollen- oder Statusbearbeitung. Nicht möglich: sich selbst entfernen, die
+  letzte Person mit Verwaltungsrechten entfernen, als Vorstand einen Admin
+  entfernen. API: `GET`/`POST /api/v1/stammtisch/members/{id}/removal`.
 - In Formularen und Protokollen wird mit Namen gearbeitet, nicht mit rohen IDs.
 - Passwort vergessen: Vereint verschickt keine E-Mails, die Anmeldeseite zeigt
   deshalb keinen Link dafür. Wer Zugang zur Keycloak-Verwaltung hat (meist der

@@ -42,6 +42,7 @@ object ErrorCode {
     /** Die Gruppenart hat diesen Bereich nicht (z. B. Guthaben in einer Gruppe ohne Guthaben). */
     const val GROUP_FEATURE_DISABLED = "group_feature_disabled"
     const val LAST_ROLE_MANAGER_PROTECTED = "last_role_manager_protected"
+    const val MEMBER_REMOVAL_BALANCE_OPEN = "member_removal_balance_open"
     const val ACCOUNT_DELETION_BLOCKED = "account_deletion_blocked"
     const val STAMMTISCH_LIMIT = "stammtisch_limit"
     const val INTERNAL_ERROR = "internal_error"
