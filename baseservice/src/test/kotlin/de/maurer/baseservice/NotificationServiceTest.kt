@@ -12,6 +12,7 @@ import de.maurer.baseservice.push.PushDispatcher
 import de.maurer.baseservice.push.PushMessage
 import de.maurer.baseservice.push.PushSender
 import de.maurer.baseservice.push.PushTarget
+import de.maurer.baseservice.repository.EventParticipantRepository
 import de.maurer.baseservice.repository.NotificationRepository
 import de.maurer.baseservice.repository.PushSubscriptionRepository
 import de.maurer.baseservice.repository.UserRepository
@@ -63,6 +64,9 @@ class NotificationServiceTest {
     @Mock
     private lateinit var auditService: AuditService
 
+    @Mock
+    private lateinit var eventParticipantRepository: EventParticipantRepository
+
     private lateinit var service: NotificationService
 
     private val callerId: UUID = UUID.randomUUID()
@@ -78,7 +82,8 @@ class NotificationServiceTest {
             userService,
             pushSender,
             pushDispatcher,
-            auditService
+            auditService,
+            eventParticipantRepository
         )
         `when`(userRoleRepository.findByIdUserId(any(UUID::class.java) ?: callerId)).thenReturn(emptyList())
     }

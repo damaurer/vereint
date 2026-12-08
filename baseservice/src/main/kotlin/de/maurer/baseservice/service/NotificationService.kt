@@ -19,6 +19,7 @@ import de.maurer.baseservice.error.ResourceNotFoundException
 import de.maurer.baseservice.push.PushDispatcher
 import de.maurer.baseservice.push.PushMessage
 import de.maurer.baseservice.push.PushSender
+import de.maurer.baseservice.repository.EventParticipantRepository
 import de.maurer.baseservice.repository.NotificationRepository
 import de.maurer.baseservice.repository.PushSubscriptionRepository
 import de.maurer.baseservice.security.Permission
@@ -52,7 +53,8 @@ class NotificationService(
     private val userService: UserService,
     private val pushSender: PushSender,
     private val pushDispatcher: PushDispatcher,
-    private val auditService: AuditService
+    private val auditService: AuditService,
+    private val eventParticipantRepository: EventParticipantRepository
 ) {
 
     // --- Benachrichtigungen des Aufrufers ---
@@ -60,7 +62,13 @@ class NotificationService(
     @Transactional(readOnly = true)
     fun listOwnNotifications(principal: UserPrincipal): List<NotificationDto> {
         val caller = userService.getOrCreateUser(principal)
-        return notificationRepository.findByUserIdOrderByCreatedAtDesc(caller.id).map { toDto(it) }
+        val notifications = notificationRepository.findByUserIdOrderByCreatedAtDesc(caller.id)
+        val answers = if (notifications.any { it.type == EventInvitationService.TYPE_INVITATION }) {
+            InvitationAnswers.of(eventParticipantRepository.findByUserId(caller.id))
+        } else {
+            emptyMap()
+        }
+        return notifications.map { toDto(it).copy(rsvp = InvitationAnswers.answerFor(it.type, it.link, answers)) }
     }
 
     @Transactional(readOnly = true)

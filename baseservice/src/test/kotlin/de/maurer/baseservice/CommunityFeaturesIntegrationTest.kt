@@ -22,6 +22,7 @@ import de.maurer.baseservice.service.StatisticsService
 import de.maurer.baseservice.service.TermsService
 import de.maurer.baseservice.service.UserService
 import org.junit.jupiter.api.Assertions.assertEquals
+import de.maurer.baseservice.domain.StatisticFeature
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -51,7 +52,8 @@ class CommunityFeaturesIntegrationTest @Autowired constructor(
     private val termsService: TermsService,
     private val userService: UserService,
     private val userRepository: UserRepository,
-    private val notificationRepository: NotificationRepository
+    private val notificationRepository: NotificationRepository,
+    private val statisticRecordRepository: de.maurer.baseservice.repository.StatisticRecordRepository
 ) {
 
     private fun principal(name: String, vararg roles: String) =
@@ -144,6 +146,19 @@ class CommunityFeaturesIntegrationTest @Autowired constructor(
         assertEquals(1, answered.rsvpCounts.declined)
         // Wer abgesagt hat, bleibt eingeladen und kann es sich anders überlegen.
         assertEquals("accepted", eventService.respond(UUID.fromString(event.id), RsvpRequest(status = "accepted"), bob).myRsvp)
+        val rsvpRecords = statisticRecordRepository.findAll().count { it.eventId.toString() == event.id && it.feature == StatisticFeature.RSVP }
+        // Dieselbe Zusage noch einmal (Push und Mitteilungsliste): ändert nichts, zählt nicht doppelt.
+        val again = eventService.respond(UUID.fromString(event.id), RsvpRequest(status = "accepted"), bob)
+        assertEquals("accepted", again.myRsvp)
+        assertEquals(1, again.rsvpCounts.accepted)
+        assertEquals(
+            rsvpRecords,
+            statisticRecordRepository.findAll().count { it.eventId.toString() == event.id && it.feature == StatisticFeature.RSVP }
+        )
+        // Die Mitteilungsliste kennt die Antwort und bietet die Zusage nicht noch einmal an.
+        val listed = notificationService.listOwnNotifications(bob).single { it.type == EventInvitationService.TYPE_INVITATION }
+        assertEquals("accepted", listed.rsvp)
+        assertTrue(notificationService.listOwnNotifications(bob).filter { it.type != EventInvitationService.TYPE_INVITATION }.all { it.rsvp == null })
 
         assertThrows<AccessDeniedException> {
             eventService.respond(UUID.fromString(event.id), RsvpRequest(status = "accepted"), outsider)
