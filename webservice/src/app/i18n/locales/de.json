@@ -1505,6 +1505,30 @@
         "passwordRejected": "Das Passwort erfüllt die Vorgaben nicht. Bitte wähle ein längeres Passwort.",
         "unavailable": "Die Registrierung ist gerade nicht möglich. Bitte versuche es später noch einmal."
       }
+    },
+    "remove": {
+      "button": "Entfernen",
+      "buttonNamed": "{name} aus der Gruppe entfernen",
+      "title": "{name} aus der Gruppe entfernen?",
+      "intro": "{name} ist danach kein Mitglied dieser Gruppe mehr. Das Konto und andere Gruppen bleiben bestehen.",
+      "keeps": "Buchungen, Statistik, Chatnachrichten und das Protokoll der Gruppe bleiben erhalten.",
+      "loses": "Gruppenchat, Events, Moments und Guthaben dieser Gruppe sind für die Person nicht mehr erreichbar; ihre Rollen hier entfallen.",
+      "invitations": {
+        "one": "Die Einladung zu {count} kommenden Event fällt weg.",
+        "other": "Die Einladungen zu {count} kommenden Events fallen weg."
+      },
+      "notified": "Die Person bekommt eine Mitteilung. Über einen neuen Einladungslink kann sie später wieder beitreten.",
+      "credit": "Offenes Guthaben: {amount}",
+      "debt": "Offene Schulden: {amount}",
+      "balanceHint": "Am besten zahlst du das Guthaben vorher über die Kasse aus bzw. lässt die Schulden begleichen. Nach dem Entfernen taucht die Person in der Kasse nicht mehr auf.",
+      "confirmBalance": "Ich weiß, dass {amount} offen sind, und möchte trotzdem entfernen.",
+      "confirm": "Aus der Gruppe entfernen",
+      "done": "{name} wurde aus der Gruppe entfernt.",
+      "blocked": {
+        "self": "Dich selbst kannst du hier nicht entfernen. Nutze dafür „Gruppe verlassen“ in den Gruppeneinstellungen.",
+        "managerProtected": "Diese Person verwaltet die Gruppe. Nur ein Admin kann sie entfernen.",
+        "lastManager": "Diese Person ist die letzte mit Verwaltungsrechten. Gib die Verwaltung zuerst an jemand anderen weiter."
+      }
     }
   },
   "board": {
@@ -1533,7 +1557,8 @@
       "KIOSK_ENDED_REMOTELY": "Kiosk-Gerät aus der Ferne entsperrt",
       "MOMENT_TYPE_SAVED": "Moment-Typ gespeichert",
       "MOMENT_REACTION_SAVED": "Moment-Reaktion gespeichert",
-      "MOMENT_MEDIA_REMOVED": "Moment-Bild/Video entfernt"
+      "MOMENT_MEDIA_REMOVED": "Moment-Bild/Video entfernt",
+      "MEMBER_REMOVED": "Aus der Gruppe entfernt"
     },
     "auditDetail": {
       "amount": "Betrag",

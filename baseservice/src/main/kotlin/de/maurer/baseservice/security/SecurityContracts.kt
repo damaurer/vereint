@@ -48,6 +48,8 @@ object Permission {
     const val MEMBERS_READ = "members.read"
     const val MEMBERS_INVITE = "members.invite"
     const val MEMBERS_MANAGE = "members.manage"
+    /** Personen aus der Gruppe entfernen (Vorstand und Admin); Personen mit Verwaltungsrechten nur mit `members.manage`. */
+    const val MEMBERS_REMOVE = "members.remove"
     const val ROLES_MANAGE = "roles.manage"
     const val STAMMTISCH_MANAGE = "stammtisch.manage"
     const val MOMENTS_MANAGE = "moments.manage"
@@ -59,7 +61,7 @@ object Permission {
     val ALL: Set<String> = linkedSetOf(
         PROFILE_READ_SELF, BALANCE_READ_SELF, PURCHASE_SELF, CHAT_MEMBER, CHAT_EVENT, EVENT_CREATE,
         CATALOG_PROPOSE, EVENT_MANAGE, EVENT_INVITES_MANAGE, CATALOG_APPROVE, LEDGER_READ, LEDGER_CORRECT,
-        AUDIT_READ, AUDIT_READ_ALL, MEMBERS_READ, MEMBERS_INVITE, MEMBERS_MANAGE, ROLES_MANAGE,
+        AUDIT_READ, AUDIT_READ_ALL, MEMBERS_READ, MEMBERS_INVITE, MEMBERS_MANAGE, MEMBERS_REMOVE, ROLES_MANAGE,
         STAMMTISCH_MANAGE, MOMENTS_MANAGE, KIOSK_MANAGE, NOTIFICATIONS_BROADCAST, CHAT_MODERATE,
         PURCHASE_TABLET
     )

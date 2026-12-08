@@ -303,6 +303,8 @@ Fachlich: [Gruppen](../domains/stammtische.md).
 | `GET` | `/api/v1/stammtisch` | Gewählte Gruppe mit eigenen Rechten | Mitglied |
 | `PUT` | `/api/v1/stammtisch` | Gruppe umbenennen | `stammtisch.manage` |
 | `POST` | `/api/v1/stammtisch/leave` | Gruppe verlassen | Mitglied |
+| `GET` | `/api/v1/stammtisch/members/{id}/removal` | Vorschau vor dem Entfernen: Guthaben, kommende Einladungen, `blockedReason` (`self`, `managerProtected`, `lastManager`) | `members.remove` oder `members.manage` |
+| `POST` | `/api/v1/stammtisch/members/{id}/removal` | Person aus der Gruppe entfernen; Body `{ "confirmBalance": true }` nötig bei offenem Guthaben (sonst `400 member_removal_balance_open`) | `members.remove` oder `members.manage` |
 | `PUT` / `DELETE` | `/api/v1/stammtisch/image` | Bild der Gruppe setzen oder entfernen (PNG/JPEG/GIF bis 5 MB) | `stammtisch.manage` |
 | `GET` | `/api/v1/stammtische/{id}/image` | Bild einer Gruppe | Mitglied dieser Gruppe |
 | `GET` | `/api/v1/stammtisch/roles` | Rollen der Gruppe | `roles.manage` oder `members.read` |

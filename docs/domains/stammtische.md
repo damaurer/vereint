@@ -82,7 +82,8 @@ Rechte für die Verwaltung je Gruppe:
 | :--- | :--- |
 | `members.read` | Mitgliederliste und Rollen sehen |
 | `members.invite` | Einladungslinks erstellen und widerrufen |
-| `members.manage` | Mitglieder bearbeiten und sperren, Vorstandsamt setzen |
+| `members.remove` | Personen aus der Gruppe entfernen (Vorstand, Admin); Verwaltende nur mit `members.manage` |
+| `members.manage` | Mitglieder bearbeiten, entfernen und wieder aufnehmen, Vorstandsamt setzen |
 | `roles.manage` | Rollen anlegen, ändern, zuweisen |
 | `stammtisch.manage` | Gruppe umbenennen, Bild setzen, Art der Gruppe ändern, Daten exportieren |
 | `moments.manage` | Moment-Typen und Reaktionen verwalten |

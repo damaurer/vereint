@@ -1538,6 +1538,30 @@
         "passwordRejected": "The password does not meet the requirements. Please choose a longer password.",
         "unavailable": "Registration is currently not possible. Please try again later."
       }
+    },
+    "remove": {
+      "button": "Remove",
+      "buttonNamed": "Remove {name} from the group",
+      "title": "Remove {name} from the group?",
+      "intro": "{name} will no longer be a member of this group. The account and other groups stay.",
+      "keeps": "Bookings, statistics, chat messages and the group's log are kept.",
+      "loses": "Group chat, events, moments and the balance of this group are no longer reachable for this person; their roles here are dropped.",
+      "invitations": {
+        "one": "The invitation to {count} upcoming event is dropped.",
+        "other": "The invitations to {count} upcoming events are dropped."
+      },
+      "notified": "The person gets a notification. They can join again later with a new invite link.",
+      "credit": "Open credit: {amount}",
+      "debt": "Open debt: {amount}",
+      "balanceHint": "Best pay out the credit through the treasury first, or have the debt settled. After removal the person no longer shows up in the treasury.",
+      "confirmBalance": "I know that {amount} is still open and want to remove anyway.",
+      "confirm": "Remove from group",
+      "done": "{name} was removed from the group.",
+      "blocked": {
+        "self": "You cannot remove yourself here. Use \"Leave group\" in the group settings.",
+        "managerProtected": "This person manages the group. Only an admin can remove them.",
+        "lastManager": "This person is the last one who can manage the group. Hand over management first."
+      }
     }
   },
   "board": {
@@ -1566,7 +1590,8 @@
       "KIOSK_ENDED_REMOTELY": "Kiosk device unlocked remotely",
       "MOMENT_TYPE_SAVED": "Moment type saved",
       "MOMENT_REACTION_SAVED": "Moment reaction saved",
-      "MOMENT_MEDIA_REMOVED": "Moment photo/video removed"
+      "MOMENT_MEDIA_REMOVED": "Moment photo/video removed",
+      "MEMBER_REMOVED": "Removed from group"
     },
     "auditDetail": {
       "amount": "Amount",

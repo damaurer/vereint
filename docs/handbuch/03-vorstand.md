@@ -4,7 +4,7 @@ Für Vorstandsmitglieder, zum Beispiel Kassenwart und Schriftwart. Als Vorstand 
 
 Jeden Vorstandsbildschirm einzeln erklärt [Die App Bildschirm für Bildschirm](07-alle-screens.md#vorstand), dort auch die geplanten [Strich-Kategorien](07-alle-screens.md#strich-kategorien).
 
-Deine Vorstandsbereiche findest du am Handy unter **Mehr**, Abschnitt **Verwaltung**, am Rechner links unter **Verwaltung**: **Vorstand**, **Kasse & Finanzen** und **Kommunikation**. Welche davon du siehst, hängt von den Rechten deiner Rollen in der Gruppe ab. Eine eigene Rolle mit nur `ledger.read` sieht zum Beispiel nur **Vorstand** und **Kasse & Finanzen**.
+Deine Vorstandsbereiche findest du am Handy unter **Mehr**, Abschnitt **Verwaltung**, am Rechner links unter **Verwaltung**: **Vorstand**, **Kasse & Finanzen**, **Kommunikation** und **Administration**. In der Administration siehst du als Vorstand die Mitgliederliste und kannst Personen aus der Gruppe entfernen; Rollen bearbeiten kann nur ein Admin. Welche davon du siehst, hängt von den Rechten deiner Rollen in der Gruppe ab. Eine eigene Rolle mit nur `ledger.read` sieht zum Beispiel nur **Vorstand** und **Kasse & Finanzen**.
 
 ## Auf einen Blick
 
@@ -23,6 +23,7 @@ Deine Vorstandsbereiche findest du am Handy unter **Mehr**, Abschnitt **Verwaltu
 | ein Getränk aus der gemeinsamen Datenbank holen | **Getränkekatalog** → **Aus der Getränkedatenbank** → **Übernehmen** |
 | ein eigenes Getränk mit anderen Gruppen teilen | **Getränkekatalog** → Getränk → **Bearbeiten** → **In die Getränkedatenbank teilen** |
 | ein neues Mitglied einladen | **Vorstand** → **Mitglied einladen** (siehe [Leitfaden Administration](04-administration.md#neue-mitglieder-einladen)) |
+| jemanden aus der Gruppe entfernen | **Administration** → bei der Person **Entfernen** (siehe [Leitfaden Administration](04-administration.md#jemanden-aus-der-gruppe-entfernen)) |
 | allen eine Nachricht schicken | **Kommunikation** → Meldung verfassen → **Alle Mitglieder** |
 | einen Hinweis oben im Gruppenchat anheften | **Kommunikation** → Infotafel → **Anpinnen** |
 | ein Thekenterminal ohne PIN entsperren | **Vorstand** → **Kiosk-Geräte** → **Entsperren** |

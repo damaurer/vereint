@@ -655,6 +655,20 @@ export interface UpdateUserStatusPayload {
   disabled: boolean;
 }
 
+/** Warum das Entfernen verwehrt ist (`null` = erlaubt). */
+export type MemberRemovalBlock = 'self' | 'managerProtected' | 'lastManager';
+
+/** Vorschau vor dem Entfernen (`GET /api/v1/stammtisch/members/{id}/removal`). */
+export interface MemberRemovalPreview {
+  userId: string;
+  displayName: string;
+  currency: string;
+  /** Guthaben in dieser Gruppe als Dezimalzahl, negativ = Schulden. */
+  creditBalance: string | number;
+  upcomingInvitations: number;
+  blockedReason: MemberRemovalBlock | null;
+}
+
 /** Query-Parameter der administrativen Benutzerliste (`GET /api/v1/users`). */
 export interface UserListQuery {
   search?: string;
