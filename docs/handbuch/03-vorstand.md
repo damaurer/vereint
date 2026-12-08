@@ -60,7 +60,7 @@ Tippe auf ein Mitglied. Es öffnen sich sein Guthaben, alle seine Buchungen und 
 2. **Guthaben auszahlen**: genauso, wenn jemand Guthaben bar zurückbekommt, etwa beim Austritt.
 
 Notizen von Ein- und Auszahlungen stehen auch in der Buchungsliste des Mitglieds hier in der Kasse unter der jeweiligen Buchung. Schreib deshalb nichts hinein, was das Mitglied nicht lesen soll.
-3. **Buchung korrigieren**: Buchungen werden nie gelöscht. Eine falsche Buchung hebst du mit einer Gegenbuchung auf: Buchung in der Auswahl wählen (oder in der Liste darunter auf **Zur Korrektur wählen** tippen), einen Grund eintragen und **Korrigieren** tippen. Beide Buchungen bleiben sichtbar, so ist jede Änderung nachvollziehbar.
+3. **Buchung korrigieren**: Buchungen werden nie gelöscht. Eine falsche Buchung hebst du mit einer Gegenbuchung auf: Buchung in der Auswahl wählen (oder in der Liste darunter auf **Zur Korrektur wählen** tippen), einen Grund eintragen und **Korrigieren** tippen. Beide Buchungen bleiben sichtbar, so ist jede Änderung nachvollziehbar. Der Grund steht als **Begründung** unter der Korrektur, hier in der Kasse und im Guthaben des Mitglieds.
 
 Die drei Formulare sind gleich aufgebaute Karten: am Handy untereinander, am Rechner nebeneinander.
 
@@ -70,7 +70,7 @@ Die drei Formulare sind gleich aufgebaute Karten: am Handy untereinander, am Rec
 
 <img src="bilder/v-abrechnung.png" alt="Eventabrechnung" width="300" align="right">
 
-**Abrechnung eines Abends**: Tippe unter **Events** bei einem Event auf **Abrechnung**. Die Eventabrechnung zeigt:
+**Abrechnung eines Abends**: Unter **Events** stehen nur Events, die gerade aktiv oder schon abgeschlossen sind, die neuesten oben und jeweils mit ihrem Datum. Geplante, veröffentlichte und abgesagte Events erscheinen hier nicht. Den Knopf **Abrechnung** gibt es nur bei Events, an denen schon etwas gebucht wurde. Tippe darauf, und die Eventabrechnung zeigt:
 
 - **Umsatz**: alles, was an diesem Abend gebucht wurde,
 - **Wareneinsatz**: was die verkauften Artikel im Einkauf gekostet haben,

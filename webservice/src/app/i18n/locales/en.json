@@ -194,6 +194,7 @@
       "treasurerHint": "Balances are managed by the treasurer. Changes require approval.",
       "historyHeading": "History",
       "noteLabel": "Note",
+      "reasonLabel": "Reason",
       "emptyTitle": "No transactions",
       "emptyMessage": "There are no transactions on your account yet.",
       "filter": {
@@ -1686,8 +1687,9 @@
       "eventsLoading": "Loading events.",
       "unavailable": "Kitty unavailable",
       "eventsHeading": "Events ({count})",
-      "eventsEmpty": "No events with a settlement are visible.",
+      "eventsEmpty": "There are no active or completed events yet.",
       "summaryButton": "Settlement",
+      "summaryAria": "Show settlement for {event}",
       "summary": {
         "title": "Event settlement",
         "revenue": "Revenue: {amount}",

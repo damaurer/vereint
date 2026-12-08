@@ -672,6 +672,7 @@ Der Arbeitsplatz des Kassenwarts.
 - Hinweis: Jede Buchung zählt nur einmal, auch bei doppeltem Tippen.
 - **Mitglied suchen** und die Liste aller Mitglieder mit **letzter Buchung** und Guthaben. Ein Minus steht in Rot.
 - Ein Tipp auf ein Mitglied öffnet sein [Konto](#mitgliedskonto-buchen).
+- **Events**: nur aktive und abgeschlossene Events, neueste zuerst, jeweils mit Datum und Stand. **Abrechnung** öffnet die Kennzahlen des Events und erscheint nur, wenn an dem Event schon etwas gebucht wurde.
 
 <br clear="right">
 
@@ -687,7 +688,7 @@ Das Konto einer Person.
   - **Auszahlen**: Guthaben bar zurückgeben, etwa beim Austritt.
   - **Korrektur**: eine falsche Buchung per Gegenbuchung aufheben. Gelöscht wird nie etwas.
 - **Betrag** und **Notiz**, dann **… buchen**.
-- **Letzte Buchungen** des Mitglieds zur Kontrolle.
+- **Letzte Buchungen** des Mitglieds zur Kontrolle. Unter einer Korrektur steht ihre **Begründung**.
 
 <br clear="right">
 

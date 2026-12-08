@@ -16,8 +16,9 @@ import java.util.UUID
  * Die Abfrage läuft wie jede andere durch den Stammtisch-Filter und die RLS,
  * sieht also nur Einträge der aktiven Gruppe.
  *
- * Nur Topup und Payout liefern eine Notiz für die Anzeige: Käufe und Stornos
- * schreiben dort technische Vermerke, die nicht für Mitglieder bestimmt sind.
+ * Topup und Payout liefern ihre Notiz, Korrekturen der Kasse ihre Begründung.
+ * Käufe und die Stornos am Tablet bzw. durch das Mitglied selbst schreiben dort
+ * technische Vermerke, die nicht für die Anzeige bestimmt sind.
  */
 @Component
 class LedgerNotes(private val auditLogRepository: AuditLogRepository) {
@@ -30,7 +31,7 @@ class LedgerNotes(private val auditLogRepository: AuditLogRepository) {
             .findByTargetEntityAndActionInAndTargetIdIn(AuditService.TARGET_LEDGER, NOTE_ACTIONS, ids)
             .mapNotNull { log ->
                 val id = log.targetId?.let { runCatching { UUID.fromString(it) }.getOrNull() }
-                val note = extractNote(log.details)
+                val note = extractNote(log.details)?.takeUnless { isTechnical(log.action, it) }
                 if (id == null || note == null) null else id to note
             }
             .toMap()
@@ -39,8 +40,20 @@ class LedgerNotes(private val auditLogRepository: AuditLogRepository) {
     fun noteFor(entry: LedgerEntryEntity): String? = notesFor(listOf(entry))[entry.id]
 
     companion object {
-        private val NOTE_TYPES = setOf(LedgerEntryType.topup, LedgerEntryType.payout)
-        private val NOTE_ACTIONS = setOf(AuditService.ACTION_LEDGER_TOPUP, AuditService.ACTION_LEDGER_PAYOUT)
+        private val NOTE_TYPES = setOf(LedgerEntryType.topup, LedgerEntryType.payout, LedgerEntryType.correction)
+        private val NOTE_ACTIONS = setOf(
+            AuditService.ACTION_LEDGER_TOPUP,
+            AuditService.ACTION_LEDGER_PAYOUT,
+            AuditService.ACTION_LEDGER_CORRECTION
+        )
+
+        /** Vermerke der automatischen Stornos (Tablet, Mitglied), keine Begründung der Kasse. */
+        private val TECHNICAL_CORRECTION_PREFIXES = listOf("tablet-undo;", "member-undo;")
+
+        /** Technischer Vermerk eines Stornos statt einer Begründung der Kasse? */
+        fun isTechnical(action: String?, note: String): Boolean =
+            action == AuditService.ACTION_LEDGER_CORRECTION &&
+                TECHNICAL_CORRECTION_PREFIXES.any { note.startsWith(it) }
         private const val NOTE_MARKER = "; note="
 
         /** Bereinigte Notiz, wie sie im Audit-Eintrag abgelegt wird; leer wird `null`. */

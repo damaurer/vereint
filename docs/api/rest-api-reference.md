@@ -52,6 +52,7 @@ Für die eigene Person lehnt der Fachservice Rollen-, Berechtigungs- und Status�
 | `GET` | `/api/v1/ledger/balances` | Guthaben aller Mitglieder | `ledger.read` |
 | `GET` | `/api/v1/ledger/members/{memberId}/balance` | Guthaben und Kennzahlen eines Mitglieds (`MemberBalanceDto`) | eigenes Konto oder `ledger.read` |
 | `GET` | `/api/v1/ledger/members/{memberId}/entries` | Buchungen eines Mitglieds (`List<LedgerEntryDto>`) | eigenes Konto oder `ledger.read` |
+| `GET` | `/api/v1/ledger/events` | Aktive und abgeschlossene Events der Kasse mit Zahl der Buchungen (`TreasuryEventDto`) | `ledger.read` oder `event.manage` |
 | `GET` | `/api/v1/ledger/events/{eventId}/summary` | Abrechnung eines Events (`EventLedgerSummaryDto`) | `ledger.read` oder `event.manage` |
 | `GET` | `/api/v1/ledger/purchases/catalog` | Getränke des Gruppenkatalogs, die man statt zu scannen wählen und bezahlen kann (freigegeben, aktiv, mit Preis): `id`, `name`, `category`, `unitPrice`, `currency` (Issue #122) | `purchase.self` |
 | `POST` | `/api/v1/ledger/purchases/preview` | Preis und Event zu einem Barcode oder einem aus dem Katalog gewählten Getränk (`drinkId` statt `barcode`, genau eines von beiden) vorab ermitteln; ohne laufendes Event mit Selbstbedienung stattdessen `creditPurchase` (Katalogpreis oder `null`) und `foreignDrink` (Fremdgetränk möglich), `drinkId` ist `null` bei Getränken nur aus der Getränkedatenbank | `purchase.self` |

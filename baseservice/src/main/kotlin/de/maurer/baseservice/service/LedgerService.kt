@@ -101,15 +101,47 @@ class LedgerService(
         return entries.map { toDto(it, notesById[it.id]) }
     }
 
+    /**
+     * Events für „Kasse & Finanzen“: nur aktive und abgeschlossene, neueste zuerst,
+     * jeweils mit der Zahl ihrer Buchungen. Nur Events mit Buchungen haben eine Abrechnung.
+     */
     @Transactional(readOnly = true)
-    fun getEventSummary(eventId: UUID, principal: UserPrincipal): EventLedgerSummaryDto {
+    fun listTreasuryEvents(principal: UserPrincipal): List<TreasuryEventDto> {
         val caller = userService.getOrCreateUser(principal)
+        requireEventSummaryAccess(caller, principal)
+        val events = eventRepository.findByStatusIn(TREASURY_EVENT_STATUSES)
+        if (events.isEmpty()) return emptyList()
+        val counts = ledgerEntryRepository.countByEventIds(events.map { it.id })
+            .associate { it.eventId to it.entryCount.toInt() }
+        return events
+            .sortedByDescending { it.startsAt }
+            .map { event ->
+                val entryCount = counts[event.id] ?: 0
+                TreasuryEventDto(
+                    id = event.id.toString(),
+                    title = event.title,
+                    status = event.status.name,
+                    startsAt = event.startsAt,
+                    endsAt = event.endsAt,
+                    entryCount = entryCount,
+                    hasSettlement = entryCount > 0
+                )
+            }
+    }
+
+    private fun requireEventSummaryAccess(caller: UserEntity, principal: UserPrincipal) {
         if (!access.hasAny(principal, caller, Permission.LEDGER_READ, Permission.EVENT_MANAGE)) {
             throw AccessDeniedException(
                 Msg("error.ledger.eventSummaryDenied"),
                 ErrorCode.ACCESS_DENIED
             )
         }
+    }
+
+    @Transactional(readOnly = true)
+    fun getEventSummary(eventId: UUID, principal: UserPrincipal): EventLedgerSummaryDto {
+        val caller = userService.getOrCreateUser(principal)
+        requireEventSummaryAccess(caller, principal)
         val entries = snapshots.attach(ledgerEntryRepository.findByEventId(eventId))
         val purchases = entries.filter { it.entryType == LedgerEntryType.purchase }
         val purchaseCorrections = entries.filter {
@@ -925,7 +957,13 @@ class LedgerService(
             "type=${cmd.entryType}; member=${cmd.member.id}; amount=${cmd.amount.setScale(2)} ${cmd.currency}; " +
                 "reverses=${cmd.reversesEntry?.id ?: "-"}; note=${note ?: "-"}"
         )
-        val shownNote = note.takeIf { cmd.entryType == LedgerEntryType.topup || cmd.entryType == LedgerEntryType.payout }
+        val shownNote = note.takeIf {
+            when (cmd.entryType) {
+                LedgerEntryType.topup, LedgerEntryType.payout -> true
+                LedgerEntryType.correction -> !LedgerNotes.isTechnical(cmd.auditAction, it ?: "")
+                else -> false
+            }
+        }
         return toDto(saved, shownNote)
     }
 
@@ -1138,6 +1176,9 @@ class LedgerService(
 
     companion object {
         const val DEFAULT_CURRENCY = "EUR"
+
+        /** Events, die „Kasse & Finanzen“ zeigt: gerade aktiv oder abgeschlossen. */
+        val TREASURY_EVENT_STATUSES: Set<EventStatus> = setOf(EventStatus.active, EventStatus.completed)
         const val MAX_IDEMPOTENCY_KEY_LENGTH = 128
         const val MAX_BARCODE_LENGTH = 128
         const val SCOPE_TOPUP = "ledger-topup"
