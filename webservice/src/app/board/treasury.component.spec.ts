@@ -5,7 +5,7 @@ import { vi } from 'vitest';
 import { ApiError } from '../api/api-client.service';
 import type {
   EventLedgerSummary,
-  EventSummary,
+  TreasuryEvent,
   LedgerEntry,
   MemberBalance,
   MemberBalanceOverview,
@@ -13,15 +13,24 @@ import type {
 import { BoardApiService } from './board-api.service';
 import { TreasuryComponent } from './treasury.component';
 
-const events: EventSummary[] = [
+const events: TreasuryEvent[] = [
   {
     id: 'e-1',
     title: 'Sommerfest',
     status: 'active',
     startsAt: '2026-06-01T18:00:00Z',
     endsAt: null,
-    ownerId: 'o-1',
-    ownerDisplayName: 'Owner',
+    entryCount: 5,
+    hasSettlement: true,
+  },
+  {
+    id: 'e-2',
+    title: 'Kegelabend',
+    status: 'completed',
+    startsAt: '2026-05-01T18:00:00Z',
+    endsAt: null,
+    entryCount: 0,
+    hasSettlement: false,
   },
 ];
 
@@ -89,7 +98,7 @@ const olderEntry: LedgerEntry = {
 
 describe('TreasuryComponent', () => {
   let api: {
-    listEvents: ReturnType<typeof vi.fn>;
+    listTreasuryEvents: ReturnType<typeof vi.fn>;
     listBalances: ReturnType<typeof vi.fn>;
     getEventSummary: ReturnType<typeof vi.fn>;
     getBalance: ReturnType<typeof vi.fn>;
@@ -142,7 +151,7 @@ describe('TreasuryComponent', () => {
 
   beforeEach(() => {
     api = {
-      listEvents: vi.fn(() => of(events)),
+      listTreasuryEvents: vi.fn(() => of(events)),
       listBalances: vi.fn(() => of(balances)),
       getEventSummary: vi.fn(() => of(summary)),
       getBalance: vi.fn(() => of(balance)),
@@ -163,6 +172,21 @@ describe('TreasuryComponent', () => {
     await settle(fixture);
     expect(api.getEventSummary).toHaveBeenCalledWith('e-1');
     expect(html(fixture)).toContain('Eventabrechnung');
+  });
+
+  it('shows the date of each event and the settlement button only when there are bookings', async () => {
+    const fixture = await create();
+    const items = Array.from(root(fixture).querySelectorAll<HTMLElement>('.treasury-event'));
+    expect(items.map((item) => item.querySelector('.member-list-title')?.textContent?.trim())).toEqual([
+      'Sommerfest',
+      'Kegelabend',
+    ]);
+    expect(items.map((item) => item.querySelector('time')?.getAttribute('datetime'))).toEqual([
+      '2026-06-01T18:00:00Z',
+      '2026-05-01T18:00:00Z',
+    ]);
+    expect(items.every((item) => (item.querySelector('time')?.textContent ?? '').trim().length > 0)).toBe(true);
+    expect(items.map((item) => item.querySelector('button') !== null)).toEqual([true, false]);
   });
 
   it('lists all member balances with negative ones highlighted', async () => {
@@ -208,6 +232,19 @@ describe('TreasuryComponent', () => {
       (n) => n.textContent?.trim(),
     );
     expect(notes).toEqual(['Notiz: Bar beim Stammtisch']);
+  });
+
+  it('shows the reason of a correction visibly in the member history', async () => {
+    api.listEntries.mockReturnValue(
+      of([olderEntry, { ...entry, id: 'l-2', entryType: 'correction', reversesEntryId: 'l-0', note: 'Falsch gebucht' }]),
+    );
+    const fixture = await create();
+    await openAlice(fixture);
+    const notes = Array.from(root(fixture).querySelectorAll('#treasury-panel .treasury-entry-note')).map((n) =>
+      n.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(notes).toEqual(['Begründung: Falsch gebucht']);
+    expect(root(fixture).querySelector('#treasury-panel .treasury-entry-reason')?.textContent).toContain('Begründung');
   });
 
   it('books a topup for the selected member and refreshes the views', async () => {
@@ -337,7 +374,7 @@ describe('TreasuryComponent', () => {
   });
 
   it('shows a neutral error state when events cannot be loaded', async () => {
-    api.listEvents.mockReturnValue(
+    api.listTreasuryEvents.mockReturnValue(
       throwError(() => new ApiError(403, 'permission_denied', '')),
     );
     const fixture = await create();

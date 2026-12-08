@@ -131,9 +131,15 @@ class PersonalAlertService(
     /** Ungelesene Chats und Mitteilungen in einer Gruppe; läuft in deren Kontext. */
     private fun groupAlerts(caller: UserEntity, membership: MembershipView): List<NotificationDto> {
         val stammtischId = membership.stammtischId.toString()
-        val notifications = notificationRepository.findByUserIdAndReadFalse(caller.id)
+        val unread = notificationRepository.findByUserIdAndReadFalse(caller.id)
             .sortedByDescending { it.createdAt }
             .take(MAX_NOTIFICATIONS_PER_GROUP)
+        val answers = if (unread.any { it.type == EventInvitationService.TYPE_INVITATION }) {
+            InvitationAnswers.of(eventParticipantRepository.findByUserId(caller.id))
+        } else {
+            emptyMap()
+        }
+        val notifications = unread
             .map {
                 NotificationDto(
                     id = it.id.toString(),
@@ -143,7 +149,8 @@ class PersonalAlertService(
                     read = false,
                     createdAt = it.createdAt,
                     link = it.link,
-                    stammtischId = stammtischId
+                    stammtischId = stammtischId,
+                    rsvp = InvitationAnswers.answerFor(it.type, it.link, answers)
                 )
             }
         val chats = readableChats(caller).mapNotNull { (conversation, chatTitle) ->

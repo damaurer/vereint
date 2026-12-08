@@ -14,7 +14,7 @@ package de.maurer.baseservice.security
  */
 object RolePermissionMatrix {
 
-    const val VERSION = 4
+    const val VERSION = 5
 
     /** Zusätzliche technische Rolle für die Tablet-Erfassung (Thekenterminal). */
     const val ROLE_TABLET_RECORDER = "tabletRecorder"
@@ -38,6 +38,7 @@ object RolePermissionMatrix {
         Permission.AUDIT_READ,
         Permission.MEMBERS_READ,
         Permission.MEMBERS_INVITE,
+        Permission.MEMBERS_REMOVE,
         Permission.MOMENTS_MANAGE,
         Permission.KIOSK_MANAGE,
         Permission.NOTIFICATIONS_BROADCAST,

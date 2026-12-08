@@ -77,7 +77,8 @@ class ConversationService(
     private val momentAccessPolicy: MomentAccessPolicy,
     private val blockService: BlockService,
     private val chatRsvpNotes: ChatRsvpNotes,
-    private val userRepository: de.maurer.baseservice.repository.UserRepository
+    private val userRepository: de.maurer.baseservice.repository.UserRepository,
+    private val chatPolls: ChatPolls
 ) {
 
     fun listConversations(principal: UserPrincipal): List<ConversationSummaryDto> {
@@ -117,7 +118,7 @@ class ConversationService(
         val messages = chatMessageRepository.findByConversationIdOrderByCreatedAtAsc(conversation.id)
             .filter { it.sender?.id == null || it.sender?.id !in hidden }
         val receipts = chatReceipts.receiptsFor(conversation, messages, caller, chatNotifier.audienceOf(conversation))
-        return withReactions(messages, caller).map { dto ->
+        return withReactions(messages, caller, chatService.isBoardOrAdmin(caller, principal)).map { dto ->
             receipts[UUID.fromString(dto.id)]?.let { dto.copy(receipt = it) } ?: dto
         }
     }
@@ -140,6 +141,7 @@ class ConversationService(
         val text = request.message?.trim().orEmpty()
         // Ohne Foto oder Video braucht die Nachricht Text.
         if (mediaIds.isEmpty()) chatService.requireMessageText(text)
+        val poll = request.poll?.let { chatPolls.parse(it, text, mediaIds.isNotEmpty()) }
         val saved = chatMessageRepository.save(
             ChatMessageEntity(
                 conversation = conversation,
@@ -150,7 +152,8 @@ class ConversationService(
             )
         )
         val media = mediaAttachments.attachGroup(mediaIds, conversation.id, caller.id, saved.id)
-        chatService.recordMessage(saved, caller, chatService.eventOf(conversation), media)
+        poll?.let { chatPolls.createGroup(saved.id, it) }
+        chatService.recordMessage(saved, caller, chatService.eventOf(conversation), media, poll = poll != null)
         // Eigene Nachrichten gelten als gelesen.
         membership(conversation, caller).lastReadAt = saved.createdAt
         return ownMessageDto(saved, conversation, caller)
@@ -240,8 +243,48 @@ class ConversationService(
         }
         chatReactionRepository.flush()
         chatNotifier.changed(conversation)
-        return withReactions(listOf(message), caller).first()
+        return withReactions(listOf(message), caller, chatService.isBoardOrAdmin(caller, principal)).first()
     }
+
+    /**
+     * Stimmt in einer Umfrage ab: [choice] ist die ganze eigene Auswahl
+     * (leer nimmt die Stimme zurück). Alle im Chat sehen den Stand sofort.
+     */
+    fun votePoll(conversationId: UUID, messageId: UUID, choice: List<Int>?, principal: UserPrincipal): ChatMessageDto {
+        val caller = userService.getOrCreateUser(principal)
+        val conversation = requireReadable(conversationId, caller, principal)
+        chatService.requireConversationOpen(conversation)
+        val message = requireMessage(conversation, messageId)
+        val firstVote = chatPolls.voteGroup(message.id, caller.id, choice)
+        if (firstVote) {
+            statisticsRecorder.record(
+                StatisticFeature.CHAT_REACTION,
+                kind = StatisticKind.RESPONSE,
+                actor = caller,
+                event = chatService.eventOf(conversation),
+                variant = ChatPolls.STATISTIC_VARIANT,
+                respondsTo = message.id
+            )
+        }
+        chatNotifier.changed(conversation)
+        return withReactions(listOf(message), caller, chatService.isBoardOrAdmin(caller, principal)).first()
+    }
+
+    /** Beendet eine Umfrage: die Erstellerin oder Vorstand/Administration. */
+    fun closePoll(conversationId: UUID, messageId: UUID, principal: UserPrincipal): ChatMessageDto {
+        val caller = userService.getOrCreateUser(principal)
+        val conversation = requireReadable(conversationId, caller, principal)
+        val message = requireMessage(conversation, messageId)
+        val moderator = chatService.isBoardOrAdmin(caller, principal)
+        chatPolls.closeGroup(message.id, allowed = message.sender?.id == caller.id || moderator)
+        chatNotifier.changed(conversation)
+        return withReactions(listOf(message), caller, moderator).first()
+    }
+
+    private fun requireMessage(conversation: ConversationEntity, messageId: UUID): ChatMessageEntity =
+        chatMessageRepository.findById(messageId)
+            .filter { it.conversation?.id == conversation.id }
+            .orElseThrow { ResourceNotFoundException(Msg("error.chat.messageNotFound", messageId), ErrorCode.NOT_FOUND) }
 
     /** Setzt oder entfernt die Infotafel des Vereinschats (nur Vorstand/Administration). */
     fun pinClubNote(request: PinNoteRequest, principal: UserPrincipal): ConversationSummaryDto {
@@ -349,7 +392,8 @@ class ConversationService(
                     message = it.message,
                     createdAt = it.createdAt,
                     mediaKind = ChatMediaAttachments.previewKind(mediaAttachments.groupMedia(listOf(it.id))[it.id]),
-                    kind = it.kind
+                    kind = it.kind,
+                    poll = chatPolls.isGroupPoll(it.id)
                 )
             },
             unreadCount = unreadFor(conversation, caller),
@@ -366,13 +410,14 @@ class ConversationService(
         )
     }
 
-    private fun withReactions(messages: List<ChatMessageEntity>, caller: UserEntity): List<ChatMessageDto> {
+    private fun withReactions(messages: List<ChatMessageEntity>, caller: UserEntity, moderator: Boolean): List<ChatMessageDto> {
         if (messages.isEmpty()) return emptyList()
         val byMessage = chatReactionRepository.findByMessageIdIn(messages.map { it.id })
             .groupBy { it.message?.id }
         val media = mediaAttachments.groupMedia(messages.map { it.id })
         val conversation = messages.first().conversation
         val answers = conversation?.let { chatRsvpNotes.badges(it, messages) }.orEmpty()
+        val polls = chatPolls.groupPolls(messages.associate { it.id to it.sender?.id }, caller.id, moderator)
         return messages.map { message ->
             val reactions = byMessage[message.id].orEmpty()
                 .groupBy { it.emoji }
@@ -384,7 +429,8 @@ class ConversationService(
                 reactions = reactions,
                 clientId = message.clientId.takeIf { message.sender?.id == caller.id },
                 media = media[message.id].orEmpty(),
-                senderRsvp = answers[message.id]
+                senderRsvp = answers[message.id],
+                poll = polls[message.id]
             )
         }
     }
@@ -396,7 +442,8 @@ class ConversationService(
             clientId = message.clientId,
             receipt = receipt,
             media = mediaAttachments.groupMedia(listOf(message.id))[message.id].orEmpty(),
-            senderRsvp = chatRsvpNotes.badges(conversation, listOf(message))[message.id]
+            senderRsvp = chatRsvpNotes.badges(conversation, listOf(message))[message.id],
+            poll = chatPolls.groupPolls(mapOf(message.id to message.sender?.id), caller.id, false)[message.id]
         )
     }
 

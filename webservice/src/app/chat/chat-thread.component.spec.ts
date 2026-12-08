@@ -27,6 +27,7 @@ const photo: ChatMedia = {
 };
 
 describe('ChatThreadComponent', () => {
+  let pollMessage: (votedByMe: boolean) => ReturnType<typeof chatMessage>;
   let api: {
     messages: ReturnType<typeof vi.fn>;
     send: ReturnType<typeof vi.fn>;
@@ -36,6 +37,9 @@ describe('ChatThreadComponent', () => {
     mediaUrl: ReturnType<typeof vi.fn>;
     mediaUpload: ReturnType<typeof vi.fn>;
     messageInfo: ReturnType<typeof vi.fn>;
+    sendPoll?: ReturnType<typeof vi.fn>;
+    votePoll?: ReturnType<typeof vi.fn>;
+    closePoll?: ReturnType<typeof vi.fn>;
   };
   let uploader: { prepare: ReturnType<typeof vi.fn>; upload: ReturnType<typeof vi.fn> };
   let store: { count: ReturnType<typeof signal<number>>; refresh: ReturnType<typeof vi.fn> };
@@ -108,6 +112,28 @@ describe('ChatThreadComponent', () => {
         }),
       ),
     };
+    pollMessage = (votedByMe: boolean) =>
+      chatMessage({
+        id: 'm-poll',
+        message: 'Wann grillen wir?',
+        poll: {
+          options: [
+            { index: 0, label: 'Samstag', votes: votedByMe ? 1 : 0, votedByMe, voterNames: votedByMe ? ['Ich Selbst'] : [] },
+            { index: 1, label: 'Sonntag', votes: 0, votedByMe: false, voterNames: [] },
+          ],
+          multipleChoice: false,
+          anonymous: false,
+          closesAt: null,
+          closed: false,
+          voters: votedByMe ? 1 : 0,
+          canClose: false,
+        },
+      });
+    api.sendPoll = vi.fn((_id: string, question: string) =>
+      of({ ...pollMessage(false), id: 'm-new-poll', senderId: 'u-me', senderName: 'Ich Selbst', message: question }),
+    );
+    api.votePoll = vi.fn(() => of(pollMessage(true)));
+    api.closePoll = vi.fn(() => of(pollMessage(false)));
     uploader = {
       prepare: vi.fn(async (file: File) => ({
         kind: 'image',
@@ -454,5 +480,43 @@ describe('ChatThreadComponent', () => {
     api.messages.mockReturnValue(throwError(() => new Error('boom')));
     const fixture = await create();
     expect(root(fixture).textContent).toContain('Nachrichten nicht verfügbar');
+  });
+
+  it('shows polls in the bubble, votes and creates new polls from the composer', async () => {
+    api.messages.mockReturnValue(of([chatMessage(), pollMessage(false)]));
+    const fixture = await create();
+    const el = root(fixture);
+    expect(el.querySelector('[data-testid="chat-poll"]')?.textContent).toContain('Wann grillen wir?');
+
+    (el.querySelector('[data-testid="chat-poll-option"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(api.votePoll).toHaveBeenCalledWith('c-club', 'm-poll', [0], 'club', undefined);
+    expect(el.querySelector('[data-testid="chat-poll-option"]')?.getAttribute('aria-pressed')).toBe('true');
+
+    (el.querySelector('[data-testid="chat-poll-open"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const dialog = el.querySelector('[data-testid="chat-poll-dialog"]') as HTMLElement;
+    expect(dialog).not.toBeNull();
+    const type = (selector: string, value: string) => {
+      const input = dialog.querySelector(selector) as HTMLInputElement;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+    type('input[name="poll-question"]', 'Wohin?');
+    type('input[name="poll-option-0"]', 'See');
+    type('input[name="poll-option-1"]', 'Berg');
+    (dialog.querySelector('[data-testid="chat-poll-submit"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(api.sendPoll).toHaveBeenCalledWith(
+      'c-club',
+      'Wohin?',
+      { options: ['See', 'Berg'], multipleChoice: false, anonymous: false, closesAt: null },
+      expect.stringMatching(/^poll-/),
+      'club',
+      undefined,
+    );
+    expect(el.querySelector('[data-testid="chat-poll-dialog"]')).toBeNull();
+    expect(el.querySelectorAll('[data-testid="chat-poll"]').length).toBe(2);
   });
 });

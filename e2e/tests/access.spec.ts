@@ -23,7 +23,7 @@ test.describe('Rollen und Zugriff', () => {
     expect(topup.status()).toBe(403);
   });
 
-  test('Vorstand erreicht Kasse und Kommunikation, aber nicht die Administration', async ({ as }) => {
+  test('Vorstand erreicht Kasse, Kommunikation und die Mitgliederliste zum Entfernen', async ({ as }) => {
     const { page } = await as('board');
     await page.goto('/board');
     await expect(page.getByRole('main').getByRole('link', { name: /Kasse & Finanzen/ })).toBeVisible();
@@ -31,8 +31,11 @@ test.describe('Rollen und Zugriff', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Bierkasse verwalten' })).toBeVisible();
     await page.goto('/board/communications');
     await expect(page.getByRole('heading', { level: 1, name: 'Infotafeln & Rundbriefe' })).toBeVisible();
+    // Mitgliederliste: entfernen ja, Rollen bearbeiten nein (members.remove ohne members.manage).
     await page.goto('/admin');
-    await expect(page).toHaveURL(/\/403$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Mitglieder & Gruppen' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /aus der Gruppe entfernen$/ }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Bearbeiten' })).toHaveCount(0);
   });
 
   test('Admin erreicht Administration und Thekenterminal', async ({ as }) => {

@@ -14,6 +14,7 @@ Unter **Administration** (am Rechner links unter **Verwaltung**, am Handy unter 
 - In der Spalte **Rolle** stehen die Hauptrolle (z. B. Admin, Vorstand, Kassenwart) und dahinter die eigenen Rollen der Person, etwa „Mitglied · Kasse“.
 - **Aktiv** heißt: Das Mitglied kann sich anmelden und die App nutzen.
 - **Bearbeiten** öffnet die Einstellungen eines Mitglieds.
+- **Entfernen** nimmt eine Person aus der Gruppe (siehe [Jemanden aus der Gruppe entfernen](#jemanden-aus-der-gruppe-entfernen)).
 
 Neue Mitglieder lädst du per Link ein (siehe unten). Nach ihrer Registrierung oder ihrem Beitritt erscheinen sie in dieser Liste.
 
@@ -52,7 +53,7 @@ Nach **Bearbeiten** erscheint unter der Liste der Bereich „… bearbeiten“ m
 
 **Vorstands-Unterrolle** und **Thekendienst (Thekenterminal)**, dann **Profil speichern**. Zur Auswahl stehen **Vorsitz**, **Kassenwart**, **Schriftwart** und **Beisitzer**; sie sind eine Kennzeichnung und geben keine eigenen Rechte. **Thekendienst** schaltet das Thekenterminal für dieses Mitglied frei, etwa für den Thekendienst am eigenen Handy. Das ist dasselbe wie die Rolle **Thekenterminal** unter **Rollen**.
 
-**Deaktiviert**, dann **Status speichern**: beendet die Mitgliedschaft in dieser Gruppe. Die Person sieht die Gruppe nicht mehr, ihre Rollen hier entfallen, ihre Buchungen bleiben erhalten. Ihr Konto und ihre anderen Gruppen bleiben unberührt. Zum Entsperren den Haken wieder entfernen. Die Person ist dann wieder Mitglied mit der Rolle `member`; weitere Rollen vergibst du neu.
+**Deaktiviert**, dann **Status speichern** erscheint nur bei Personen, die schon entfernt sind oder die Gruppe verlassen haben: Haken weg und speichern nimmt sie wieder auf, als Mitglied mit der Rolle `member`; weitere Rollen vergibst du neu.
 
 Gut zu wissen:
 
@@ -60,6 +61,25 @@ Gut zu wissen:
 - Die **Menüpunkte** für Vorstand und Administration richten sich nach den Rechten der Rollen in dieser Gruppe. Rollen im Anmeldesystem (Keycloak) spielen dafür keine Rolle mehr.
 - Deine eigenen Rollen kannst du nicht ändern. Das muss eine andere Person mit Verwaltungsrechten tun.
 - Rollen und ihre Berechtigungen legst du in den [Gruppeneinstellungen](#rollen--berechtigungen) an; Änderungen gelten sofort für die gewählte Gruppe.
+
+## Jemanden aus der Gruppe entfernen
+
+Vorstand und Admin können Personen aus der Gruppe nehmen, etwa wenn jemand nicht mehr dabei ist oder sich nicht an die Regeln hält.
+
+1. **Administration** öffnen und bei der Person **Entfernen** tippen.
+2. Die Rückfrage zeigt, was bleibt und was wegfällt, und wie viele Einladungen zu kommenden Events wegfallen.
+3. Hat die Person noch **Guthaben oder Schulden**, steht der Betrag rot im Dialog. Am besten zahlst du das Guthaben vorher über die **Kasse** aus oder lässt die Schulden begleichen, denn nach dem Entfernen taucht die Person in der Kasse nicht mehr auf. Willst du trotzdem entfernen, setze den Haken „Ich weiß, dass … offen sind“.
+4. **Aus der Gruppe entfernen** tippen.
+
+Was dann passiert:
+
+- Die Person sieht die Gruppe nicht mehr: kein Gruppenchat, keine Events, Moments, Kasse oder Statistik dieser Gruppe. Ihre Rollen hier entfallen.
+- Einladungen zu kommenden Events fallen weg; bei vergangenen Events bleibt sie in der Liste.
+- Buchungen, Statistik, ihre Chatnachrichten und das Protokoll bleiben erhalten. Im Audit-Protokoll steht „Aus der Gruppe entfernt“.
+- Ihr Konto, ihre anderen Gruppen, Freundschaften und Direktnachrichten bleiben bestehen.
+- Sie bekommt eine Mitteilung „Aus Gruppe entfernt“. Mit einem neuen Einladungslink kann sie später wieder beitreten.
+
+Nicht möglich ist: dich selbst entfernen (dafür gibt es **Gruppe verlassen** in den Gruppeneinstellungen), die letzte Person mit Verwaltungsrechten entfernen und als Vorstand jemanden entfernen, der die Gruppe verwaltet (Admin). Den Grund nennt der Dialog.
 
 ## Gruppeneinstellungen
 

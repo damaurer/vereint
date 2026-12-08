@@ -91,6 +91,21 @@ Das Mehr-Menü schließt du, indem du es mit dem Finger nach unten wischst, dane
 
 <br clear="right">
 
+## Hilfe in der App
+
+<img src="bilder/hilfe.png" alt="Hilfe mit Suche im Handbuch" width="300" align="right">
+
+Unter **Mehr → Hilfe** fragst du dieses Handbuch direkt in der App. Schreib deine Frage so, wie du sie stellen würdest, etwa „Wie lade ich Guthaben auf?“ oder „Freund hinzufügen“.
+
+- Oben steht, wenn es passt, eine **Kurzantwort** aus den Tabellen „Auf einen Blick“, darunter die passenden Abschnitte des Handbuchs mit einem Textauszug.
+- Ein Tipp öffnet den Abschnitt mit Bildern. **Zur Seite in der App** führt direkt dorthin, **Zurück zur Hilfe** wieder zu deinen Treffern.
+- Ohne Frage zeigt die Hilfe **Häufige Fragen** und das ganze **Handbuch** zum Durchblättern.
+- Du siehst nur, was zu deinen Rollen in der offenen Gruppe passt. Mit **Auch Anleitungen für andere Rollen zeigen** nimmst du zum Beispiel die Anleitungen für den Vorstand dazu.
+- Die Suche läuft auf deinem Gerät. Deine Frage wird nicht gesendet und nicht gespeichert. Einmal geöffnet, funktioniert die Hilfe auch ohne Netz.
+- Das Handbuch gibt es bisher nur auf Deutsch.
+
+<br clear="right">
+
 ## Gruppe wählen und wechseln
 
 <img src="bilder/gruppe-waehlen.png" alt="Gruppe wählen" width="300" align="right">

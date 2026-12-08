@@ -67,6 +67,20 @@ Thekenterminals.
   erst, wenn die Funktion benutzt wird. Läuft Vereint schon installiert und ist
   alles entschieden, erscheint der Dialog nicht.
 
+## Hilfe
+
+- *Hilfe* (`/hilfe`, unter *Mehr*): freie Fragen an das Benutzerhandbuch
+  (`docs/handbuch`) und diese Funktionsübersicht. Gezeigt werden passende
+  Abschnitte mit Textauszug und Kurzantworten aus den Tabellen „Auf einen
+  Blick“, keine erfundenen Antworten. Ein Abschnitt öffnet sich in der App, mit
+  Bildern und einem Knopf zur passenden Seite.
+- Die Suche läuft ganz im Browser (Stichwortsuche mit Stammformen, Synonymen
+  und Tippfehlern), die Frage verlässt das Gerät nicht. Der Index wird beim
+  Entwickeln aus dem Handbuch gebaut (`scripts/help-search`) und erst beim
+  Öffnen der Hilfe geladen (rund 70 kB übertragen); danach geht sie auch offline.
+- Gezeigt wird, was zu den Rollen und zur Gruppenart der offenen Gruppe passt;
+  andere Rollen lassen sich dazunehmen. Das Handbuch gibt es nur auf Deutsch.
+
 ## Events und Zusagen
 
 - Vorstand und Administration legen Events über eine eigene Seite an
@@ -74,6 +88,18 @@ Thekenterminals.
 - Eingeladene Mitglieder werden benachrichtigt und können in der App oder direkt
   aus der Push-Mitteilung zu- oder absagen. Wann eingeladen und erinnert wird,
   ist je Event einstellbar.
+- Veröffentlichte Events gehen 30 Minuten vor Beginn von selbst auf **Aktiv**
+  (Hintergrundjob jede Minute, dazu beim Öffnen des Thekenterminals) und
+  erscheinen damit am Thekenterminal und beim Bezahlen per Scan. Ohne Ende gilt
+  ein Event bis 6 Stunden nach Beginn. So aktivierte Events stellt der Job
+  6 Stunden nach dem Ende auf **Abgeschlossen**; wer den Status von Hand
+  ändert, übernimmt ihn ganz (`events.auto_activated_at`).
+- Jede Person hat je Event genau eine Antwort. Dieselbe Antwort noch einmal
+  (Doppeltipp, Push und Mitteilungsliste) ändert nichts: kein zweiter Hinweis
+  im Event-Chat, kein zweiter Statistik-Eintrag. Die Mitteilungsliste zeigt
+  die aktuelle eigene Antwort und bietet nur noch die andere an; Push-
+  Mitteilungen bekommen keine Zu-/Absage-Knöpfe mehr, wenn schon geantwortet
+  wurde.
 - Jedes Event hat einen eigenen Chat für die Eingeladenen; alle Termine einer
   Serie teilen sich einen Chat.
 - Wiederkehrende Events (Serien, angelehnt an RFC 5545 `RRULE`): täglich,
@@ -119,6 +145,7 @@ Thekenterminals.
 - „Neue Nachricht“ fragt zuerst die Art (Gruppe, Event, Direktnachricht, Moment) und dann das Ziel: eine eigene Gruppe, ein Event, zu dem man eingeladen ist, oder eine Person aus den eigenen Gruppen bzw. der Freundesliste. „Moment“ startet einen Moment und öffnet danach seinen Chat.
 - Fotos und kurze Videos in allen Chats (Gruppe, Event, Moment, Direktnachricht): bis zu 4 je Nachricht, Text freiwillig, mit denselben Grenzen und derselben Verschlüsselung wie bei Moments (Fotos bis 10 MB und im Browser verkleinert, Videos MP4/MOV bis 60 Sekunden und 100 MB, Ort und Kameradaten entfernt). Abruf nur über den berechtigungsgeprüften Endpunkt; Videos mit Spulen (HTTP-Range). Nicht gesendete Uploads löscht der Server nach 6 Stunden. Vorschau und Push zeigen „📷 Foto“ bzw. „🎥 Video“.
 - Alle Emojis für Nachrichten und Reaktionen: Auswahl mit „Zuletzt verwendet“, Reitern je Unicode-Gruppe und Suche (englische Namen); fünf schnelle Reaktionen bleiben. Die vom Vorstand festgelegten Moment-Reaktionen ändern sich dadurch nicht.
+- Umfragen in allen Chats (Gruppe, Event und Serie, Moment, Direktnachricht): Frage mit 2 bis 12 Antworten, auf Wunsch mit mehreren Antworten, anonym und mit Ende. Alle sehen die Ergebnisse sofort als Balken mit Zahlen; bei nicht anonymen Umfragen zeigt „Stimmen ansehen“, wer was gewählt hat. Umentscheiden und Stimme zurücknehmen bis zum Ende. Beenden kann, wer gefragt hat, in Gruppen auch Vorstand und Administration. Die Chat-Liste und der Push zeigen „📊“ und die Frage. Gäste im Event-Chat sehen nur die Frage.
 - Zähler für ungelesene Nachrichten am Chat-Eintrag, über alle eigenen Chats.
 - Live: Neue Nachrichten, Reaktionen und Mitteilungen erscheinen sofort, ohne Neuladen; Zähler gleichen sich über alle eigenen Geräte ab.
 - Haken wie bei bekannten Messengern an eigenen Nachrichten: einer = gesendet, zwei = zugestellt (auf einem Gerät angekommen), zwei farbige = gelesen. In Gruppen- und Event-Chats wechseln die Haken erst, wenn alle Empfänger so weit sind; ein Antippen bzw. Darüberfahren zeigt „Zugestellt an 3 von 5, gelesen von 2“.
@@ -196,6 +223,10 @@ Thekenterminals.
 
 - Unter *Buchen* (Menü, Guthaben und Dashboard) scannt das Mitglied den EAN-Barcode des
   Getränks mit der Handykamera, alternativ per Eingabe.
+- Der Scanner fragt die Rückkamera in Full HD an (ohne Angabe liefern Handys nur
+  640 × 480, darin ist ein Flaschen-Code zu klein zum Lesen) und liest mit dem
+  eingebauten `BarcodeDetector` des Browsers (Chrome auf Android), sonst mit ZXing
+  (z. B. Safari auf dem iPhone). Erkannt werden EAN-13/-8, UPC-A/-E und Code 128.
 - Alternativ wählt es oben *Aus Katalog wählen* und tippt das Getränk in einer
   durchsuchbaren Liste an (Issue #122). Die Liste zeigt nur Getränke aus dem
   Katalog der eigenen Gruppe, die freigegeben, im Sortiment und mit Preis
@@ -324,7 +355,8 @@ Thekenterminals.
 - Erfasst werden Käufe und Striche (auch Kiosk, Barcode, Runden, Guthabenkäufe
   ohne Event), Fremdgetränke (nur Statistik, ohne Event), Aufladungen,
   Events, Zusagen, Moments mit Reaktionen und Bildern, Chatnachrichten und
-  Chat-Reaktionen in Gruppen- und Event-Chats, Einladungslinks und Beitritte.
+  Chat-Reaktionen in Gruppen- und Event-Chats (Stimmen in Umfragen zählen als
+  Antwort dazu), Einladungslinks und Beitritte.
   Direktnachrichten werden nicht erfasst. Ein stornierter Kauf verschwindet
   wieder aus der Statistik.
 - Drei Schalter, alle standardmäßig an: *Meine Statistik erfassen*
@@ -381,7 +413,7 @@ Thekenterminals.
   Rollen verwaltet, muss das erst übergeben; bis dahin lehnt Vereint ab.
 - Gelöscht werden in allen Gruppen: eigene Chat- und Direktnachrichten mit
   Fotos und Videos, Direktchats (für beide Seiten), eigene Moments mit ihren
-  Chats, Antworten und Medien, Reaktionen, Freundschaften, Mitteilungen,
+  Chats, Antworten und Medien, Reaktionen, Stimmen in Umfragen, Freundschaften, Mitteilungen,
   Push-Abos, Statistikeinträge, Zusagen zu künftigen Events und Serien,
   Profilbild, Rollen und Rechte sowie das Login in Keycloak.
 - Erhalten bleiben Buchungen, Runden, Events, Thekensitzungen und das
@@ -397,10 +429,26 @@ Thekenterminals.
 - Vorstand: Events, Kasse, Kommunikation (Rundbriefe, Infotafel), Einladungen,
   Moment-Typen und Reaktionen, Kiosk-Geräte. Die Übersicht zeigt unter
   *Letzte Aktionen* das Protokoll mit Namen.
-- Administration: Mitglieder, Konten deaktivieren, Audit-Protokoll. Rollen,
+- Administration: Mitglieder, Personen aus der Gruppe entfernen und wieder
+  aufnehmen, Audit-Protokoll. Rollen,
   auch eigene, weist man unter *Administration → Bearbeiten → Rollen* zu;
   anlegen und zuschneiden lassen sie sich unter *Gruppeneinstellungen →
   Rollen & Berechtigungen*.
+- **Aus der Gruppe entfernen** (Vorstand und Admin): unter *Administration*
+  hat jedes aktive Mitglied den Knopf **Entfernen**. Eine Rückfrage nennt,
+  was bleibt und was wegfällt. Offenes Guthaben oder offene Schulden
+  verhindern das Entfernen nicht, müssen aber eigens bestätigt werden (die
+  Person taucht danach nicht mehr in der Kasse auf). Es endet nur die
+  Mitgliedschaft in dieser Gruppe: Rollen dort entfallen, Einladungen zu
+  kommenden Events (Entwurf, veröffentlicht) fallen weg; Buchungen,
+  Statistik, Chatnachrichten und Audit-Log bleiben. Konto, andere Gruppen,
+  Freundschaften und Direktnachrichten bleiben ebenfalls, wie beim Verlassen
+  einer Gruppe. Die Person bekommt einen Push „Aus Gruppe entfernt“ und kann
+  über einen neuen Einladungslink wieder beitreten (dann als Mitglied). Der
+  Vorstand sieht dafür die Mitgliederliste der Administration, aber keine
+  Rollen- oder Statusbearbeitung. Nicht möglich: sich selbst entfernen, die
+  letzte Person mit Verwaltungsrechten entfernen, als Vorstand einen Admin
+  entfernen. API: `GET`/`POST /api/v1/stammtisch/members/{id}/removal`.
 - In Formularen und Protokollen wird mit Namen gearbeitet, nicht mit rohen IDs.
 - Passwort vergessen: Vereint verschickt keine E-Mails, die Anmeldeseite zeigt
   deshalb keinen Link dafür. Wer Zugang zur Keycloak-Verwaltung hat (meist der

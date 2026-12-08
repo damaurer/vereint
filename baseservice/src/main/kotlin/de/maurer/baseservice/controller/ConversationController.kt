@@ -114,6 +114,20 @@ class ConversationController(
             )
         )
 
+    @PostMapping("/{conversationId}/messages/{messageId}/poll/votes")
+    @Operation(summary = "In Umfrage abstimmen", description = "Setzt die eigene Auswahl einer Umfrage; eine leere Auswahl nimmt die Stimme zurück")
+    fun votePoll(
+        @PathVariable conversationId: String,
+        @PathVariable messageId: String,
+        @Valid @RequestBody request: de.maurer.baseservice.dto.PollVoteRequest
+    ): ResponseEntity<ChatMessageDto> =
+        ResponseEntity.ok(conversationService.votePoll(conversationId(conversationId), messageId(messageId), request.options, authContext.getRequiredPrincipal()))
+
+    @PostMapping("/{conversationId}/messages/{messageId}/poll/close")
+    @Operation(summary = "Umfrage beenden", description = "Beendet eine Umfrage; danach zählen keine Stimmen mehr")
+    fun closePoll(@PathVariable conversationId: String, @PathVariable messageId: String): ResponseEntity<ChatMessageDto> =
+        ResponseEntity.ok(conversationService.closePoll(conversationId(conversationId), messageId(messageId), authContext.getRequiredPrincipal()))
+
     /**
      * Nimmt ein Foto (JPEG/PNG/GIF) oder ein kurzes Video (MP4/MOV, bis 60 s)
      * als rohen Körper entgegen: `Content-Type` ist der Dateityp,

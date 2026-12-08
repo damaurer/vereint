@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <preConditions>
+        <or>
+            <dbms type="postgresql"/>
+            <dbms type="h2"/>
+        </or>
+    </preConditions>
+
+    <!-- 420. Events gehen zur Startzeit von selbst auf aktiv. auto_activated_at
+         merkt sich, wann das geschah; nur solche Events schließt der Hintergrundjob
+         nach dem Ende auch wieder ab. NULL = von Hand gesetzt. -->
+    <changeSet id="420-event-auto-activation" author="claude">
+        <addColumn tableName="events">
+            <column name="auto_activated_at" type="TIMESTAMP WITH TIME ZONE"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="events" columnName="auto_activated_at"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

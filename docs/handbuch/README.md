@@ -6,7 +6,7 @@ Dieses Handbuch erklärt Vereint aus Sicht der Menschen, die die App im Alltag i
 
 | Ich bin … | Was ich mit Vereint mache | Leitfaden |
 | :--- | :--- | :--- |
-| **Alle** | Registrieren, einer Gruppe beitreten, anmelden, Gruppe wählen und wechseln, eigene Gruppe eröffnen, sich zurechtfinden, Profil, Sprache, App installieren, Push | [Erste Schritte](01-erste-schritte.md) |
+| **Alle** | Registrieren, einer Gruppe beitreten, anmelden, Gruppe wählen und wechseln, eigene Gruppe eröffnen, sich zurechtfinden, Hilfe in der App, Profil, Sprache, App installieren, Push | [Erste Schritte](01-erste-schritte.md) |
 | **Mitglied** | Einladungen beantworten, Events planen, chatten, Getränke per Strichcode bezahlen, Guthaben und Käufe prüfen, Moments mit Fotos und Videos, Statistik, Gruppe verlassen | [Leitfaden Mitglied](02-mitglied.md) |
 | **Vorstand** (z. B. Kassenwart, Schriftwart) | Guthaben buchen, Events vorbereiten, Getränkekatalog pflegen, Getränkedatenbank nutzen, Rundbriefe und Infotafel, Mitglieder einladen, Moment-Typen festlegen, Kiosk-Geräte entsperren | [Leitfaden Vorstand](03-vorstand.md) |
 | **Administrator** | Mitglieder einladen und verwalten, Rollen vergeben und zuschneiden, Mitgliedschaften beenden, Name und Bild der Gruppe, Datenexport, Passwörter zurücksetzen | [Leitfaden Administration](04-administration.md) |

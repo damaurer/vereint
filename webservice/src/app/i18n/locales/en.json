@@ -194,6 +194,7 @@
       "treasurerHint": "Balances are managed by the treasurer. Changes require approval.",
       "historyHeading": "History",
       "noteLabel": "Note",
+      "reasonLabel": "Reason",
       "emptyTitle": "No transactions",
       "emptyMessage": "There are no transactions on your account yet.",
       "filter": {
@@ -327,7 +328,8 @@
       "stammtisch": "Group settings",
       "calendar": "Calendar",
       "friends": "Friends",
-      "myStatistics": "My statistics"
+      "myStatistics": "My statistics",
+      "help": "Help"
     },
     "sections": {
       "club": "Group",
@@ -633,6 +635,10 @@
     "platformReports": {
       "title": "Direct message reports",
       "description": "Handle reported direct messages."
+    },
+    "help": {
+      "title": "Help",
+      "description": "Ask the user handbook, right on your device."
     }
   },
   "chat": {
@@ -658,7 +664,8 @@
       "noneSelectedTitle": "No chat selected",
       "noneSelectedMessage": "Pick a chat on the left or write a new message with the plus button.",
       "photo": "📷 Photo",
-      "video": "🎥 Video"
+      "video": "🎥 Video",
+      "poll": "📊 {question}"
     },
     "filter": {
       "ariaLabel": "Filter chats",
@@ -788,6 +795,37 @@
       "sent": "Not delivered yet",
       "nobody": "Nobody else is in this chat.",
       "hint": "Delivered means the message reached a device. Read means the chat was open there."
+    },
+    "poll": {
+      "create": "Create poll",
+      "createTitle": "Create poll",
+      "question": "Question",
+      "questionPlaceholder": "What do you want to ask?",
+      "options": "Options",
+      "optionNumber": "Option {number}",
+      "removeOption": "Remove option {number}",
+      "addOption": "Add option",
+      "allowMultiple": "Allow multiple answers",
+      "makeAnonymous": "Anonymous voting",
+      "anonymousHint": "Anonymous: everyone sees only the numbers, nobody sees who chose what.",
+      "endsAt": "End (optional)",
+      "endsAtHint": "Without an end the poll runs until you end it.",
+      "duplicateOption": "Each option may appear only once.",
+      "endInPast": "The end must be in the future.",
+      "send": "Send poll",
+      "sending": "Sending…",
+      "modeSingle": "Choose one answer",
+      "modeMultiple": "Multiple answers possible",
+      "anonymous": "anonymous",
+      "optionLabel": "{label}, votes: {count}",
+      "voters": "Voted: {count}",
+      "closesAt": "ends {time}",
+      "closed": "Ended",
+      "showVoters": "View votes",
+      "hideVoters": "Hide votes",
+      "close": "End poll",
+      "closeConfirm": "Really end the poll?",
+      "closeYes": "Yes, end it"
     }
   },
   "calendar": {
@@ -1501,6 +1539,30 @@
         "passwordRejected": "The password does not meet the requirements. Please choose a longer password.",
         "unavailable": "Registration is currently not possible. Please try again later."
       }
+    },
+    "remove": {
+      "button": "Remove",
+      "buttonNamed": "Remove {name} from the group",
+      "title": "Remove {name} from the group?",
+      "intro": "{name} will no longer be a member of this group. The account and other groups stay.",
+      "keeps": "Bookings, statistics, chat messages and the group's log are kept.",
+      "loses": "Group chat, events, moments and the balance of this group are no longer reachable for this person; their roles here are dropped.",
+      "invitations": {
+        "one": "The invitation to {count} upcoming event is dropped.",
+        "other": "The invitations to {count} upcoming events are dropped."
+      },
+      "notified": "The person gets a notification. They can join again later with a new invite link.",
+      "credit": "Open credit: {amount}",
+      "debt": "Open debt: {amount}",
+      "balanceHint": "Best pay out the credit through the treasury first, or have the debt settled. After removal the person no longer shows up in the treasury.",
+      "confirmBalance": "I know that {amount} is still open and want to remove anyway.",
+      "confirm": "Remove from group",
+      "done": "{name} was removed from the group.",
+      "blocked": {
+        "self": "You cannot remove yourself here. Use \"Leave group\" in the group settings.",
+        "managerProtected": "This person manages the group. Only an admin can remove them.",
+        "lastManager": "This person is the last one who can manage the group. Hand over management first."
+      }
     }
   },
   "board": {
@@ -1529,7 +1591,8 @@
       "KIOSK_ENDED_REMOTELY": "Kiosk device unlocked remotely",
       "MOMENT_TYPE_SAVED": "Moment type saved",
       "MOMENT_REACTION_SAVED": "Moment reaction saved",
-      "MOMENT_MEDIA_REMOVED": "Moment photo/video removed"
+      "MOMENT_MEDIA_REMOVED": "Moment photo/video removed",
+      "MEMBER_REMOVED": "Removed from group"
     },
     "auditDetail": {
       "amount": "Amount",
@@ -1649,8 +1712,9 @@
       "eventsLoading": "Loading events.",
       "unavailable": "Kitty unavailable",
       "eventsHeading": "Events ({count})",
-      "eventsEmpty": "No events with a settlement are visible.",
+      "eventsEmpty": "There are no active or completed events yet.",
       "summaryButton": "Settlement",
+      "summaryAria": "Show settlement for {event}",
       "summary": {
         "title": "Event settlement",
         "revenue": "Revenue: {amount}",
@@ -2901,5 +2965,31 @@
       "desc": "Review and remove reported content"
     },
     "platformLink": "Handle direct message reports"
+  },
+  "help": {
+    "eyebrow": "Help",
+    "title": "How can we help?",
+    "intro": "Ask your question in your own words, for example “How do I top up my balance?”. Vereint finds the matching parts of the handbook.",
+    "searchLabel": "Question for the handbook",
+    "placeholder": "Enter a question or keyword",
+    "loadingMessage": "Loading the handbook.",
+    "unavailable": "Help unavailable",
+    "unavailableMessage": "The handbook could not be loaded. Check your connection and try again.",
+    "noResultsTitle": "Nothing matching found",
+    "noResultsMessage": "Try other words or a single keyword, such as “balance”, “event” or “chat”.",
+    "resultsTitle": {
+      "one": "One result",
+      "other": "{count} results"
+    },
+    "quickLabel": "In short",
+    "moreAbout": "More in the handbook",
+    "allRoles": "Also show guides for other roles",
+    "frequentTitle": "Frequent questions",
+    "chaptersTitle": "Handbook",
+    "privacy": "The search runs on your device. Your question is neither sent nor stored.",
+    "back": "‹ Back to help",
+    "openPage": "Open this page in the app",
+    "moreInChapter": "More sections in this chapter",
+    "germanOnly": "The handbook is currently available in German only."
   }
 }

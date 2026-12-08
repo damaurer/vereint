@@ -235,7 +235,7 @@ data class LedgerEntryDto(
     /** Wer getrunken hat, wenn die Buchung auf eine Runde ging. */
     val beneficiaryId: String? = null,
     val beneficiaryDisplayName: String? = null,
-    /** Notiz der Kasse zu einer Ein- oder Auszahlung; sonst `null` (Issue #121). */
+    /** Notiz der Kasse zu einer Ein- oder Auszahlung bzw. Begründung einer Korrektur; sonst `null`. */
     val note: String? = null
 )
 
@@ -263,6 +263,21 @@ data class MemberBalanceDto(
     val purchaseTotal: BigDecimal,
     val correctionTotal: BigDecimal,
     val entryCount: Int
+)
+
+/**
+ * Event in der Liste „Kasse & Finanzen“: nur aktive und abgeschlossene Events.
+ * [hasSettlement] ist wahr, sobald am Event mindestens eine Buchung hängt;
+ * nur dann gibt es eine Abrechnung.
+ */
+data class TreasuryEventDto(
+    val id: String,
+    val title: String,
+    val status: String,
+    val startsAt: Instant,
+    val endsAt: Instant?,
+    val entryCount: Int,
+    val hasSettlement: Boolean
 )
 
 /** Aggregierte Kassen-/Umsatzsicht eines Events für Vorstand und Administration. */

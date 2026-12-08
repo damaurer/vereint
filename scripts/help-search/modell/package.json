@@ -1,0 +1,13 @@
+{
+  "name": "vereint-help-model-trial",
+  "private": true,
+  "type": "module",
+  "description": "Modellversuch der Hilfe-Suche: misst Stichwortsuche gegen Suchmodell auf den Fragenlisten.",
+  "scripts": {
+    "messen": "node messen.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "esbuild": "0.28.2"
+  }
+}

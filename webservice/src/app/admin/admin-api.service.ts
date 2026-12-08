@@ -8,6 +8,7 @@ import type {
   AssignRolesPayload,
   AuditLogEntry,
   MemberProfile,
+  MemberRemovalPreview,
   UpdateUserStatusPayload,
   UserListQuery,
 } from '../api/api.types';
@@ -62,6 +63,20 @@ export class AdminApiService {
     payload: AssignPermissionsPayload,
   ): Observable<MemberProfile> {
     return this.api.put<MemberProfile>(`${this.userPath(userId)}/permissions`, payload);
+  }
+
+  /** Vorschau vor dem Entfernen aus der Gruppe (Vorstand und Admin). */
+  removalPreview(userId: string): Observable<MemberRemovalPreview> {
+    return this.api.get<MemberRemovalPreview>(this.removalPath(userId));
+  }
+
+  /** Person aus der Gruppe entfernen; `confirmBalance` bei offenem Guthaben. */
+  removeMember(userId: string, confirmBalance: boolean): Observable<void> {
+    return this.api.post<void>(this.removalPath(userId), { confirmBalance });
+  }
+
+  private removalPath(id: string): string {
+    return `/stammtisch/members/${encodeURIComponent(id)}/removal`;
   }
 
   /** Benutzer aktivieren/deaktivieren (`PUT /users/{id}/status`). */

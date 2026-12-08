@@ -21,7 +21,7 @@ Das System unterscheidet vier elementare Buchungstypen (`entryType`):
    - Rückzahlung von Guthaben, z. B. beim Verlassen der Gruppe.
    - Verringert das Guthaben.
 
-   **Notiz (Issue #121)**: Die optionale Notiz (`note`, max. 255 Zeichen) einer Aufladung oder Auszahlung steht nicht in `ledger_entries`, sondern als letztes Feld im Audit-Eintrag der Buchung (`audit_logs.details`, `…; note=<Text>`, `-` = keine). Das DTO liefert sie als `note`, sowohl in der Antwort auf `POST /topups`/`/payouts` als auch in `GET /members/{memberId}/entries` (eine Abfrage für alle Buchungen, gruppengetrennt wie jede Abfrage). Sichtbar ist sie damit dem Mitglied selbst und allen mit `LEDGER_READ`. Käufe und Korrekturen liefern keine `note`.
+   **Notiz (Issue #121)**: Die optionale Notiz (`note`, max. 255 Zeichen) einer Aufladung oder Auszahlung steht nicht in `ledger_entries`, sondern als letztes Feld im Audit-Eintrag der Buchung (`audit_logs.details`, `…; note=<Text>`, `-` = keine). Das DTO liefert sie als `note`, sowohl in der Antwort auf `POST /topups`/`/payouts` als auch in `GET /members/{memberId}/entries` (eine Abfrage für alle Buchungen, gruppengetrennt wie jede Abfrage). Sichtbar ist sie damit dem Mitglied selbst und allen mit `LEDGER_READ`. Korrekturen der Kasse liefern ihre Begründung (`reason`) ebenso als `note`; die technischen Vermerke der Stornos am Tablet (`tablet-undo; …`) und durch das Mitglied (`member-undo; …`) werden ausgefiltert. Käufe liefern keine `note`.
 4. **Korrekturbuchung / Stornierung (`correction`)**:
    - Revisionssichere Gegenbuchung zu einer früheren Fehlbuchung.
    - Da Einträge niemals gelöscht werden dürfen (*Append-Only*), hebt ein Storno den Ursprungsbetrag über einen referenzierten Gegeneintrag auf (`reverses_entry_id`). Eine Buchung lässt sich nur einmal stornieren (`409 ledger_already_corrected`).
@@ -54,6 +54,7 @@ Entschieden in #67: *Solange man nicht bei einem Event aktiv teilnimmt mit Selbs
   - `GET /api/v1/ledger/balances`: Guthaben aller Mitglieder (`ledger.read`)
   - `GET /api/v1/ledger/members/{memberId}/balance`: Kontostand (`MemberBalanceDto`; eigenes Konto oder `ledger.read`)
   - `GET /api/v1/ledger/members/{memberId}/entries`: Kontoauszug (eigenes Konto oder `ledger.read`)
+  - `GET /api/v1/ledger/events`: Events für „Kasse & Finanzen“, nur `active` und `completed`, neueste zuerst, mit `entryCount` und `hasSettlement` (nur mit Buchungen gibt es eine Abrechnung; `TreasuryEventDto`; `ledger.read` oder `event.manage`)
   - `GET /api/v1/ledger/events/{eventId}/summary`: Abrechnung eines Events inkl. Umsatz, Wareneinsatz & Gewinn (`EventLedgerSummaryDto`; `ledger.read` oder `event.manage`)
   - `POST /api/v1/ledger/purchases/preview`: Preis und Event zu einem Barcode vorab, ohne laufendes Event die Wahl zwischen Guthabenkauf und Fremdgetränk (`purchase.self`)
   - `POST /api/v1/ledger/purchases`: Barcode-Kauf in der App (`PurchaseRequest`, `purchase.self`)

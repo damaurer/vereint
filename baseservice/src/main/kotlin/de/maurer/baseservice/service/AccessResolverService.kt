@@ -417,6 +417,8 @@ class AccessResolverService(
         /** Berechtigungen, die den Admin-Bereich öffnen. */
         private val ADMIN_AREA_PERMISSIONS = setOf(
             Permission.MEMBERS_MANAGE,
+            // Vorstand: Mitgliederliste mit „Aus der Gruppe entfernen“.
+            Permission.MEMBERS_REMOVE,
             Permission.ROLES_MANAGE,
             Permission.STAMMTISCH_MANAGE
         )

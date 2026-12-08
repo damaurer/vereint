@@ -109,6 +109,12 @@ interface EventRepository : JpaRepository<EventEntity, UUID> {
     fun findByOwnerId(ownerId: UUID): List<EventEntity>
     fun findByStatus(status: EventStatus): List<EventEntity>
 
+    /** Events mehrerer Status (z. B. aktive und abgeschlossene für die Kasse). */
+    fun findByStatusIn(statuses: Collection<EventStatus>): List<EventEntity>
+
+    /** Events eines Status, die bis [until] beginnen (automatisches Aktivieren). */
+    fun findByStatusAndStartsAtLessThanEqual(status: EventStatus, until: Instant): List<EventEntity>
+
     /** Events, die im Zeitraum beginnen (Statistik). */
     fun findByStartsAtBetween(from: Instant, until: Instant): List<EventEntity>
 
@@ -133,6 +139,15 @@ interface EventParticipantRepository : JpaRepository<EventParticipantEntity, UUI
     fun findByEventId(eventId: UUID): List<EventParticipantEntity>
     fun findByUserId(userId: UUID): List<EventParticipantEntity>
     fun findByEventIdAndUserId(eventId: UUID, userId: UUID): Optional<EventParticipantEntity>
+
+    /**
+     * Wie [findByEventIdAndUserId], sperrt die Zeile aber bis zum Ende der
+     * Transaktion: Zwei Antworten gleichzeitig (Doppeltipp, Push und App)
+     * laufen nacheinander, die zweite sieht die erste.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from EventParticipantEntity p where p.event.id = :eventId and p.user.id = :userId")
+    fun lockByEventIdAndUserId(@Param("eventId") eventId: UUID, @Param("userId") userId: UUID): Optional<EventParticipantEntity>
 
     /** Einladungen zu allen Terminen einer Serie samt ihrer abgeteilten Serien. */
     @Query("select p from EventParticipantEntity p join p.event e join e.series s where s.id = :rootId or s.chatRootId = :rootId")
@@ -341,6 +356,17 @@ interface LedgerEntryRepository : org.springframework.data.repository.Repository
     @EntityGraph(attributePaths = ["event", "member", "drink", "actor"])
     fun findByEventIdAndMemberIdOrderByCreatedAtAsc(eventId: UUID, memberId: UUID): List<LedgerEntryEntity>
 
+    /** Anzahl der Buchungen je Event, ohne die Buchungen selbst zu laden (Kasse). */
+    @Query(
+        """
+        select l.event.id as eventId, count(l) as entryCount
+        from LedgerEntryEntity l
+        where l.event.id in :eventIds
+        group by l.event.id
+        """
+    )
+    fun countByEventIds(@Param("eventIds") eventIds: Collection<UUID>): List<EventEntryCount>
+
     /** Buchungen im Zeitraum ohne N+1-Nachladen. */
     @Query(
         """
@@ -357,6 +383,12 @@ interface LedgerEntryRepository : org.springframework.data.repository.Repository
         @Param("from") from: Instant,
         @Param("until") until: Instant
     ): List<LedgerEntryEntity>
+}
+
+/** Projektion für [LedgerEntryRepository.countByEventIds]. */
+interface EventEntryCount {
+    val eventId: UUID
+    val entryCount: Long
 }
 
 @Repository
@@ -738,6 +770,30 @@ interface DirectMediaRepository : JpaRepository<DirectMediaEntity, UUID> {
     fun findByMessageIdIn(messageIds: Collection<UUID>): List<DirectMediaEntity>
     fun countByConversationIdAndOwnerIdAndMessageIdIsNull(conversationId: UUID, ownerId: UUID): Long
     fun findByMessageIdIsNullAndCreatedAtBefore(cutoff: Instant): List<DirectMediaEntity>
+}
+
+@Repository
+interface ChatPollRepository : JpaRepository<ChatPollEntity, UUID> {
+    fun findByMessageIdIn(messageIds: Collection<UUID>): List<ChatPollEntity>
+    fun findByMessageId(messageId: UUID): Optional<ChatPollEntity>
+}
+
+@Repository
+interface ChatPollVoteRepository : JpaRepository<ChatPollVoteEntity, UUID> {
+    fun findByPollIdIn(pollIds: Collection<UUID>): List<ChatPollVoteEntity>
+    fun findByPollIdAndUserId(pollId: UUID, userId: UUID): List<ChatPollVoteEntity>
+}
+
+@Repository
+interface DirectPollRepository : JpaRepository<DirectPollEntity, UUID> {
+    fun findByMessageIdIn(messageIds: Collection<UUID>): List<DirectPollEntity>
+    fun findByMessageId(messageId: UUID): Optional<DirectPollEntity>
+}
+
+@Repository
+interface DirectPollVoteRepository : JpaRepository<DirectPollVoteEntity, UUID> {
+    fun findByPollIdIn(pollIds: Collection<UUID>): List<DirectPollVoteEntity>
+    fun findByPollIdAndUserId(pollId: UUID, userId: UUID): List<DirectPollVoteEntity>
 }
 
 // --- Persönliche, gruppenübergreifende Daten (keine Gruppe, keine Row-Level-Security) ---

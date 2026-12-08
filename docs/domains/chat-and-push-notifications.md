@@ -14,6 +14,7 @@ Das Kommunikationsmodul in **Vereint** ermöglicht den Austausch zwischen Mitgli
 - **Direktnachrichten**: 1:1-Gespräche, gruppenübergreifend: genau ein Gespräch je Personenpaar, schreiben darf man Freunden und Personen aus den eigenen Gruppen (`/direktnachrichten`). Details in [Kalender, Freunde und Direktnachrichten](kalender-freunde-direktnachrichten.md).
 - **Gast-Chat**: Gäste mit gültigem Einladungstoken lesen und schreiben im Chat ihres Events, ohne Benutzerkonto.
 - **Reaktionen**: Emoji-Reaktionen auf einzelne Nachrichten.
+- **Umfragen** (`ChatPolls`): in allen Chats, für die man schreiben darf (Gruppen-, Event-, Serien-, Moment-Chat und Direktnachrichten). Eine Umfrage ist eine Nachricht mit `SendMessageRequest.poll` (`options` 2 bis 12 Antworten, je höchstens 100 Zeichen, ohne Doppelte; `multipleChoice`; `anonymous`; optional `closesAt`, höchstens ein Jahr voraus); `message` ist die Frage (höchstens 300 Zeichen), Fotos/Videos gehen nicht dazu. Gespeichert in `chat_polls`/`chat_poll_votes` (je Gruppe, RLS) bzw. `direct_polls`/`direct_poll_votes`; die Antworten stehen verschlüsselt als JSON-Liste an der Umfrage, Stimmen verweisen auf ihre Position. `POST …/messages/{messageId}/poll/votes` mit `options` (Positionen) setzt die ganze eigene Auswahl (Einfachauswahl höchstens eine, leer nimmt die Stimme zurück; umentscheiden bis zum Ende). `POST …/messages/{messageId}/poll/close` beendet: die Erstellerin, in Gruppen auch `chat.moderate`/`event.manage`; nach `closesAt` endet sie von selbst. Ergebnisse sieht jede Person sofort (`ChatMessageDto.poll`: Stimmen je Antwort, `votedByMe`, `voters`, `canClose`), Namen nur bei nicht anonymen Umfragen (`voterNames`); anonym gespeichert wird trotzdem die Person, damit jede nur einmal abstimmt. Abstimmen schickt ein Live-Signal, aber keinen Push; die Umfrage selbst kommt als Push „📊 Umfrage: Frage“, die Chat-Liste zeigt `lastMessage.poll`. Statistik: die Umfrage zählt als Chatnachricht, die erste Stimme einer Person als Antwort (`chat_reaction`, Variante `poll`). Gäste im Event-Chat sehen nur die Frage als Text und stimmen nicht ab.
 - **Haken (Zugestellt/Gelesen)**: Eigene Nachrichten tragen einen Stand `sent` (ein Haken), `delivered` (zwei Haken) oder `read` (zwei farbige Haken). Zugestellt ist eine Nachricht, sobald die App der Empfängerin die Chat-Liste, den Verlauf oder den Ungelesen-Zähler geladen hat oder ihr Service Worker nach einem Push nachgeladen hat. Gelesen ist sie, sobald der Chat bei ihr sichtbar offen war. In Gruppen- und Event-Chats zählen alle, die den Chat lesen dürfen (wie beim Push), und die Haken wechseln erst, wenn alle so weit sind; die Zahlen dazu (`delivered`, `read` von `recipients`) stehen im Tooltip. Siehe [Haken, Tippen, Offline-Versand](#4-haken-schreibt-gerade-und-offline-versand).
 - **„schreibt gerade…“**: Tippt jemand im offenen Chat, sehen die anderen Lesenden einige Sekunden „Anna schreibt…“. Nichts davon wird gespeichert.
 - **Offline-Versand**: Ohne Netz bleibt eine Nachricht in einer Warteschlange auf dem Gerät und geht automatisch hinaus, sobald das Netz zurück ist. Eine von der App vergebene `clientId` verhindert, dass sie doppelt ankommt.
@@ -107,7 +108,18 @@ data class ChatMessageDto(
     val createdAt: Instant,
     val reactions: List<ChatReactionDto> = emptyList(),
     val clientId: String? = null,          // nur eigene Nachrichten
-    val receipt: MessageReceiptDto? = null // nur eigene Nachrichten
+    val receipt: MessageReceiptDto? = null, // nur eigene Nachrichten
+    val poll: ChatPollDto? = null          // nur bei Umfragen; message = Frage
+)
+
+data class ChatPollDto(
+    val options: List<ChatPollOptionDto>, // index, label, votes, votedByMe, voterNames (leer bei anonym)
+    val multipleChoice: Boolean,
+    val anonymous: Boolean,
+    val closesAt: Instant?,
+    val closed: Boolean,
+    val voters: Int,                      // Personen mit mindestens einer Stimme
+    val canClose: Boolean
 )
 
 data class MessageReceiptDto(
@@ -120,7 +132,8 @@ data class MessageReceiptDto(
 data class SendMessageRequest(
     @field:NotBlank @field:Size(max = 4000) val message: String? = null,
     @field:Size(max = 512) val imageUrl: String? = null,
-    @field:Size(max = 64) @field:Pattern(regexp = "^[A-Za-z0-9_-]+$") val clientId: String? = null
+    @field:Size(max = 64) @field:Pattern(regexp = "^[A-Za-z0-9_-]+$") val clientId: String? = null,
+    @field:Valid val poll: PollRequest? = null // options, multipleChoice, anonymous, closesAt
 )
 
 data class RegisterPushSubscriptionRequest(

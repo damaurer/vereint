@@ -55,6 +55,20 @@ export interface EventSummary {
   seriesId?: string | null;
 }
 
+/**
+ * Event in „Kasse & Finanzen“ (`GET /api/v1/ledger/events`): nur aktive und
+ * abgeschlossene Events. Eine Abrechnung gibt es nur bei `hasSettlement`.
+ */
+export interface TreasuryEvent {
+  id: string;
+  title: string;
+  status: EventStatus;
+  startsAt: string;
+  endsAt: string | null;
+  entryCount: number;
+  hasSettlement: boolean;
+}
+
 /** Antwort eines Eingeladenen; `invited` heißt: noch keine Antwort. */
 export type RsvpStatus = 'invited' | 'accepted' | 'maybe' | 'declined';
 
@@ -655,6 +669,20 @@ export interface UpdateUserStatusPayload {
   disabled: boolean;
 }
 
+/** Warum das Entfernen verwehrt ist (`null` = erlaubt). */
+export type MemberRemovalBlock = 'self' | 'managerProtected' | 'lastManager';
+
+/** Vorschau vor dem Entfernen (`GET /api/v1/stammtisch/members/{id}/removal`). */
+export interface MemberRemovalPreview {
+  userId: string;
+  displayName: string;
+  currency: string;
+  /** Guthaben in dieser Gruppe als Dezimalzahl, negativ = Schulden. */
+  creditBalance: string | number;
+  upcomingInvitations: number;
+  blockedReason: MemberRemovalBlock | null;
+}
+
 /** Query-Parameter der administrativen Benutzerliste (`GET /api/v1/users`). */
 export interface UserListQuery {
   search?: string;
@@ -885,6 +913,39 @@ export interface ChatMessageDto {
   rsvpEventStartsAt?: string | null;
   /** Antwort der Absenderin auf den Termin, für den sie schrieb (bis er vorbei ist). */
   senderRsvp?: 'accepted' | 'declined' | null;
+  /** Umfrage, wenn die Nachricht eine ist; `message` ist dann die Frage. */
+  poll?: ChatPoll | null;
+}
+
+/** Umfrage einer Chatnachricht mit aktuellem Stand. */
+export interface ChatPoll {
+  options: ChatPollOption[];
+  multipleChoice: boolean;
+  /** Niemand sieht Namen, nur Zahlen. */
+  anonymous: boolean;
+  closesAt: string | null;
+  closed: boolean;
+  /** Wie viele Personen abgestimmt haben. */
+  voters: number;
+  /** Ob man selbst die Umfrage beenden darf. */
+  canClose: boolean;
+}
+
+export interface ChatPollOption {
+  index: number;
+  label: string;
+  votes: number;
+  votedByMe: boolean;
+  /** Wer diese Antwort gewählt hat; bei anonymen Umfragen leer. */
+  voterNames?: string[];
+}
+
+/** Neue Umfrage; die Frage ist der Text der Nachricht. */
+export interface NewChatPoll {
+  options: string[];
+  multipleChoice: boolean;
+  anonymous: boolean;
+  closesAt?: string | null;
 }
 
 /** Nachrichten-Info: Stand einer eigenen Nachricht je Person. */
@@ -947,6 +1008,8 @@ export interface ConversationSummary {
     /** Foto/Video in der Nachricht (Vorschau „📷 Foto“). */
     mediaKind?: 'image' | 'video' | null;
     kind?: ChatNoteKind | null;
+    /** Die Nachricht ist eine Umfrage (Vorschau „📊 Frage“). */
+    poll?: boolean;
   } | null;
   unreadCount: number;
   pinned: PinnedNote | null;

@@ -294,7 +294,8 @@
         "post.logout.redirect.uris": "-"
       },
       "defaultClientScopes": [
-        "basic"
+        "basic",
+        "kc-admin-api"
       ],
       "optionalClientScopes": []
     }

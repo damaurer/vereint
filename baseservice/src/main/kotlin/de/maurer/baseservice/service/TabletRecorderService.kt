@@ -64,12 +64,15 @@ class TabletRecorderService(
     private val ledgerEntryRepository: LedgerEntryRepository,
     private val tallyCategoryRepository: TallyCategoryRepository,
     private val roundService: RoundService,
-    private val drinkStock: DrinkStockService
+    private val drinkStock: DrinkStockService,
+    private val eventActivation: EventActivationService
 ) {
 
-    @Transactional(readOnly = true)
+    @Transactional
     fun listActiveEvents(principal: UserPrincipal): List<TabletEventDto> {
         requireTabletRecorder(principal)
+        // Nicht auf den nächsten Hintergrundlauf warten: ein gerade begonnener Abend erscheint sofort.
+        eventActivation.updateDue()
         return eventRepository.findByStatus(EventStatus.active)
             .sortedBy { it.startsAt }
             .map { toEventDto(it) }

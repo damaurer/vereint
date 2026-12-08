@@ -99,7 +99,7 @@ class EventService(
     fun respond(eventId: UUID, request: RsvpRequest, principal: UserPrincipal): EventDto {
         val caller = userService.getOrCreateUser(principal)
         val event = requireEvent(eventId)
-        val participant = eventParticipantRepository.findByEventIdAndUserId(eventId, caller.id).orElseThrow {
+        val participant = eventParticipantRepository.lockByEventIdAndUserId(eventId, caller.id).orElseThrow {
             AccessDeniedException(Msg("error.event.rsvp.notInvited"), ErrorCode.ACCESS_DENIED)
         }
         if (event.status == EventStatus.cancelled || event.status == EventStatus.archived || event.status == EventStatus.completed) {
@@ -109,6 +109,9 @@ class EventService(
             ?.takeIf { it != RsvpStatus.invited }
             ?: throw InvalidRequestException(Msg("validation.rsvp.allowed"), ErrorCode.INVALID_REQUEST)
         val previous = participant.rsvp
+        // Dieselbe Antwort noch einmal (etwa aus Push und Mitteilungsliste): nichts ändern,
+        // kein zweiter Chat-Hinweis, kein zweiter Statistik-Eintrag.
+        if (status == previous) return toEventDto(event, caller, principal)
         participant.rsvp = status
         participant.rsvpAt = Instant.now()
         eventParticipantRepository.save(participant)
@@ -214,6 +217,8 @@ class EventService(
         if (request.status != null) {
             event.status = EventStatus.fromValue(request.status)
                 ?: throw InvalidRequestException(Msg("error.event.invalidStatus", request.status), ErrorCode.INVALID_REQUEST)
+            // Von Hand umgestellt: der Hintergrundjob schließt das Event dann nicht mehr selbst ab.
+            if (event.status != previousStatus) event.autoActivatedAt = null
         }
 
         // Einzeln geänderte Termine einer Serie folgen späteren Serienänderungen nicht mehr.

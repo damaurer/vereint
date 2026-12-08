@@ -188,6 +188,7 @@
       "treasurerHint": "Guthaben wird vom Kassenwart verwaltet. Änderungen bedürfen einer Freigabe.",
       "historyHeading": "Historie",
       "noteLabel": "Notiz",
+      "reasonLabel": "Begründung",
       "emptyTitle": "Keine Buchungen",
       "emptyMessage": "Für dein Konto liegen noch keine Buchungen vor.",
       "filter": {
@@ -321,7 +322,8 @@
       "stammtisch": "Gruppeneinstellungen",
       "calendar": "Kalender",
       "friends": "Freunde",
-      "myStatistics": "Meine Statistik"
+      "myStatistics": "Meine Statistik",
+      "help": "Hilfe"
     },
     "sections": {
       "club": "Gruppe",
@@ -627,6 +629,10 @@
     "platformReports": {
       "title": "Meldungen zu Direktnachrichten",
       "description": "Gemeldete Direktnachrichten bearbeiten."
+    },
+    "help": {
+      "title": "Hilfe",
+      "description": "Fragen an das Benutzerhandbuch, direkt auf dem Gerät."
     }
   },
   "chat": {
@@ -649,7 +655,8 @@
       "noneSelectedTitle": "Kein Chat ausgewählt",
       "noneSelectedMessage": "Wähle links einen Chat oder schreibe mit dem Plus eine neue Nachricht.",
       "photo": "📷 Foto",
-      "video": "🎥 Video"
+      "video": "🎥 Video",
+      "poll": "📊 {question}"
     },
     "filter": {
       "ariaLabel": "Chats filtern",
@@ -776,6 +783,37 @@
       "sent": "Noch nicht zugestellt",
       "nobody": "Außer dir ist niemand in diesem Chat.",
       "hint": "Zugestellt heißt: Die Nachricht ist auf einem Gerät angekommen. Gelesen heißt: Der Chat war dort offen."
+    },
+    "poll": {
+      "create": "Umfrage erstellen",
+      "createTitle": "Umfrage erstellen",
+      "question": "Frage",
+      "questionPlaceholder": "Was möchtest du fragen?",
+      "options": "Antworten",
+      "optionNumber": "Antwort {number}",
+      "removeOption": "Antwort {number} entfernen",
+      "addOption": "Antwort hinzufügen",
+      "allowMultiple": "Mehrere Antworten erlauben",
+      "makeAnonymous": "Anonym abstimmen",
+      "anonymousHint": "Anonym: Alle sehen nur die Zahlen, niemand sieht, wer was gewählt hat.",
+      "endsAt": "Ende (optional)",
+      "endsAtHint": "Ohne Ende läuft die Umfrage, bis du sie beendest.",
+      "duplicateOption": "Jede Antwort darf nur einmal vorkommen.",
+      "endInPast": "Das Ende muss in der Zukunft liegen.",
+      "send": "Umfrage senden",
+      "sending": "Wird gesendet…",
+      "modeSingle": "Eine Antwort wählen",
+      "modeMultiple": "Mehrere Antworten möglich",
+      "anonymous": "anonym",
+      "optionLabel": "{label}, Stimmen: {count}",
+      "voters": "Abgestimmt: {count}",
+      "closesAt": "endet {time}",
+      "closed": "Beendet",
+      "showVoters": "Stimmen ansehen",
+      "hideVoters": "Stimmen ausblenden",
+      "close": "Umfrage beenden",
+      "closeConfirm": "Umfrage wirklich beenden?",
+      "closeYes": "Ja, beenden"
     }
   },
   "calendar": {
@@ -1468,6 +1506,30 @@
         "passwordRejected": "Das Passwort erfüllt die Vorgaben nicht. Bitte wähle ein längeres Passwort.",
         "unavailable": "Die Registrierung ist gerade nicht möglich. Bitte versuche es später noch einmal."
       }
+    },
+    "remove": {
+      "button": "Entfernen",
+      "buttonNamed": "{name} aus der Gruppe entfernen",
+      "title": "{name} aus der Gruppe entfernen?",
+      "intro": "{name} ist danach kein Mitglied dieser Gruppe mehr. Das Konto und andere Gruppen bleiben bestehen.",
+      "keeps": "Buchungen, Statistik, Chatnachrichten und das Protokoll der Gruppe bleiben erhalten.",
+      "loses": "Gruppenchat, Events, Moments und Guthaben dieser Gruppe sind für die Person nicht mehr erreichbar; ihre Rollen hier entfallen.",
+      "invitations": {
+        "one": "Die Einladung zu {count} kommenden Event fällt weg.",
+        "other": "Die Einladungen zu {count} kommenden Events fallen weg."
+      },
+      "notified": "Die Person bekommt eine Mitteilung. Über einen neuen Einladungslink kann sie später wieder beitreten.",
+      "credit": "Offenes Guthaben: {amount}",
+      "debt": "Offene Schulden: {amount}",
+      "balanceHint": "Am besten zahlst du das Guthaben vorher über die Kasse aus bzw. lässt die Schulden begleichen. Nach dem Entfernen taucht die Person in der Kasse nicht mehr auf.",
+      "confirmBalance": "Ich weiß, dass {amount} offen sind, und möchte trotzdem entfernen.",
+      "confirm": "Aus der Gruppe entfernen",
+      "done": "{name} wurde aus der Gruppe entfernt.",
+      "blocked": {
+        "self": "Dich selbst kannst du hier nicht entfernen. Nutze dafür „Gruppe verlassen“ in den Gruppeneinstellungen.",
+        "managerProtected": "Diese Person verwaltet die Gruppe. Nur ein Admin kann sie entfernen.",
+        "lastManager": "Diese Person ist die letzte mit Verwaltungsrechten. Gib die Verwaltung zuerst an jemand anderen weiter."
+      }
     }
   },
   "board": {
@@ -1496,7 +1558,8 @@
       "KIOSK_ENDED_REMOTELY": "Kiosk-Gerät aus der Ferne entsperrt",
       "MOMENT_TYPE_SAVED": "Moment-Typ gespeichert",
       "MOMENT_REACTION_SAVED": "Moment-Reaktion gespeichert",
-      "MOMENT_MEDIA_REMOVED": "Moment-Bild/Video entfernt"
+      "MOMENT_MEDIA_REMOVED": "Moment-Bild/Video entfernt",
+      "MEMBER_REMOVED": "Aus der Gruppe entfernt"
     },
     "auditDetail": {
       "amount": "Betrag",
@@ -1616,8 +1679,9 @@
       "eventsLoading": "Events werden abgerufen.",
       "unavailable": "Kasse nicht verfügbar",
       "eventsHeading": "Events ({count})",
-      "eventsEmpty": "Es sind keine Events mit Abrechnung sichtbar.",
+      "eventsEmpty": "Es gibt noch keine aktiven oder abgeschlossenen Events.",
       "summaryButton": "Abrechnung",
+      "summaryAria": "Abrechnung für {event} anzeigen",
       "summary": {
         "title": "Eventabrechnung",
         "revenue": "Umsatz: {amount}",
@@ -2868,5 +2932,31 @@
       "desc": "Gemeldete Inhalte prüfen und entfernen"
     },
     "platformLink": "Meldungen zu Direktnachrichten bearbeiten"
+  },
+  "help": {
+    "eyebrow": "Hilfe",
+    "title": "Wie können wir helfen?",
+    "intro": "Stell deine Frage in eigenen Worten, etwa „Wie lade ich Guthaben auf?“. Vereint sucht die passenden Stellen im Handbuch.",
+    "searchLabel": "Frage an das Handbuch",
+    "placeholder": "Frage oder Stichwort eingeben",
+    "loadingMessage": "Das Handbuch wird geladen.",
+    "unavailable": "Hilfe nicht verfügbar",
+    "unavailableMessage": "Das Handbuch ließ sich nicht laden. Prüfe die Verbindung und versuche es erneut.",
+    "noResultsTitle": "Nichts Passendes gefunden",
+    "noResultsMessage": "Versuche es mit anderen Worten oder einem einzelnen Stichwort, etwa „Guthaben“, „Event“ oder „Chat“.",
+    "resultsTitle": {
+      "one": "Ein Treffer",
+      "other": "{count} Treffer"
+    },
+    "quickLabel": "Kurz gesagt",
+    "moreAbout": "Mehr dazu im Handbuch",
+    "allRoles": "Auch Anleitungen für andere Rollen zeigen",
+    "frequentTitle": "Häufige Fragen",
+    "chaptersTitle": "Handbuch",
+    "privacy": "Die Suche läuft auf deinem Gerät. Deine Frage wird nicht gesendet und nicht gespeichert.",
+    "back": "‹ Zurück zur Hilfe",
+    "openPage": "Zur Seite in der App",
+    "moreInChapter": "Weitere Abschnitte im Kapitel",
+    "germanOnly": "Das Handbuch gibt es bisher nur auf Deutsch."
   }
 }

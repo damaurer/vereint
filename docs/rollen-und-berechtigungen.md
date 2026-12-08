@@ -13,8 +13,8 @@ löschen lassen sie sich nicht.
 | Rolle in der App | Code | Darf |
 | :--- | :--- | :--- |
 | **Mitglied** | `member` | Events sehen und zusagen, Chat, eigenes Guthaben und Käufe, per Barcode oder aus dem Katalog bezahlen, Getränke vorschlagen, Moments, Statistiken |
-| **Vorstand** | `board` | Zusätzlich Events anlegen und verwalten, Guthaben aller Mitglieder buchen (Kasse), Katalog pflegen und freigeben, Getränkebestand, Einkaufspreise, Rundbriefe und Infotafel, Einladungslinks, Moment-Typen und Reaktionen, Kiosk-Geräte entsperren, fremde Bilder und Videos aus Moments entfernen |
-| **Admin** | `admin` | Alles vom Vorstand, dazu Mitglieder und Rollen verwalten, Konten deaktivieren, Audit-Protokoll aller Mitglieder, Gruppe umbenennen und Bild ändern, Daten exportieren, das Thekenterminal bedienen |
+| **Vorstand** | `board` | Zusätzlich Events anlegen und verwalten, Guthaben aller Mitglieder buchen (Kasse), Katalog pflegen und freigeben, Getränkebestand, Einkaufspreise, Rundbriefe und Infotafel, Einladungslinks, Personen ohne Verwaltungsrechte aus der Gruppe entfernen, Moment-Typen und Reaktionen, Kiosk-Geräte entsperren, fremde Bilder und Videos aus Moments entfernen |
+| **Admin** | `admin` | Alles vom Vorstand, dazu Mitglieder und Rollen verwalten, auch Vorstand und Admins aus der Gruppe entfernen, Audit-Protokoll aller Mitglieder, Gruppe umbenennen und Bild ändern, Daten exportieren, das Thekenterminal bedienen |
 | **Theke** (in der Administration „Thekenterminal“) | `tabletRecorder` | Das Thekenterminal bedienen (Striche für Mitglieder buchen), Kiosk-Modus mit PIN starten |
 
 Zusätzlich gibt es Vorstandsfunktionen als Kennzeichnung ohne eigene Rechte:
@@ -35,7 +35,8 @@ Adminbereich. Rechte für die Verwaltung:
 | :--- | :--- |
 | `members.read` | Mitgliederliste und Rollen sehen |
 | `members.invite` | Einladungslinks erstellen |
-| `members.manage` | Mitglieder deaktivieren, Vorstandsamt setzen, Meldungen der Gruppe bearbeiten |
+| `members.remove` | Personen aus der Gruppe entfernen; Personen mit `members.manage` oder `roles.manage` nur, wer selbst `members.manage` hat |
+| `members.manage` | Mitglieder entfernen und wieder aufnehmen, Vorstandsamt setzen, Meldungen der Gruppe bearbeiten |
 | `roles.manage` | Rollen anlegen, ändern, zuweisen |
 | `stammtisch.manage` | Gruppe umbenennen, Bild, Daten exportieren, Statistik der Gruppe ein- und ausschalten und ihre Statistikdaten löschen |
 | `moments.manage` | Moment-Typen und Reaktionen verwalten |
@@ -62,6 +63,11 @@ ihren Realmrollen der Gruppe „Meine Gruppe“ bei.
 - Wer eine Gruppe eröffnet, wird ihr Admin.
 - Die letzte Person, die Mitglieder **und** Rollen verwalten darf, kann diese
   Rechte nicht verlieren und die Gruppe nicht verlassen.
+- **Aus der Gruppe entfernen** dürfen Vorstand und Admin (`members.remove`
+  oder `members.manage`), aber nicht sich selbst (dafür *Gruppe verlassen*)
+  und nicht die letzte Person mit Verwaltungsrechten. Wer Mitglieder oder
+  Rollen verwalten kann, lässt sich nur von jemandem mit `members.manage`
+  entfernen: Der Vorstand entfernt keinen Admin.
 - Ihr **Konto löschen** kann jede Person nur selbst, ohne besonderes Recht.
   Wer als Letzte eine Gruppe mit weiteren Mitgliedern verwaltet, muss die
   Verwaltung vorher übergeben; ist niemand sonst in der Gruppe, wird sie
