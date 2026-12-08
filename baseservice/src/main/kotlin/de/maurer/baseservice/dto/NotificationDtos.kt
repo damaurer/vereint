@@ -24,7 +24,13 @@ data class NotificationDto(
      * Gruppe des Eintrags, nur in den persönlichen Mitteilungen gesetzt. Der
      * Service Worker wechselt beim Antippen in diese Gruppe.
      */
-    val stammtischId: String? = null
+    val stammtischId: String? = null,
+    /**
+     * Nur bei Einladungen (`event_invitation`): die aktuelle eigene Antwort auf
+     * das Event (`invited`, `accepted`, `maybe`, `declined`). Liste und Service
+     * Worker bieten Zu- und Absagen damit nur noch an, wo es etwas ändert.
+     */
+    val rsvp: String? = null
 )
 
 /** Anzahl ungelesener Benachrichtigungen des Aufrufers. */

@@ -242,7 +242,8 @@ async function showLatestNotification() {
       if (isAppLink(latest.link)) data = { url: latest.link };
       if (typeof latest.stammtischId === 'string') data = { ...data, stammtischId: latest.stammtischId };
       const eventId = eventIdFromLink(latest.link);
-      if (latest.type === 'event_invitation' && eventId) {
+      // Wer schon geantwortet hat, bekommt keine Zu-/Absage-Knöpfe mehr.
+      if (latest.type === 'event_invitation' && eventId && !isAnswered(latest.rsvp)) {
         data = { ...data, eventId, notificationId: latest.id };
         actions = [
           { action: 'accept', title: 'Zusagen' },
@@ -265,6 +266,10 @@ async function showLatestNotification() {
     data,
     ...(actions ? { actions } : {}),
   });
+}
+
+function isAnswered(rsvp) {
+  return rsvp === 'accepted' || rsvp === 'declined';
 }
 
 /** Nur app-interne Pfade (`/…`, nicht `//…`) dienen als Klickziel. */

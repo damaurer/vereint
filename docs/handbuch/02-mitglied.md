@@ -38,7 +38,7 @@ Antworten kannst du an drei Stellen:
 - unter **Events**: Bei offenen Einladungen steht „Offen“ mit **Zusagen** und **Absagen**. Oben wechselst du zwischen **Kommend** und **Vergangen**,
 - auf der Eventseite mit **Zusagen**, **Vielleicht** oder **Absagen**.
 
-Deine Antwort kannst du bis zum Event jederzeit ändern. Die Karten zeigen außerdem den Stand des Events:
+Auch unter **Mitteilungen** kannst du auf eine Einladung antworten. Hast du schon geantwortet, steht dort „Du hast zugesagt“ bzw. „Du hast abgesagt“, und nur noch der andere Knopf wird angeboten. Doppelt zusagen geht nicht. Deine Antwort kannst du bis zum Event jederzeit ändern. Die Karten zeigen außerdem den Stand des Events:
 
 - **Veröffentlicht**: Der Termin steht fest, du kannst antworten.
 - **Aktiv**: Der Abend läuft gerade, die Theke ist geöffnet.

@@ -94,6 +94,12 @@ Thekenterminals.
   ein Event bis 6 Stunden nach Beginn. So aktivierte Events stellt der Job
   6 Stunden nach dem Ende auf **Abgeschlossen**; wer den Status von Hand
   ändert, übernimmt ihn ganz (`events.auto_activated_at`).
+- Jede Person hat je Event genau eine Antwort. Dieselbe Antwort noch einmal
+  (Doppeltipp, Push und Mitteilungsliste) ändert nichts: kein zweiter Hinweis
+  im Event-Chat, kein zweiter Statistik-Eintrag. Die Mitteilungsliste zeigt
+  die aktuelle eigene Antwort und bietet nur noch die andere an; Push-
+  Mitteilungen bekommen keine Zu-/Absage-Knöpfe mehr, wenn schon geantwortet
+  wurde.
 - Jedes Event hat einen eigenen Chat für die Eingeladenen; alle Termine einer
   Serie teilen sich einen Chat.
 - Wiederkehrende Events (Serien, angelehnt an RFC 5545 `RRULE`): täglich,
