@@ -214,6 +214,8 @@ class EventService(
         if (request.status != null) {
             event.status = EventStatus.fromValue(request.status)
                 ?: throw InvalidRequestException(Msg("error.event.invalidStatus", request.status), ErrorCode.INVALID_REQUEST)
+            // Von Hand umgestellt: der Hintergrundjob schließt das Event dann nicht mehr selbst ab.
+            if (event.status != previousStatus) event.autoActivatedAt = null
         }
 
         // Einzeln geänderte Termine einer Serie folgen späteren Serienänderungen nicht mehr.

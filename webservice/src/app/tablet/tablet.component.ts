@@ -521,7 +521,9 @@ export class TabletComponent implements OnInit, OnDestroy {
     // Neue Runden vom Handy und Striche anderer Geräte regelmäßig nachladen.
     if (typeof window !== 'undefined') {
       this.refreshTimer = setInterval(() => {
-        if (!this.busy()) this.refreshBoard();
+        if (this.busy()) return;
+        this.refreshBoard();
+        this.refreshEvents();
       }, BOARD_REFRESH_MS);
     }
   }
@@ -770,6 +772,18 @@ export class TabletComponent implements OnInit, OnDestroy {
   }
 
   /** Lädt Striche und Umsatz still nach; Fehler lassen die bisherige Anzeige stehen. */
+  /**
+   * Liste der aktiven Events still nachladen: Events gehen zur Startzeit von
+   * selbst auf aktiv und sollen am offenen Terminal ohne Neuladen erscheinen.
+   */
+  private refreshEvents(): void {
+    if (!this.events.isSuccess()) return;
+    this.api.listEvents().subscribe({
+      next: (list) => this.events.data.set(list),
+      error: () => undefined,
+    });
+  }
+
   private refreshBoard(): void {
     const eventId = this.selectedEventId();
     if (!eventId) return;

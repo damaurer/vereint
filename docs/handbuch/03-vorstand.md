@@ -98,7 +98,7 @@ Reiter **Stammdaten**: Titel, Ort, Beschreibung, Beginn und Ende ändern, dazu w
 - **Abgeschlossen**: der Abend ist vorbei,
 - **Abgesagt** oder **Archiviert**.
 
-Stelle ein Event am Abend selbst auf **Aktiv**, sonst erscheint es nicht am Thekenterminal.
+Ein veröffentlichtes Event geht **30 Minuten vor Beginn von selbst auf Aktiv** und erscheint dann am Thekenterminal. Hat es kein Ende, gilt es bis 6 Stunden nach Beginn. **6 Stunden nach dem Ende** stellt Vereint ein so aktiviertes Event von selbst auf **Abgeschlossen**; bis dahin gehen noch späte Buchungen. Entwürfe und abgesagte Events bleiben, wie sie sind. Du kannst den Status jederzeit von Hand ändern, zum Beispiel früher auf **Aktiv** stellen. Stellst du ihn selbst um, schließt Vereint das Event nicht mehr von selbst ab.
 
 <br clear="right">
 
