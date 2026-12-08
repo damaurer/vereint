@@ -109,6 +109,9 @@ interface EventRepository : JpaRepository<EventEntity, UUID> {
     fun findByOwnerId(ownerId: UUID): List<EventEntity>
     fun findByStatus(status: EventStatus): List<EventEntity>
 
+    /** Events eines Status, die bis [until] beginnen (automatisches Aktivieren). */
+    fun findByStatusAndStartsAtLessThanEqual(status: EventStatus, until: Instant): List<EventEntity>
+
     /** Events, die im Zeitraum beginnen (Statistik). */
     fun findByStartsAtBetween(from: Instant, until: Instant): List<EventEntity>
 

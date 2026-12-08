@@ -88,6 +88,12 @@ Thekenterminals.
 - Eingeladene Mitglieder werden benachrichtigt und können in der App oder direkt
   aus der Push-Mitteilung zu- oder absagen. Wann eingeladen und erinnert wird,
   ist je Event einstellbar.
+- Veröffentlichte Events gehen 30 Minuten vor Beginn von selbst auf **Aktiv**
+  (Hintergrundjob jede Minute, dazu beim Öffnen des Thekenterminals) und
+  erscheinen damit am Thekenterminal und beim Bezahlen per Scan. Ohne Ende gilt
+  ein Event bis 6 Stunden nach Beginn. So aktivierte Events stellt der Job
+  6 Stunden nach dem Ende auf **Abgeschlossen**; wer den Status von Hand
+  ändert, übernimmt ihn ganz (`events.auto_activated_at`).
 - Jede Person hat je Event genau eine Antwort. Dieselbe Antwort noch einmal
   (Doppeltipp, Push und Mitteilungsliste) ändert nichts: kein zweiter Hinweis
   im Event-Chat, kein zweiter Statistik-Eintrag. Die Mitteilungsliste zeigt

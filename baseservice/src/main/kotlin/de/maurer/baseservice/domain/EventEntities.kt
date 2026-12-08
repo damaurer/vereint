@@ -69,6 +69,10 @@ class EventEntity(
     @Column(name = "series_detached", nullable = false)
     var seriesDetached: Boolean = false,
 
+    /** Wann der Hintergrundjob das Event zur Startzeit aktiv gestellt hat; `null` = Status von Hand. */
+    @Column(name = "auto_activated_at")
+    var autoActivatedAt: Instant? = null,
+
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     var createdAt: Instant = Instant.now(),
