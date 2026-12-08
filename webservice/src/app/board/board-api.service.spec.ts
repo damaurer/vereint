@@ -23,6 +23,13 @@ describe('BoardApiService', () => {
 
   afterEach(() => http.verify());
 
+  it('reads the treasury events from the ledger endpoint', () => {
+    service.listTreasuryEvents().subscribe();
+    const req = http.expectOne('/api/v1/ledger/events');
+    expect(req.request.method).toBe('GET');
+    req.flush([]);
+  });
+
   it('reads the aggregated event summary and encodes the id', () => {
     service.getEventSummary('e 1').subscribe();
     const req = http.expectOne('/api/v1/ledger/events/e%201/summary');

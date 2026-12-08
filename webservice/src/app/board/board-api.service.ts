@@ -12,6 +12,7 @@ import type {
   CorrectionPayload,
   EventLedgerSummary,
   EventSummary,
+  TreasuryEvent,
   LedgerEntry,
   MemberBalance,
   MemberProfile,
@@ -50,6 +51,11 @@ export class BoardApiService {
   /** Für den Aufrufer sichtbare Events zur Moderation (`GET /events`). */
   listEvents(): Observable<EventSummary[]> {
     return this.api.get<EventSummary[]>('/events');
+  }
+
+  /** Aktive und abgeschlossene Events für die Kasse (`GET /ledger/events`). */
+  listTreasuryEvents(): Observable<TreasuryEvent[]> {
+    return this.api.get<TreasuryEvent[]>('/ledger/events');
   }
 
   /** Aggregierte Eventabrechnung (`GET /ledger/events/{id}/summary`). */

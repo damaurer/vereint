@@ -214,6 +214,20 @@ describe('WalletComponent', () => {
     expect(notes).toEqual(['Notiz: Bar beim Stammtisch']);
   });
 
+  it('shows the reason of a correction with a visible label', async () => {
+    api.listEntries.mockReturnValue(
+      of([
+        entries[1],
+        { ...entries[1], id: 'l-3', entryType: 'correction', reversesEntryId: 'l-2', note: 'Doppelt gebucht' },
+      ]),
+    );
+    const fixture = await create();
+    const notes = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.member-list-note'),
+    ).map((node) => node.textContent?.replace(/\s+/g, ' ').trim());
+    expect(notes).toEqual(['Begründung: Doppelt gebucht']);
+  });
+
   it('shows an empty state when there are no entries', async () => {
     api.listEntries.mockReturnValue(of([]));
     const fixture = await create();

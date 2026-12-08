@@ -49,6 +49,14 @@ class LedgerController(
         return ResponseEntity.ok(ledgerService.listMemberEntries(memberId(id), principal))
     }
 
+    @GetMapping("/events")
+    @Operation(
+        summary = "Events der Kasse",
+        description = "Aktive und abgeschlossene Events mit Zahl der Buchungen; nur mit Buchungen gibt es eine Abrechnung (nur Vorstand/Admin)"
+    )
+    fun listTreasuryEvents(): ResponseEntity<List<TreasuryEventDto>> =
+        ResponseEntity.ok(ledgerService.listTreasuryEvents(authContext.getRequiredPrincipal()))
+
     @GetMapping("/events/{eventId}/summary")
     @Operation(summary = "Eventabrechnung abrufen", description = "Aggregierte Umsatz- und Kassenkennzahlen eines Events (nur Vorstand/Admin)")
     fun getEventSummary(@PathVariable("eventId") id: String): ResponseEntity<EventLedgerSummaryDto> {

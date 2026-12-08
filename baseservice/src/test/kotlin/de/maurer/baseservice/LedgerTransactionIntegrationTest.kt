@@ -121,6 +121,36 @@ class LedgerTransactionIntegrationTest @Autowired constructor(
         assertNull(entries.single { it.entryType == LedgerEntryType.payout.name }.note)
     }
 
+    /** Die Begründung einer Korrektur der Kasse erscheint im Kontoauszug. */
+    @Test
+    fun `member sees the reason of a treasury correction in the entry list`() {
+        val member = newUser("member")
+        val adminSubject = "kc-admin-${UUID.randomUUID()}"
+        val topup = ledgerService.topup(
+            TopupRequest(memberId = member.id.toString(), amount = BigDecimal("10.00")),
+            "topup-${UUID.randomUUID()}",
+            adminPrincipal(adminSubject)
+        )
+        ledgerService.correct(
+            CorrectionRequest(originalEntryId = topup.id, reason = "Falsches Mitglied"),
+            "correction-${UUID.randomUUID()}",
+            adminPrincipal(adminSubject)
+        )
+
+        val entries = ledgerService.listMemberEntries(
+            member.id,
+            UserPrincipal(subject = member.keycloakSubject, displayName = member.displayName, roles = setOf(UserRole.MEMBER))
+        )
+
+        assertEquals("Falsches Mitglied", entries.single { it.entryType == LedgerEntryType.correction.name }.note)
+    }
+
+    @Test
+    fun `counting entries per event runs against the real schema`() {
+        assertTrue(ledgerEntryRepository.countByEventIds(listOf(UUID.randomUUID())).isEmpty())
+        ledgerService.listTreasuryEvents(adminPrincipal("kc-admin-${UUID.randomUUID()}"))
+    }
+
     @Test
     fun `repeated topup with the same key does not create a second ledger entry`() {
         val member = newUser("member")

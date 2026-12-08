@@ -115,7 +115,11 @@ type LedgerFilter = 'all' | 'topup' | 'spend';
                   </span>
                   @if (entry.note) {
                     <span class="member-list-note">
-                      <span class="visually-hidden">{{ 'member.wallet.noteLabel' | t }}: </span>{{ entry.note }}
+                      @if (entry.entryType === 'correction') {
+                        <span class="wallet-entry-reason">{{ 'member.wallet.reasonLabel' | t }}:</span> {{ entry.note }}
+                      } @else {
+                        <span class="visually-hidden">{{ 'member.wallet.noteLabel' | t }}: </span>{{ entry.note }}
+                      }
                     </span>
                   }
                   <span
@@ -137,6 +141,9 @@ type LedgerFilter = 'all' | 'topup' | 'spend';
   `,
   styles: [
     `
+      .wallet-entry-reason {
+        font-weight: 600;
+      }
       .wallet-filter {
         display: flex;
         flex-wrap: wrap;

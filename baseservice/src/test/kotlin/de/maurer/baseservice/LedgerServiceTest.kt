@@ -1097,4 +1097,83 @@ class LedgerServiceTest {
         assertNull(LedgerNotes.extractNote("type=topup; reverses=-"))
         assertNull(LedgerNotes.extractNote(null))
     }
+
+    @Test
+    fun `member entries carry the reason of a treasury correction but not technical undo notes`() {
+        `when`(userService.getOrCreateUser(memberPrincipal())).thenReturn(member())
+        `when`(userRepository.findById(memberId)).thenReturn(Optional.of(member()))
+        val correction = LedgerEntryEntity(
+            entryType = LedgerEntryType.correction, member = member(), amount = BigDecimal("2.50"),
+            actor = admin(), idempotencyKey = "c-note"
+        )
+        val undo = LedgerEntryEntity(
+            entryType = LedgerEntryType.correction, member = member(), amount = BigDecimal("2.50"),
+            actor = member(), idempotencyKey = "u-note"
+        )
+        `when`(ledgerEntryRepository.findByMemberIdOrderByCreatedAtAsc(memberId))
+            .thenReturn(listOf(correction, undo))
+        val details = "type=correction; member=$memberId; amount=2.50 EUR; reverses=x; note="
+        `when`(
+            auditLogRepository.findByTargetEntityAndActionInAndTargetIdIn(
+                eq(AuditService.TARGET_LEDGER) ?: "",
+                anyCollection<String>() ?: emptyList(),
+                anyCollection<String>() ?: emptyList()
+            )
+        ).thenReturn(
+            listOf(
+                AuditLogEntity(
+                    action = AuditService.ACTION_LEDGER_CORRECTION, targetEntity = AuditService.TARGET_LEDGER,
+                    targetId = correction.id.toString(), details = details + "Falsch gebucht"
+                ),
+                AuditLogEntity(
+                    action = AuditService.ACTION_LEDGER_CORRECTION, targetEntity = AuditService.TARGET_LEDGER,
+                    targetId = undo.id.toString(), details = details + "member-undo; event=-"
+                )
+            )
+        )
+
+        val entries = ledgerService.listMemberEntries(memberId, memberPrincipal())
+
+        assertEquals("Falsch gebucht", entries.first { it.id == correction.id.toString() }.note)
+        assertNull(entries.first { it.id == undo.id.toString() }.note)
+    }
+
+    @Test
+    fun `treasury events are denied for a plain member`() {
+        `when`(userService.getOrCreateUser(memberPrincipal())).thenReturn(member())
+
+        val ex = assertThrows(AccessDeniedException::class.java) {
+            ledgerService.listTreasuryEvents(memberPrincipal())
+        }
+        assertEquals(ErrorCode.ACCESS_DENIED, ex.errorCode)
+    }
+
+    @Test
+    fun `treasury events list only active and completed events, newest first, with settlement flag`() {
+        `when`(userService.getOrCreateUser(adminPrincipal())).thenReturn(admin())
+        val older = EventEntity(
+            id = UUID.randomUUID(), title = "Alt", status = EventStatus.completed,
+            startsAt = Instant.parse("2026-11-01T18:00:00Z")
+        )
+        val newer = EventEntity(
+            id = UUID.randomUUID(), title = "Neu", status = EventStatus.active,
+            startsAt = Instant.parse("2026-12-08T18:00:00Z")
+        )
+        `when`(eventRepository.findByStatusIn(setOf(EventStatus.active, EventStatus.completed)))
+            .thenReturn(listOf(older, newer))
+        val count = object : de.maurer.baseservice.repository.EventEntryCount {
+            override val eventId: UUID = older.id
+            override val entryCount: Long = 3
+        }
+        `when`(ledgerEntryRepository.countByEventIds(anyCollection<UUID>() ?: emptyList()))
+            .thenReturn(listOf(count))
+
+        val events = ledgerService.listTreasuryEvents(adminPrincipal())
+
+        assertEquals(listOf("Neu", "Alt"), events.map { it.title })
+        assertEquals(listOf(false, true), events.map { it.hasSettlement })
+        assertEquals(3, events[1].entryCount)
+        assertEquals("completed", events[1].status)
+        assertEquals(older.startsAt, events[1].startsAt)
+    }
 }
