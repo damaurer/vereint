@@ -439,6 +439,18 @@ class EventSeriesService(
         return savedNext
     }
 
+    /** Ein gelöschter Termin: dieser Tag ist kein Termin der Serie mehr. Speichert nicht. */
+    fun excludeDate(series: EventSeriesEntity, date: LocalDate) {
+        val plan = EventSeriesSupport.plan(series)
+        EventSeriesSupport.store(
+            series,
+            SeriesPlan(plan.rule, plan.extraDates.filter { it != date }, (plan.excludedDates + date).distinct().sorted())
+        )
+    }
+
+    /** Gelöschte Termine ab [from]: die Serie endet davor. Speichert nicht. */
+    fun endFrom(series: EventSeriesEntity, from: LocalDate) = endSeries(series, from)
+
     /** Die Serie hat ab [from] keine Termine mehr. */
     private fun endSeries(series: EventSeriesEntity, from: LocalDate) {
         val plan = EventSeriesSupport.plan(series)

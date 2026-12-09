@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
 import type { EventDetail, MemberProfile } from '../api/api.types';
@@ -313,5 +313,36 @@ describe('EventManageComponent', () => {
     expect(payload.scope).toBe('all');
     expect(payload.recurrence).toBeUndefined();
     expect(payload.inviteOnPublish).toBeUndefined();
+  });
+
+  it('hides the delete button unless the server allows deleting', async () => {
+    const fixture = await createFixture();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="event-delete"]')).toBeNull();
+  });
+
+  it('deletes an event after confirmation and returns to the event list', async () => {
+    serviceStub['getEvent'] = vi.fn(() => of(event({ status: 'published', canDelete: true })));
+    serviceStub['deleteEvent'] = vi.fn(() => of({ deleted: 1 }));
+    const fixture = await createFixture();
+    const root = fixture.nativeElement as HTMLElement;
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    expect(root.querySelector('[data-testid="event-delete"]')?.textContent).toContain('Event löschen');
+
+    const cmp = fixture.componentInstance as unknown as {
+      openDelete(): void;
+      confirmDelete(): void;
+      deleteOpen(): boolean;
+    };
+    cmp.openDelete();
+    fixture.detectChanges();
+    expect(cmp.deleteOpen()).toBe(true);
+    expect(root.querySelector('[data-testid="event-delete-confirm"]')?.textContent).toContain('Sommerfest');
+    expect(serviceStub['deleteEvent']).not.toHaveBeenCalled();
+
+    cmp.confirmDelete();
+    expect(serviceStub['deleteEvent']).toHaveBeenCalledWith('e-1', 'this');
+    expect(navigate).toHaveBeenCalledWith(['/events'], { replaceUrl: true });
   });
 });

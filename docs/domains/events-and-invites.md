@@ -31,6 +31,8 @@ stateDiagram-v2
 
 Statusänderungen und Stammdatenaktualisierungen laufen über `PUT /api/v1/events/{id}` (`UpdateEventRequest`); das dürfen der Veranstalter (Owner) und wer `event.manage` hat. Der Fachservice erzwingt keine Reihenfolge der Zustände; das Diagramm zeigt die üblichen Übergänge der Oberfläche.
 
+**Löschen:** `DELETE /api/v1/events/{id}` (Recht `event.delete`, Startwert nur Admin, dazu Plattform-Admins) löscht ein Event endgültig, solange es nicht begonnen hat: Status `draft`, `published` oder `cancelled`, `startsAt` in der Zukunft, `auto_activated_at` leer, keine Buchungen, Runden oder Moments (sonst `400`, dann nur absagen). Mit weg sind Teilnehmer, Gäste, Gast-Links, Getränke/Speisen, Event-Chat samt Medien (Dateien nach dem Commit), Statistik-Einträge des Events und Mitteilungen mit Link auf das Event. Bereits benachrichtigte Eingeladene ohne Absage bekommen die Absage-Mitteilung ohne Link. Bei Serien `scope=this` (Tag kommt in `excluded_dates`), `following` (Serie endet davor) oder `all` (alle noch nicht begonnenen Termine); Vergangene und der Serienchat bleiben. Audit: `EVENT_DELETED` je Termin. `EventDto.canDelete` sagt der Oberfläche, ob der Button erscheint (`EventDeletionRules`, `EventDeletionService`).
+
 **Sichtbarkeit:** Ein Mitglied sieht die Events, die es selbst veranstaltet oder zu denen es eingeladen ist. Wer `event.manage` hat (Startwert: Vorstand und Admin), sieht alle Events der Gruppe. Anlegen darf, wer `event.create` hat.
 
 ### 2. Einladungen, Zusagen & Teilnehmer (`EventParticipantDto`)

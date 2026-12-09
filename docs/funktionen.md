@@ -153,6 +153,21 @@ Thekenterminals.
   Aus einem einzelnen Event wird über **Wiederholung** nachträglich eine Serie.
 - Gäste ohne Konto können über einen Gast-Link zu einem einzelnen Event
   eingeladen werden.
+- **Event löschen** (Admin, Recht `event.delete`, dazu Plattform-Admins): In der
+  Eventverwaltung unter *Details* steht *Event löschen …*, solange das Event noch
+  nicht begonnen hat, also im Status Entwurf, Veröffentlicht oder Abgesagt,
+  Beginn in der Zukunft und noch nicht von selbst aktiv gestellt (30 Minuten
+  vor Beginn ist es dafür zu spät). Gibt es schon Buchungen, Runden oder
+  Moments, geht nur Absagen. Nach der Bestätigung ist das Event endgültig weg,
+  samt Einladungen, Zu- und Absagen, Gast-Links, Getränke- und Speisenauswahl,
+  Event-Chat mit Bildern und Videos, Statistik-Einträgen und den Mitteilungen
+  dazu. Wer schon eingeladen war und nicht abgesagt hat, bekommt „Abgesagt: …“
+  als Mitteilung (bei schon abgesagten Events nicht noch einmal). Bei Serien
+  fragt der Dialog: **nur dieser Termin** (der Tag kommt nicht wieder),
+  **dieser und alle folgenden** (die Serie endet davor) oder **alle Termine**,
+  die noch nicht begonnen haben; Vergangene bleiben, der Serienchat auch. Jeder
+  gelöschte Termin steht im Audit-Log (`EVENT_DELETED`).
+  `DELETE /api/v1/events/{id}?scope=this|following|all`.
 - Fachliche Details: [docs/domains/events-and-invites.md](domains/events-and-invites.md)
 
 ## Chat und Mitteilungen
@@ -220,6 +235,25 @@ Thekenterminals.
 - Das Guthaben darf wie bei der Strichliste ins Minus gehen.
 - Technisch ein unveränderliches Kassenbuch mit Idempotenzschlüssel gegen
   Doppelbuchungen: [docs/domains/ledger-and-finance.md](domains/ledger-and-finance.md)
+
+## Kassenstand
+
+- Ganz oben in *Kasse & Finanzen* sieht der Vorstand den **Kassenstand** der
+  Gruppe: das Geld, das in der Kasse sein sollte. Er setzt sich zusammen aus
+  Guthaben-Einzahlungen minus Auszahlungen, Verkäufen ohne Guthaben (falls die
+  Gruppe zeitweise ohne Guthaben lief) und den Zu- und Abbuchungen des Vorstands.
+- Darunter stehen das **offene Guthaben der Mitglieder** (gehört den Mitgliedern)
+  und der **Gewinn** = Kassenstand minus Guthaben. Käufe mit Guthaben bewegen
+  kein Bargeld; sie senken das Guthaben und erhöhen so den Gewinn.
+- **Zubuchen und abbuchen**: Betrag und Grund sind Pflicht, z. B.
+  „Getränkeeinkauf“ (abbuchen), „Spende“ oder „Anfangsbestand“ (zubuchen). Die
+  Buchungen stehen im Kassenbuch (neueste zuerst, mit Datum und wer gebucht hat).
+- Fehlbuchungen werden **storniert** (Gegenbuchung, je Buchung einmal), nicht
+  gelöscht. Jede Buchung und jedes Storno steht im Audit-Log unter *Finanzen*.
+- Annahme: Einkäufe werden als Abbuchung erfasst; die Einkaufspreise im Katalog
+  fließen nicht in den Kassenstand ein (sonst zählten Einkäufe doppelt). Sie
+  bleiben für die Eventabrechnung (Wareneinsatz, Reingewinn) da.
+- Nur in Gruppen mit Guthaben, wie die ganze Kasse.
 
 ## Runden
 

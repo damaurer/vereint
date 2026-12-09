@@ -69,6 +69,47 @@ export interface TreasuryEvent {
   hasSettlement: boolean;
 }
 
+/** Richtung einer Kassenbuchung des Vorstands. */
+export type CashBookDirection = 'deposit' | 'withdrawal';
+
+/** Zeile des Kassenbuchs (`GET /api/v1/ledger/cash`). */
+export interface CashBookEntry {
+  id: string;
+  direction: CashBookDirection;
+  amount: string;
+  currency: string;
+  reason: string;
+  actorDisplayName: string;
+  createdAt: string;
+  /** Gesetzt, wenn diese Buchung eine andere storniert. */
+  reversesEntryId: string | null;
+  /** Wahr, wenn diese Buchung bereits storniert wurde. */
+  reversed: boolean;
+}
+
+/**
+ * Kassenstand der Gruppe: `cashBalance` ist das Bargeld in der Kasse,
+ * `memberCredit` das offene Guthaben der Mitglieder, `profit` der Rest.
+ */
+export interface CashBook {
+  currency: string;
+  cashBalance: string;
+  memberCredit: string;
+  profit: string;
+  memberDeposits: string;
+  salesWithoutCredit: string;
+  manualDeposits: string;
+  manualWithdrawals: string;
+  entries: CashBookEntry[];
+}
+
+/** Zu- oder Abbuchung (`POST /api/v1/ledger/cash/entries`). */
+export interface CashBookPayload {
+  direction: CashBookDirection;
+  amount: string;
+  reason: string;
+}
+
 /** Antwort eines Eingeladenen; `invited` heißt: noch keine Antwort. */
 export type RsvpStatus = 'invited' | 'accepted' | 'maybe' | 'declined';
 
@@ -100,6 +141,8 @@ export interface EventDetail {
   myRsvp?: RsvpStatus | null;
   rsvpCounts?: RsvpCounts;
   canManage?: boolean;
+  /** Darf jetzt endgültig gelöscht werden (Admin, noch nicht begonnen, keine Buchungen). */
+  canDelete?: boolean;
   /** „Statistik für dieses Event“; fehlt bei älteren Antworten (dann an). */
   statisticsEnabled?: boolean;
   /** Serie, falls das Event ein Termin einer Wiederholung ist. */

@@ -170,6 +170,7 @@ Wer einen Moment sieht: Sichtbarkeit `group` (Standard, ohne Event immer) alle M
 | `POST` | `/api/v1/events` | Event anlegen (`CreateEventRequest`) | `event.create` |
 | `GET` | `/api/v1/events/{id}` | Event-Details | Teilnehmende, Veranstalter, `event.manage` |
 | `PUT` | `/api/v1/events/{id}` | Event ändern, Statuswechsel (`UpdateEventRequest`) | `event.manage` oder Veranstalter |
+| `DELETE` | `/api/v1/events/{id}?scope=this\|following\|all` | Event endgültig löschen, nur vor Beginn (Entwurf, Veröffentlicht, Abgesagt) und ohne Buchungen, Runden oder Moments; `scope` nur bei Serien. Antwort `{ "deleted": n }` | `event.delete` oder Plattform-Admin |
 | `GET` | `/api/v1/events/{id}/participants` | Teilnehmerliste | Teilnehmende, Veranstalter, `event.manage` |
 | `POST` | `/api/v1/events/{id}/participants` | Teilnehmer hinzufügen (`AddParticipantRequest`) | `event.manage` oder Veranstalter |
 | `POST` | `/api/v1/events/{id}/invitations` | Mitglieder einladen (`InviteMembersRequest`: `userIds` oder `allMembers`) | `event.manage` oder Veranstalter |

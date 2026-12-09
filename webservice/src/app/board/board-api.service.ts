@@ -4,6 +4,9 @@ import { ApiClient } from '../api/api-client.service';
 import type { PagedResponse, UserSummary } from '../auth/auth.types';
 import type {
   AuditLogEntry,
+  CashBook,
+  CashBookEntry,
+  CashBookPayload,
   BroadcastPayload,
   BroadcastResult,
   ConversationSummary,
@@ -99,6 +102,25 @@ export class BoardApiService {
     return this.api.post<LedgerEntry>(
       '/ledger/corrections',
       payload,
+      this.idempotency(idempotencyKey),
+    );
+  }
+
+  /** Kassenstand, Gewinn und Kassenbuch der Gruppe (`GET /ledger/cash`). */
+  getCashBook(): Observable<CashBook> {
+    return this.api.get<CashBook>('/ledger/cash');
+  }
+
+  /** Geld in die Kasse oder aus der Kasse buchen (`POST /ledger/cash/entries`). */
+  bookCash(payload: CashBookPayload, idempotencyKey: string): Observable<CashBookEntry> {
+    return this.api.post<CashBookEntry>('/ledger/cash/entries', payload, this.idempotency(idempotencyKey));
+  }
+
+  /** Kassenbuchung stornieren (`POST /ledger/cash/entries/{id}/reverse`). */
+  reverseCash(entryId: string, idempotencyKey: string): Observable<CashBookEntry> {
+    return this.api.post<CashBookEntry>(
+      `/ledger/cash/entries/${encodeURIComponent(entryId)}/reverse`,
+      {},
       this.idempotency(idempotencyKey),
     );
   }

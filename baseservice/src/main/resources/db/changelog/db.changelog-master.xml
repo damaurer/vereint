@@ -57,5 +57,7 @@
     <include file="db/changelog/changes/038-event-auto-activation.xml"/>
     <include file="db/changelog/changes/039-member-removal.xml"/>
     <include file="db/changelog/changes/040-kiosk-session-event.xml"/>
+    <include file="db/changelog/changes/041-cash-book.xml"/>
+    <include file="db/changelog/changes/042-event-delete.xml"/>
 
 </databaseChangeLog>
