@@ -8,6 +8,7 @@ import { describeApiError } from '../api/api-client.service';
 import { entryTypeLabel, eventStatusLabel, formatDateTime, formatMoney, formatShortDate } from '../member/member-format';
 import { RetryableIdempotencyKey } from '../api/idempotency';
 import { BoardApiService } from './board-api.service';
+import { CashBookComponent } from './cash-book.component';
 import type {
   EventLedgerSummary,
   EventStatus,
@@ -42,7 +43,8 @@ interface MemberLedger {
  * sich ein Bereich mit Guthaben, Buchungshistorie und den Aktionen Aufladen,
  * Auszahlen und Korrektur; die zu korrigierende Buchung wird aus der Historie
  * gewählt. Darunter bleibt die Eventabrechnung. Alle finanziellen
- * Schreibvorgänge tragen einen Idempotency-Key; Preis, Modus und Autorisierung
+ * Schreibvorgänge tragen einen Idempotency-Key; ganz oben stehen Kassenstand,
+ * Gewinn und Kassenbuch der Gruppe ([CashBookComponent]). Preis, Modus und Autorisierung
  * bestimmt ausschließlich der Fachservice (`deny by default`). Die Ansicht wird
  * nur im Browser gerendert; es werden keine Guthaben in SSR-HTML ausgegeben.
  */
@@ -57,6 +59,7 @@ interface MemberLedger {
     StatCardComponent,
     StatusBadgeComponent,
     TranslatePipe,
+    CashBookComponent,
   ],
   template: `
     <main class="page-shell">
@@ -68,6 +71,9 @@ interface MemberLedger {
         @if (actionError(); as err) {
           <p class="manage-action-error" role="alert">{{ err }}</p>
         }
+
+        <!-- Kassenstand und Kassenbuch der Gruppe -->
+        <app-board-cash-book [refresh]="cashRefresh()" />
 
         <!-- Guthabenübersicht -->
         <h2 class="visually-hidden">{{ 'board.treasury.members.title' | t }}</h2>
@@ -588,6 +594,8 @@ export class TreasuryComponent implements OnInit, OnDestroy {
   protected readonly summary = signal<EventLedgerSummary | null>(null);
   protected readonly summaryError = signal<string | null>(null);
   protected readonly busy = signal(false);
+  /** Erhöht nach jeder Guthabenbuchung; der Kassenstand lädt dann neu. */
+  protected readonly cashRefresh = signal(0);
   protected readonly actionError = signal<string | null>(null);
 
   protected topupForm = { amount: '', note: '' };
@@ -742,6 +750,7 @@ export class TreasuryComponent implements OnInit, OnDestroy {
 
   /** Lädt Übersicht und Historie nach einer Buchung still (ohne Ladezustand) neu. */
   private refreshAfterBooking(memberId: string): void {
+    this.cashRefresh.update((value) => value + 1);
     this.api.listBalances().subscribe({
       next: (rows) => {
         this.balances.data.set(rows);

@@ -227,6 +227,25 @@ Thekenterminals.
 - Technisch ein unveränderliches Kassenbuch mit Idempotenzschlüssel gegen
   Doppelbuchungen: [docs/domains/ledger-and-finance.md](domains/ledger-and-finance.md)
 
+## Kassenstand
+
+- Ganz oben in *Kasse & Finanzen* sieht der Vorstand den **Kassenstand** der
+  Gruppe: das Geld, das in der Kasse sein sollte. Er setzt sich zusammen aus
+  Guthaben-Einzahlungen minus Auszahlungen, Verkäufen ohne Guthaben (falls die
+  Gruppe zeitweise ohne Guthaben lief) und den Zu- und Abbuchungen des Vorstands.
+- Darunter stehen das **offene Guthaben der Mitglieder** (gehört den Mitgliedern)
+  und der **Gewinn** = Kassenstand minus Guthaben. Käufe mit Guthaben bewegen
+  kein Bargeld; sie senken das Guthaben und erhöhen so den Gewinn.
+- **Zubuchen und abbuchen**: Betrag und Grund sind Pflicht, z. B.
+  „Getränkeeinkauf“ (abbuchen), „Spende“ oder „Anfangsbestand“ (zubuchen). Die
+  Buchungen stehen im Kassenbuch (neueste zuerst, mit Datum und wer gebucht hat).
+- Fehlbuchungen werden **storniert** (Gegenbuchung, je Buchung einmal), nicht
+  gelöscht. Jede Buchung und jedes Storno steht im Audit-Log unter *Finanzen*.
+- Annahme: Einkäufe werden als Abbuchung erfasst; die Einkaufspreise im Katalog
+  fließen nicht in den Kassenstand ein (sonst zählten Einkäufe doppelt). Sie
+  bleiben für die Eventabrechnung (Wareneinsatz, Reingewinn) da.
+- Nur in Gruppen mit Guthaben, wie die ganze Kasse.
+
 ## Runden
 
 - Im laufenden Event gibt jede Person **am eigenen Handy** eine Runde aus

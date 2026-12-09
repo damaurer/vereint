@@ -107,6 +107,7 @@ describe('TreasuryComponent', () => {
     topup: ReturnType<typeof vi.fn>;
     payout: ReturnType<typeof vi.fn>;
     correct: ReturnType<typeof vi.fn>;
+    getCashBook: ReturnType<typeof vi.fn>;
   };
 
   const create = async () => {
@@ -154,6 +155,19 @@ describe('TreasuryComponent', () => {
     api = {
       listTreasuryEvents: vi.fn(() => of(events)),
       listBalances: vi.fn(() => of(balances)),
+      getCashBook: vi.fn(() =>
+        of({
+          currency: 'EUR',
+          cashBalance: '0.00',
+          memberCredit: '0.00',
+          profit: '0.00',
+          memberDeposits: '0.00',
+          salesWithoutCredit: '0.00',
+          manualDeposits: '0.00',
+          manualWithdrawals: '0.00',
+          entries: [],
+        }),
+      ),
       getEventSummary: vi.fn(() => of(summary)),
       getBalance: vi.fn(() => of(balance)),
       listEntries: vi.fn(() => of([olderEntry, entry])),

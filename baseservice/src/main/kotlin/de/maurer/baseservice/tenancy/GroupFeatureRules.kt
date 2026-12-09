@@ -26,6 +26,9 @@ object GroupFeatureRules {
         "/api/v1/ledger/topups" to GroupFeature.credit,
         "/api/v1/ledger/payouts" to GroupFeature.credit,
         "/api/v1/ledger/corrections" to GroupFeature.credit,
+        // Kassenstand und Kassenbuch gehören zur Kasse
+        "/api/v1/ledger/cash" to GroupFeature.credit,
+        "/api/v1/ledger/cash/**" to GroupFeature.credit,
         // Runden buchen vom Guthaben des Gebers ab
         "/api/v1/events/*/rounds/**" to GroupFeature.credit,
         // Übrige Buchungen: Getränke erfassen (Barcode, Katalog, Rückgängig, Eventabrechnung)

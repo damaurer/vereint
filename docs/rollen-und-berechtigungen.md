@@ -13,7 +13,7 @@ löschen lassen sie sich nicht.
 | Rolle in der App | Code | Darf |
 | :--- | :--- | :--- |
 | **Mitglied** | `member` | Events sehen und zusagen, Chat, eigenes Guthaben und Käufe, per Barcode oder aus dem Katalog bezahlen, Getränke vorschlagen, Moments, Statistiken |
-| **Vorstand** | `board` | Zusätzlich Events anlegen und verwalten, Guthaben aller Mitglieder buchen (Kasse), Katalog pflegen und freigeben, Getränkebestand, Einkaufspreise, Rundbriefe und Infotafel, Einladungslinks, Personen ohne Verwaltungsrechte aus der Gruppe entfernen, Moment-Typen und Reaktionen, Kiosk-Geräte entsperren, fremde Bilder und Videos aus Moments entfernen |
+| **Vorstand** | `board` | Zusätzlich Events anlegen und verwalten, Guthaben aller Mitglieder buchen (Kasse), Kassenstand und Gewinn sehen, Geld in die Kasse zu- und abbuchen, Katalog pflegen und freigeben, Getränkebestand, Einkaufspreise, Rundbriefe und Infotafel, Einladungslinks, Personen ohne Verwaltungsrechte aus der Gruppe entfernen, Moment-Typen und Reaktionen, Kiosk-Geräte entsperren, fremde Bilder und Videos aus Moments entfernen |
 | **Admin** | `admin` | Alles vom Vorstand, dazu Events vor ihrem Beginn endgültig löschen, Mitglieder und Rollen verwalten, auch Vorstand und Admins aus der Gruppe entfernen, Audit-Protokoll aller Mitglieder, Gruppe umbenennen und Bild ändern, Daten exportieren, das Thekenterminal bedienen |
 | **Theke** (in der Administration „Thekenterminal“) | `tabletRecorder` | Das Thekenterminal bedienen (Striche für Mitglieder buchen), Kiosk-Modus mit PIN starten |
 
@@ -83,6 +83,11 @@ ihren Realmrollen der Gruppe „Meine Gruppe“ bei.
   Kiosk-Rechte sowie `ledger.read` nicht. Die Rollen behalten die Rechte, nach
   einem Wechsel zurück gelten sie wieder. Ändern darf die Art, wer
   `stammtisch.manage` hat. Siehe [Art der Gruppe](domains/stammtische.md#art-der-gruppe).
+- **Kassenstand und Gewinn** sieht, wer `ledger.read` hat (Vorstand, Kasse,
+  Admin). Zu- und abbuchen sowie stornieren darf nur, wer `ledger.correct` hat
+  (Vorstand, Admin); eine Rolle „Kasse“ nur mit `ledger.read` sieht den
+  Kassenstand, bucht aber nicht. Jede Kassenbuchung steht im Audit-Log unter
+  *Finanzen* (sichtbar für Vorsitz, Kassenwart und Admin).
 - Der Vorstand darf IDs sehen, arbeitet in Formularen aber mit Namen.
 - Melden und Blockieren darf jede angemeldete Person, aber nur fremde Inhalte,
   die sie selbst sehen darf, und nur Personen, die sie kennt (gemeinsame

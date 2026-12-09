@@ -9,7 +9,7 @@
   "docs/handbuch/05-thekenterminal.md": "d82b48561a5af5e8b9e9b4a7efd7d4015f3840c1458b54a349654fb533552e08",
   "docs/handbuch/06-gast.md": "75dc2862454ce1492bc1a007b31ce4c0c26592d9cf547b64acfdec7ad2612c4e",
   "docs/handbuch/07-alle-screens.md": "3198e2b7029bcac0d7af52459d4a7ada8720df87c660f8b11f97acdd5e90c36e",
-  "docs/funktionen.md": "07236033d9677ed9f52ec3cd285a4ca4607b8c553d21aaa88c7dc9f1d4282712"
+  "docs/funktionen.md": "8bb5ebc8a2fb4a1ede13f2dada01496a65c8147aecefe5b0fe084430d8f99167"
  },
  "sections": [
   {
@@ -1635,6 +1635,17 @@
    "weight": 0.8,
    "html": "<ul>\n<li>Jedes Mitglied hat ein Guthabenkonto in Euro mit vollständigem Verlauf\n(Käufe mit Getränke- bzw. Speisenname, Aufladungen, Korrekturen).</li>\n<li>Aufladen können Mitglieder <strong>nicht selbst</strong>. Vorstand und Administration buchen\nGuthaben in der Kasse über eine Mitgliederauswahl.</li>\n<li>Die Notiz, die die Kasse beim Ein- oder Auszahlen angibt, steht dezent unter der\nBuchung: im eigenen Verlauf des Mitglieds und im Verlauf in der Kasse. Andere\nMitglieder sehen sie nicht.</li>\n<li>Das Guthaben darf wie bei der Strichliste ins Minus gehen.</li>\n<li>Technisch ein unveränderliches Kassenbuch mit Idempotenzschlüssel gegen\nDoppelbuchungen: docs/domains/ledger-and-finance.md</li>\n</ul>\n",
    "text": "Jedes Mitglied hat ein Guthabenkonto in Euro mit vollständigem Verlauf (Käufe mit Getränke- bzw. Speisenname, Aufladungen, Korrekturen). Aufladen können Mitglieder nicht selbst. Vorstand und Administration buchen Guthaben in der Kasse über eine Mitgliederauswahl. Die Notiz, die die Kasse beim Ein- oder Auszahlen angibt, steht dezent unter der Buchung: im eigenen Verlauf des Mitglieds und im Verlauf in der Kasse. Andere Mitglieder sehen sie nicht. Das Guthaben darf wie bei der Strichliste ins Minus gehen. Technisch ein unveränderliches Kassenbuch mit Idempotenzschlüssel gegen Doppelbuchungen: docs/domains/ledger-and-finance.md"
+  },
+  {
+   "id": "funktionen-kassenstand",
+   "doc": "funktionen",
+   "docTitle": "Funktionen",
+   "title": "Kassenstand",
+   "audience": "all",
+   "feature": "credit",
+   "weight": 0.8,
+   "html": "<ul>\n<li>Ganz oben in <em>Kasse &amp; Finanzen</em> sieht der Vorstand den <strong>Kassenstand</strong> der\nGruppe: das Geld, das in der Kasse sein sollte. Er setzt sich zusammen aus\nGuthaben-Einzahlungen minus Auszahlungen, Verkäufen ohne Guthaben (falls die\nGruppe zeitweise ohne Guthaben lief) und den Zu- und Abbuchungen des Vorstands.</li>\n<li>Darunter stehen das <strong>offene Guthaben der Mitglieder</strong> (gehört den Mitgliedern)\nund der <strong>Gewinn</strong> = Kassenstand minus Guthaben. Käufe mit Guthaben bewegen\nkein Bargeld; sie senken das Guthaben und erhöhen so den Gewinn.</li>\n<li><strong>Zubuchen und abbuchen</strong>: Betrag und Grund sind Pflicht, z. B.\n„Getränkeeinkauf“ (abbuchen), „Spende“ oder „Anfangsbestand“ (zubuchen). Die\nBuchungen stehen im Kassenbuch (neueste zuerst, mit Datum und wer gebucht hat).</li>\n<li>Fehlbuchungen werden <strong>storniert</strong> (Gegenbuchung, je Buchung einmal), nicht\ngelöscht. Jede Buchung und jedes Storno steht im Audit-Log unter <em>Finanzen</em>.</li>\n<li>Annahme: Einkäufe werden als Abbuchung erfasst; die Einkaufspreise im Katalog\nfließen nicht in den Kassenstand ein (sonst zählten Einkäufe doppelt). Sie\nbleiben für die Eventabrechnung (Wareneinsatz, Reingewinn) da.</li>\n<li>Nur in Gruppen mit Guthaben, wie die ganze Kasse.</li>\n</ul>\n",
+   "text": "Ganz oben in Kasse & Finanzen sieht der Vorstand den Kassenstand der Gruppe: das Geld, das in der Kasse sein sollte. Er setzt sich zusammen aus Guthaben-Einzahlungen minus Auszahlungen, Verkäufen ohne Guthaben (falls die Gruppe zeitweise ohne Guthaben lief) und den Zu- und Abbuchungen des Vorstands. Darunter stehen das offene Guthaben der Mitglieder (gehört den Mitgliedern) und der Gewinn = Kassenstand minus Guthaben. Käufe mit Guthaben bewegen kein Bargeld; sie senken das Guthaben und erhöhen so den Gewinn. Zubuchen und abbuchen: Betrag und Grund sind Pflicht, z. B. „Getränkeeinkauf“ (abbuchen), „Spende“ oder „Anfangsbestand“ (zubuchen). Die Buchungen stehen im Kassenbuch (neueste zuerst, mit Datum und wer gebucht hat). Fehlbuchungen werden storniert (Gegenbuchung, je Buchung einmal), nicht gelöscht. Jede Buchung und jedes Storno steht im Audit-Log unter Finanzen. Annahme: Einkäufe werden als Abbuchung erfasst; die Einkaufspreise im Katalog fließen nicht in den Kassenstand ein (sonst zählten Einkäufe doppelt). Sie bleiben für die Eventabrechnung (Wareneinsatz, Reingewinn) da. Nur in Gruppen mit Guthaben, wie die ganze Kasse."
   },
   {
    "id": "funktionen-runden",

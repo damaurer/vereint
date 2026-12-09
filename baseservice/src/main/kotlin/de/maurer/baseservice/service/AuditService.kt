@@ -68,6 +68,25 @@ class AuditService(
     }
 
     /**
+     * Protokolliert eine Zu-/Abbuchung oder ein Storno im Kassenbuch des Vorstands.
+     * Zielart ist wie bei Guthabenbuchungen „Ledger“, damit Kassenwart und Vorsitz
+     * sie im Bereich Finanzen des Audit-Logs sehen.
+     */
+    fun recordCashBookEntry(actor: UserEntity?, action: String, cashBookEntryId: UUID, details: String) {
+        auditLogRepository.save(
+            AuditLogEntity(
+                id = UUID.randomUUID(),
+                actor = actor,
+                action = action,
+                targetEntity = TARGET_LEDGER,
+                targetId = cashBookEntryId.toString(),
+                details = details
+            )
+        )
+        log.info("audit action={} actor={} target={} {}", action, actor?.id, cashBookEntryId, details)
+    }
+
+    /**
      * Protokolliert den Versand einer Benachrichtigung an ein Mitglied (TICKET-020)
      * mit Akteur, Ziel-Benachrichtigung und einer nachvollziehbaren Kurzbeschreibung.
      */
@@ -244,5 +263,7 @@ class AuditService(
         const val ACTION_LEDGER_PAYOUT = "LEDGER_PAYOUT"
         const val ACTION_LEDGER_CORRECTION = "LEDGER_CORRECTION"
         const val ACTION_LEDGER_PURCHASE = "LEDGER_PURCHASE"
+        const val ACTION_CASH_BOOKED = "CASH_BOOKED"
+        const val ACTION_CASH_REVERSED = "CASH_REVERSED"
     }
 }
