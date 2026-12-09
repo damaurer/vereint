@@ -10,6 +10,14 @@
     "yesterday": "Gestern",
     "today": "Heute"
   },
+  "toast": {
+    "saved": "Gespeichert",
+    "deleted": "Gelöscht",
+    "failed": "Speichern fehlgeschlagen",
+    "deleteFailed": "Löschen fehlgeschlagen",
+    "actionFailed": "Aktion fehlgeschlagen",
+    "rsvpSaved": "Antwort gespeichert"
+  },
   "errors": {
     "api": {
       "network": "Vereint ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal.",

@@ -10,6 +10,14 @@
     "yesterday": "Yesterday",
     "today": "Today"
   },
+  "toast": {
+    "saved": "Saved",
+    "deleted": "Deleted",
+    "failed": "Saving failed",
+    "deleteFailed": "Deleting failed",
+    "actionFailed": "Action failed",
+    "rsvpSaved": "Response saved"
+  },
   "errors": {
     "api": {
       "network": "Vereint cannot be reached right now. Please try again in a moment.",

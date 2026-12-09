@@ -10,6 +10,7 @@ import { StateComponent } from '../ui/state.component';
 import { TranslatePipe } from '../i18n';
 import { translate } from '../i18n/i18n.service';
 import { collapseSeries, isEventPast } from '../events/series-list';
+import { ToastService } from '../ui/toast.service';
 
 /**
  * Eventübersicht eines Mitglieds (TICKET-024, Redesign TICKET-034).
@@ -258,6 +259,7 @@ import { collapseSeries, isEventPast } from '../events/series-list';
 })
 export class EventsComponent implements OnInit, OnDestroy {
   private readonly api = inject(MemberApiService);
+  private readonly toast = inject(ToastService);
 
   protected readonly load = new AsyncState<EventSummary[]>();
   protected readonly formatDateTime = formatDateTime;
@@ -330,9 +332,11 @@ export class EventsComponent implements OnInit, OnDestroy {
         this.load.data.update((list) =>
           list ? list.map((e) => (e.id === eventId ? { ...e, myRsvp } : e)) : list,
         );
+        this.toast.saved('toast.rsvpSaved');
       },
       error: (error: unknown) => {
         this.busyId.set(null);
+        this.toast.failed(error);
         this.rsvpError.set(describeApiError(error));
       },
     });

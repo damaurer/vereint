@@ -24,6 +24,7 @@ import {
 import { StateComponent } from '../ui/state.component';
 import { TranslatePipe } from '../i18n';
 import { activeLocale, translate } from '../i18n/i18n.service';
+import { ToastService } from '../ui/toast.service';
 
 interface AdminView {
   users: UserSummary[];
@@ -134,9 +135,6 @@ function roleLabel(code: string, groupRoles: readonly StammtischRoleDto[]): stri
 
         @if (actionError(); as err) {
           <p class="manage-action-error" role="alert">{{ err }}</p>
-        }
-        @if (actionInfo(); as info) {
-          <p class="manage-action-info" role="status">{{ info }}</p>
         }
 
         @if (load.isLoading()) {
@@ -533,10 +531,6 @@ function roleLabel(code: string, groupRoles: readonly StammtischRoleDto[]): stri
         color: var(--color-danger);
         font-weight: 600;
       }
-      .manage-action-info {
-        color: var(--color-success);
-        font-weight: 600;
-      }
       .sr-only {
         position: absolute;
         width: 1px;
@@ -553,6 +547,7 @@ function roleLabel(code: string, groupRoles: readonly StammtischRoleDto[]): stri
 })
 export class AdminComponent implements OnInit, OnDestroy {
   private readonly api = inject(AdminApiService);
+  private readonly toast = inject(ToastService);
   private readonly groups = inject(StammtischApiService);
   private readonly auth = inject(AuthService);
 
@@ -561,7 +556,6 @@ export class AdminComponent implements OnInit, OnDestroy {
   protected readonly selectedError = signal<string | null>(null);
   protected readonly busy = signal(false);
   protected readonly actionError = signal<string | null>(null);
-  protected readonly actionInfo = signal<string | null>(null);
 
   /** Gruppeneinstellungen, in denen eigene Rollen angelegt werden. */
   protected readonly groupSettingsLink = '/gruppe';
@@ -719,11 +713,12 @@ export class AdminComponent implements OnInit, OnDestroy {
         this.closeRemoval();
         if (this.selected()?.id === preview.userId) this.selected.set(null);
         this.actionError.set(null);
-        this.actionInfo.set(translate('admin.remove.done', { name: preview.displayName }));
+        this.toast.saved('admin.remove.done', { name: preview.displayName });
         this.reload();
       },
       error: (error: unknown) => {
         this.busy.set(false);
+        this.toast.failed(error);
         this.removalError.set(describeApiError(error));
       },
     });
@@ -799,15 +794,15 @@ export class AdminComponent implements OnInit, OnDestroy {
   private runAction(source: ReturnType<AdminApiService['getUser']>, successInfo: string): void {
     this.busy.set(true);
     this.actionError.set(null);
-    this.actionInfo.set(null);
     source.subscribe({
       next: (profile) => {
         this.busy.set(false);
-        this.actionInfo.set(successInfo);
+        this.toast.show('success', successInfo);
         this.selected.set(profile);
       },
       error: (error: unknown) => {
         this.busy.set(false);
+        this.toast.failed(error);
         this.actionError.set(describeApiError(error));
       },
     });
