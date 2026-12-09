@@ -16,6 +16,7 @@ import { InfoPanelComponent, ModalComponent, StatusBadgeComponent } from '../ui'
 import { StateComponent } from '../ui/state.component';
 import { TranslatePipe } from '../i18n';
 import { translate } from '../i18n/i18n.service';
+import { ToastService } from '../ui/toast.service';
 
 @Component({
   selector: 'app-sublists',
@@ -419,6 +420,7 @@ import { translate } from '../i18n/i18n.service';
 })
 export class SublistsComponent implements OnInit, OnDestroy {
   private readonly sublistsApi = inject(SublistsApiService);
+  private readonly toast = inject(ToastService);
   private readonly catalogApi = inject(CatalogApiService);
 
   protected readonly load = new AsyncState<SublistSummaryDto[]>();
@@ -506,10 +508,12 @@ export class SublistsComponent implements OnInit, OnDestroy {
         next: () => {
           this.submitting.set(false);
           this.closeEditModal();
+          this.toast.saved();
           this.reload();
         },
         error: (err: unknown) => {
           this.submitting.set(false);
+          this.toast.failed(err);
           this.formError.set((err as Error)?.message || translate('sublists.errors.update'));
         },
       });
@@ -522,10 +526,12 @@ export class SublistsComponent implements OnInit, OnDestroy {
         next: () => {
           this.submitting.set(false);
           this.closeEditModal();
+          this.toast.saved();
           this.reload();
         },
         error: (err: unknown) => {
           this.submitting.set(false);
+          this.toast.failed(err);
           this.formError.set((err as Error)?.message || translate('sublists.errors.create'));
         },
       });
@@ -534,7 +540,11 @@ export class SublistsComponent implements OnInit, OnDestroy {
 
   protected deleteSublist(id: string): void {
     this.sublistsApi.deleteSublist(id).subscribe({
-      next: () => this.reload(),
+      next: () => {
+        this.toast.saved('toast.deleted');
+        this.reload();
+      },
+      error: (err: unknown) => this.toast.failed(err, 'toast.deleteFailed'),
     });
   }
 
@@ -571,10 +581,12 @@ export class SublistsComponent implements OnInit, OnDestroy {
         this.submitting.set(false);
         this.newDrinkId = '';
         this.newCustomPrice = null;
+        this.toast.saved();
         this.openDetailModal(sublistId);
       },
       error: (err: unknown) => {
         this.submitting.set(false);
+        this.toast.failed(err);
         this.formError.set((err as Error)?.message || translate('sublists.errors.addItem'));
       },
     });
@@ -582,7 +594,11 @@ export class SublistsComponent implements OnInit, OnDestroy {
 
   protected removeItem(sublistId: string, itemId: string): void {
     this.sublistsApi.removeItem(sublistId, itemId).subscribe({
-      next: () => this.openDetailModal(sublistId),
+      next: () => {
+        this.toast.saved();
+        this.openDetailModal(sublistId);
+      },
+      error: (err: unknown) => this.toast.failed(err),
     });
   }
 }

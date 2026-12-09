@@ -10,7 +10,6 @@ interface PlatformInternals {
   adminEmail: string;
   create(): void;
   toggleArchived(item: PlatformStammtischDto): void;
-  info(): string | null;
 }
 
 const item: PlatformStammtischDto = {

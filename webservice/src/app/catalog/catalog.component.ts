@@ -23,6 +23,7 @@ import { StateComponent } from '../ui/state.component';
 import { TranslatePipe } from '../i18n';
 import { translate } from '../i18n/i18n.service';
 import { ApiError, describeApiError } from '../api/api-client.service';
+import { ToastService } from '../ui/toast.service';
 
 /** Wie im Backend: Leerzeichen entfernen, damit „4029 7640“ und „40297640“ derselbe Code sind. */
 function normalizeBarcode(value: string): string {
@@ -1000,6 +1001,7 @@ type CatalogTab = 'drinks' | 'food';
 })
 export class CatalogComponent implements OnInit, OnDestroy {
   private readonly catalogApi = inject(CatalogApiService);
+  private readonly toast = inject(ToastService);
   private readonly auth = inject(AuthService);
 
   protected readonly activeTab = signal<CatalogTab>('drinks');
@@ -1365,9 +1367,11 @@ export class CatalogComponent implements OnInit, OnDestroy {
             this.barcodeBusy.set(false);
             this.barcodeInput = '';
             this.editingDrink.set({ ...editing, barcodes: [...editing.barcodes, saved] });
+            this.toast.saved();
           },
           error: (addErr: unknown) => {
             this.barcodeBusy.set(false);
+            this.toast.failed(addErr);
             this.barcodeHint.set(
               (addErr as Error)?.message || translate('catalog.errors.addBarcode'),
             );
@@ -1401,12 +1405,17 @@ export class CatalogComponent implements OnInit, OnDestroy {
     }
     const barcodeId = bc.id;
     this.catalogApi.removeBarcode(editing.id, barcodeId).subscribe({
-      next: () =>
+      next: () => {
         this.editingDrink.set({
           ...editing,
           barcodes: editing.barcodes.filter((b) => b.id !== barcodeId),
-        }),
-      error: (err: unknown) => this.barcodeHint.set(describeApiError(err)),
+        });
+        this.toast.saved();
+      },
+      error: (err: unknown) => {
+        this.barcodeHint.set(describeApiError(err));
+        this.toast.failed(err);
+      },
     });
   }
 
@@ -1448,10 +1457,12 @@ export class CatalogComponent implements OnInit, OnDestroy {
           next: () => {
             this.submitting.set(false);
             this.closeDrinkForm();
+            this.toast.saved();
             this.reload();
           },
           error: (err: unknown) => {
             this.submitting.set(false);
+            this.toast.failed(err);
             this.formError.set((err as Error)?.message || translate('catalog.errors.saveDrink'));
           },
         });
@@ -1469,6 +1480,7 @@ export class CatalogComponent implements OnInit, OnDestroy {
       next: (created) => {
         this.submitting.set(false);
         this.closeDrinkForm();
+        this.toast.saved();
         this.proposeInfo.set(
           translate(created?.status === 'approved' ? 'catalog.createInfo' : 'catalog.proposeInfo', {
             name: payload.name,
@@ -1478,6 +1490,7 @@ export class CatalogComponent implements OnInit, OnDestroy {
       },
       error: (err: unknown) => {
         this.submitting.set(false);
+        this.toast.failed(err);
         this.formError.set((err as Error)?.message || translate('catalog.errors.propose'));
       },
     });
@@ -1494,10 +1507,12 @@ export class CatalogComponent implements OnInit, OnDestroy {
           this.editingDrink.set({ ...drink, libraryDrinkId: entry.id });
         }
         this.formInfo.set(translate('catalog.library.sharedInfo', { name: drink.name }));
+        this.toast.saved();
         this.reload();
       },
       error: (err: unknown) => {
         this.sharing.set(false);
+        this.toast.failed(err);
         this.formError.set((err instanceof ApiError && err.detail) || describeApiError(err));
       },
     });
@@ -1572,16 +1587,28 @@ export class CatalogComponent implements OnInit, OnDestroy {
   protected approveDrink(id: string): void {
     this.actionError.set(null);
     this.catalogApi.approveDrink(id).subscribe({
-      next: () => this.reload(),
-      error: (err: unknown) => this.actionError.set(describeApiError(err)),
+      next: () => {
+        this.toast.saved();
+        this.reload();
+      },
+      error: (err: unknown) => {
+        this.actionError.set(describeApiError(err));
+        this.toast.failed(err);
+      },
     });
   }
 
   protected rejectDrink(id: string): void {
     this.actionError.set(null);
     this.catalogApi.rejectDrink(id).subscribe({
-      next: () => this.reload(),
-      error: (err: unknown) => this.actionError.set(describeApiError(err)),
+      next: () => {
+        this.toast.saved();
+        this.reload();
+      },
+      error: (err: unknown) => {
+        this.actionError.set(describeApiError(err));
+        this.toast.failed(err);
+      },
     });
   }
 
@@ -1663,10 +1690,12 @@ export class CatalogComponent implements OnInit, OnDestroy {
           next: () => {
             this.submitting.set(false);
             this.closeFoodModal();
+            this.toast.saved();
             this.reload();
           },
           error: (err: unknown) => {
             this.submitting.set(false);
+            this.toast.failed(err);
             this.formError.set((err as Error)?.message || translate('catalog.errors.saveFood'));
           },
         });
@@ -1683,10 +1712,12 @@ export class CatalogComponent implements OnInit, OnDestroy {
         next: () => {
           this.submitting.set(false);
           this.closeFoodModal();
+          this.toast.saved();
           this.reload();
         },
         error: (err: unknown) => {
           this.submitting.set(false);
+          this.toast.failed(err);
           this.formError.set((err as Error)?.message || translate('catalog.errors.createFood'));
         },
       });

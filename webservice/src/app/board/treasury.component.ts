@@ -27,6 +27,7 @@ import {
 import { StateComponent } from '../ui/state.component';
 import { TranslatePipe } from '../i18n';
 import { translate } from '../i18n/i18n.service';
+import { ToastService } from '../ui/toast.service';
 
 interface MemberLedger {
   balance: MemberBalance;
@@ -69,9 +70,6 @@ interface MemberLedger {
 
         @if (actionError(); as err) {
           <p class="manage-action-error" role="alert">{{ err }}</p>
-        }
-        @if (actionInfo(); as info) {
-          <p class="manage-action-info" role="status">{{ info }}</p>
         }
 
         <!-- Kassenstand und Kassenbuch der Gruppe -->
@@ -584,6 +582,7 @@ interface MemberLedger {
 })
 export class TreasuryComponent implements OnInit, OnDestroy {
   private readonly api = inject(BoardApiService);
+  private readonly toast = inject(ToastService);
   private readonly document = inject(DOCUMENT);
 
   protected readonly events = new AsyncState<TreasuryEvent[]>();
@@ -598,7 +597,6 @@ export class TreasuryComponent implements OnInit, OnDestroy {
   /** Erhöht nach jeder Guthabenbuchung; der Kassenstand lädt dann neu. */
   protected readonly cashRefresh = signal(0);
   protected readonly actionError = signal<string | null>(null);
-  protected readonly actionInfo = signal<string | null>(null);
 
   protected topupForm = { amount: '', note: '' };
   protected payoutForm = { amount: '', note: '' };
@@ -714,7 +712,6 @@ export class TreasuryComponent implements OnInit, OnDestroy {
   protected selectMember(row: MemberBalanceOverview): void {
     this.selected.set(row);
     this.actionError.set(null);
-    this.actionInfo.set(null);
     this.topupForm = { amount: '', note: '' };
     this.payoutForm = { amount: '', note: '' };
     this.correctionForm = { originalEntryId: '', reason: '' };
@@ -783,17 +780,17 @@ export class TreasuryComponent implements OnInit, OnDestroy {
   ): void {
     this.busy.set(true);
     this.actionError.set(null);
-    this.actionInfo.set(null);
     source.subscribe({
       next: () => {
         this.busy.set(false);
-        this.actionInfo.set(successInfo);
+        this.toast.show('success', successInfo);
         onSuccess();
         this.refreshAfterBooking(memberId);
       },
       error: (error: unknown) => {
         this.busy.set(false);
         onError();
+        this.toast.failed(error);
         this.actionError.set(describeApiError(error));
       },
     });

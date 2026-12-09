@@ -19,3 +19,5 @@ export { StatusBadgeComponent, type StatusTone } from './status-badge.component'
 export { StepperComponent } from './stepper.component';
 export { IconComponent } from './icon.component';
 export { ICONS, type IconName } from './icons';
+export { ToastHostComponent } from './toast-host.component';
+export { ToastService, type Toast, type ToastKind } from './toast.service';

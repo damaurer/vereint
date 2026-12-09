@@ -30,6 +30,7 @@ import { ChatApiService } from '../chat/chat-api.service';
 import { ModerationApiService } from '../moderation/moderation-api.service';
 import { ReportDialogComponent, type ReportDialogResult } from '../moderation/report-dialog.component';
 import { translate } from '../i18n/i18n.service';
+import { ToastService } from '../ui/toast.service';
 
 /**
  * Gemeinschaftsmomente & Rituale (Moments) Screen (TICKET-036).
@@ -809,6 +810,7 @@ interface MomentReportTarget {
 })
 export class MomentsComponent implements OnInit, OnDestroy {
   private readonly api = inject(MemberApiService);
+  private readonly toast = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   /** Aus der Chat-Seite gestartet (`?start=chat`): danach geht es in den Chat des Moments. */
@@ -1104,7 +1106,11 @@ export class MomentsComponent implements OnInit, OnDestroy {
     if (!isPlatformBrowser(this.platformId)) return;
     if (!window.confirm(translate('moments.media.removeConfirm'))) return;
     this.api.deleteMomentMedia(sessionId, media.id).subscribe({
-      next: () => this.selectSession(sessionId),
+      next: () => {
+        this.toast.saved('toast.deleted');
+        this.selectSession(sessionId);
+      },
+      error: (error: unknown) => this.toast.failed(error, 'toast.deleteFailed'),
     });
   }
 
@@ -1118,6 +1124,7 @@ export class MomentsComponent implements OnInit, OnDestroy {
       next: () => {
         this.selectSession(sessionId);
       },
+      error: (error: unknown) => this.toast.failed(error, 'toast.actionFailed'),
     });
   }
 
@@ -1126,6 +1133,7 @@ export class MomentsComponent implements OnInit, OnDestroy {
       next: () => {
         this.loadMoments();
       },
+      error: (error: unknown) => this.toast.failed(error, 'toast.actionFailed'),
     });
   }
 

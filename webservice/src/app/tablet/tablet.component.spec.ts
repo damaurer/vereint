@@ -7,6 +7,7 @@ import type { EventDrink, EventFood } from '../events/event-manage.types';
 import type { LedgerEntry, Round, TabletBoard, TabletEvent, TabletMember } from '../api/api.types';
 import { TabletApiService } from './tablet-api.service';
 import { KioskModeService } from '../kiosk/kiosk-mode.service';
+import { KioskApiService } from '../kiosk/kiosk-api.service';
 import { BOARD_REFRESH_MS, TabletComponent } from './tablet.component';
 import type { TallyCell } from './tally-grid.component';
 import type { TallyPickItem } from './tally-picker.component';
@@ -105,6 +106,7 @@ interface TabletInternals {
   toggleStandalone(): void;
   kioskStartOpen: () => boolean;
   onKioskStarted(session: { id: string }): void;
+  selectedEventId: () => string | null;
 }
 
 describe('TabletComponent', () => {
@@ -117,11 +119,19 @@ describe('TabletComponent', () => {
     recordPurchase: ReturnType<typeof vi.fn>;
     undoPurchase: ReturnType<typeof vi.fn>;
   };
+  let kioskApi: {
+    selectEvent: ReturnType<typeof vi.fn>;
+    state: ReturnType<typeof vi.fn>;
+  };
 
   const create = async () => {
     TestBed.configureTestingModule({
       imports: [TabletComponent],
-      providers: [provideRouter([]), { provide: TabletApiService, useValue: api }],
+      providers: [
+        provideRouter([]),
+        { provide: TabletApiService, useValue: api },
+        { provide: KioskApiService, useValue: kioskApi },
+      ],
     });
     const fixture = TestBed.createComponent(TabletComponent);
     fixture.detectChanges();
@@ -154,6 +164,10 @@ describe('TabletComponent', () => {
       loadBoard: vi.fn(() => of(board())),
       recordPurchase: vi.fn(() => of(entry)),
       undoPurchase: vi.fn(() => of({ id: 'l-2' } as LedgerEntry)),
+    };
+    kioskApi = {
+      selectEvent: vi.fn((id: string, eventId: string) => of({ id, active: true, eventId })),
+      state: vi.fn((id: string) => of({ id, active: true, eventId: null })),
     };
   });
 
@@ -348,7 +362,9 @@ describe('TabletComponent', () => {
     fixture.detectChanges();
     expect(cmp.standalone()).toBe(true);
     expect(html(fixture)).toContain('Kiosk-Modus aktiv');
+    expect(kioskApi.selectEvent).toHaveBeenCalledWith('s-1', 'e-1');
     expect(JSON.parse(localStorage.getItem('vereint.kiosk')!)).toEqual({ active: true, sessionId: 's-1', eventId: 'e-1' });
+    expect(html(fixture)).toContain('Event: Vereinsabend');
 
     cmp.toggleStandalone();
     fixture.detectChanges();
@@ -363,6 +379,79 @@ describe('TabletComponent', () => {
     await fixture.whenStable();
     expect(api.listMembers).toHaveBeenCalledWith('e-1');
     expect(api.loadBoard).toHaveBeenCalledWith('e-1');
+  });
+
+  describe('in kiosk mode', () => {
+    const second: TabletEvent = { ...events[0], id: 'e-2', title: 'Sommerfest' };
+    const kioskOn = (eventId: string | null) =>
+      localStorage.setItem('vereint.kiosk', JSON.stringify({ active: true, sessionId: 's-1', eventId }));
+
+    it('stays on its event and hides the event choice', async () => {
+      api.listEvents.mockReturnValue(of([events[0], second]));
+      kioskOn('e-1');
+      const fixture = await create();
+      const cmp = fixture.componentInstance as unknown as TabletInternals;
+      fixture.detectChanges();
+
+      expect(html(fixture)).toContain('Event: Vereinsabend');
+      expect(html(fixture)).not.toContain('Sommerfest');
+
+      cmp.selectEvent('e-2');
+      fixture.detectChanges();
+      expect(cmp.selectedEventId()).toBe('e-1');
+      expect(kioskApi.selectEvent).not.toHaveBeenCalledWith('s-1', 'e-2');
+      expect(cmp.actionError()).toContain('festgelegt');
+    });
+
+    it('is free again once its event is no longer active', async () => {
+      vi.useFakeTimers();
+      try {
+        api.listEvents.mockReturnValueOnce(of([events[0], second])).mockReturnValue(of([second]));
+        kioskOn('e-1');
+        const fixture = await create();
+        const cmp = fixture.componentInstance as unknown as TabletInternals;
+        expect(cmp.selectedEventId()).toBe('e-1');
+
+        await vi.advanceTimersByTimeAsync(BOARD_REFRESH_MS);
+        fixture.detectChanges();
+
+        // Genau ein aktives Event: das Terminal übernimmt es von selbst.
+        expect(kioskApi.selectEvent).toHaveBeenLastCalledWith('s-1', 'e-2');
+        expect(cmp.selectedEventId()).toBe('e-2');
+        expect(html(fixture)).toContain('Event: Sommerfest');
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('shows the choice while no event is fixed and locks the one tapped', async () => {
+      api.listEvents.mockReturnValue(of([events[0], second]));
+      kioskOn(null);
+      const fixture = await create();
+      const cmp = fixture.componentInstance as unknown as TabletInternals;
+      expect(html(fixture)).toContain('Sommerfest');
+      expect(html(fixture)).toContain('bleibt im Kiosk-Modus fest');
+
+      cmp.selectEvent('e-2');
+      fixture.detectChanges();
+      expect(kioskApi.selectEvent).toHaveBeenCalledWith('s-1', 'e-2');
+      expect(html(fixture)).toContain('Event: Sommerfest');
+      expect(html(fixture)).not.toContain('Vereinsabend');
+    });
+
+    it('follows the server when it already holds another event', async () => {
+      api.listEvents.mockReturnValue(of([events[0], second]));
+      kioskApi.selectEvent.mockReturnValue(throwError(() => new ApiError(409, 'kiosk_event_locked', 'festgelegt')));
+      kioskApi.state.mockReturnValue(of({ id: 's-1', active: true, eventId: 'e-1' }));
+      kioskOn(null);
+      const fixture = await create();
+      const cmp = fixture.componentInstance as unknown as TabletInternals;
+
+      cmp.selectEvent('e-2');
+      fixture.detectChanges();
+      expect(cmp.selectedEventId()).toBe('e-1');
+      expect(html(fixture)).toContain('Event: Vereinsabend');
+    });
   });
 
   it('keeps the marks across a kiosk mode toggle', async () => {
