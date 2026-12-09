@@ -11,6 +11,7 @@ import { ModalComponent, StatusBadgeComponent, type StatusTone } from '../ui';
 import { IconComponent } from '../ui/icon.component';
 import { StateComponent } from '../ui/state.component';
 import { TranslatePipe, translate } from '../i18n';
+import { ToastService } from '../ui/toast.service';
 
 /** Auswählbare Gültigkeitsdauer eines Links in Tagen. */
 const VALIDITY_DAYS = [1, 7, 30] as const;
@@ -228,6 +229,7 @@ const STATUS_TONES: Record<MemberInviteStatus, StatusTone> = {
 })
 export class InviteModalComponent implements OnChanges {
   private readonly api = inject(MemberInvitesApiService);
+  private readonly toast = inject(ToastService);
 
   @Input() open = false;
   @Output() closed = new EventEmitter<void>();
@@ -293,6 +295,7 @@ export class InviteModalComponent implements OnChanges {
         },
         error: (err: unknown) => {
           this.busy.set(false);
+          this.toast.failed(err);
           this.error.set(describeApiError(err));
         },
       });
@@ -305,9 +308,11 @@ export class InviteModalComponent implements OnChanges {
       next: (updated) => {
         this.busy.set(false);
         this.invites.update((list) => list.map((item) => (item.id === updated.id ? updated : item)));
+        this.toast.saved();
       },
       error: (err: unknown) => {
         this.busy.set(false);
+        this.toast.failed(err);
         this.listError.set(describeApiError(err));
       },
     });

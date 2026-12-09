@@ -6,14 +6,16 @@ import { InstallPromptService } from './pwa/install-prompt.service';
 import { PwaService } from './pwa/pwa.service';
 import { ServiceWorkerCleanupService } from './service-worker-cleanup.service';
 import { ThemeService } from './shell/theme.service';
+import { ToastHostComponent } from './ui/toast-host.component';
 
 @Component({
-  imports: [RouterOutlet, KioskLockComponent],
+  imports: [RouterOutlet, KioskLockComponent, ToastHostComponent],
   selector: 'app-root',
   styleUrl: './app.css',
   // Das Kiosk-Schloss wird erst geladen, wenn der Modus auf dem Gerät aktiv ist.
   template: `
     <router-outlet />
+    <vereint-toast-host />
     @defer (when kiosk.active()) {
       <app-kiosk-lock />
     }

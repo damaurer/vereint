@@ -12,6 +12,7 @@ import type {
 } from '../api/api.types';
 import { BoardApiService } from './board-api.service';
 import { TreasuryComponent } from './treasury.component';
+import { ToastService } from '../ui/toast.service';
 
 const events: TreasuryEvent[] = [
   {
@@ -266,7 +267,7 @@ describe('TreasuryComponent', () => {
     expect(payload).toEqual({ memberId: 'm-1', amount: '5.00', note: 'Bar' });
     expect(typeof key).toBe('string');
     expect((key as string).length).toBeGreaterThan(0);
-    expect(html(fixture)).toContain('Aufladung gebucht.');
+    expect(TestBed.inject(ToastService).toasts().map((t) => t.text)).toContain('Aufladung gebucht.');
     expect(api.listBalances).toHaveBeenCalledTimes(1);
     expect(api.listEntries).toHaveBeenCalledWith('m-1');
   });
@@ -291,7 +292,7 @@ describe('TreasuryComponent', () => {
     expect(api.topup).toHaveBeenCalledTimes(2);
     const firstKey = api.topup.mock.calls[0][1];
     expect(api.topup.mock.calls[1][1]).toBe(firstKey);
-    expect(html(fixture)).toContain('Aufladung gebucht.');
+    expect(TestBed.inject(ToastService).toasts().map((t) => t.text)).toContain('Aufladung gebucht.');
 
     // Nach dem Erfolg ist die nächste Aufladung eine neue Buchung.
     fill(amount, '50.00');
@@ -329,7 +330,7 @@ describe('TreasuryComponent', () => {
     form.dispatchEvent(new Event('submit'));
     await settle(fixture);
     expect(api.payout.mock.calls[0][0]).toEqual({ memberId: 'm-1', amount: '2.00', note: undefined });
-    expect(html(fixture)).toContain('Auszahlung gebucht.');
+    expect(TestBed.inject(ToastService).toasts().map((t) => t.text)).toContain('Auszahlung gebucht.');
   });
 
   it('corrects a booking chosen from the history', async () => {
@@ -351,7 +352,7 @@ describe('TreasuryComponent', () => {
     const [payload, key] = api.correct.mock.calls[0];
     expect(payload).toEqual({ originalEntryId: 'l-0', reason: 'Falsch gebucht' });
     expect(typeof key).toBe('string');
-    expect(html(fixture)).toContain('Korrektur gebucht.');
+    expect(TestBed.inject(ToastService).toasts().map((t) => t.text)).toContain('Korrektur gebucht.');
   });
 
   it('does not offer already corrected bookings or corrections for correction', async () => {

@@ -20,6 +20,7 @@ import {
   type StammtischRoleDto,
   type StammtischRolesDto,
 } from './stammtisch-api.service';
+import { ToastService } from '../ui/toast.service';
 
 interface PermissionGroup {
   prefix: string;
@@ -87,9 +88,6 @@ export function groupPermissions(permissions: readonly string[]): PermissionGrou
           <a class="member-back" routerLink="/gruppen">{{ 'stammtisch.settings.switch' | t }}</a>
         }
 
-        @if (info(); as message) {
-          <p class="st-info" role="status">{{ message }}</p>
-        }
         @if (error(); as message) {
           <p class="st-error" role="alert">{{ message }}</p>
         }
@@ -305,6 +303,7 @@ export function groupPermissions(permissions: readonly string[]): PermissionGrou
 })
 export class StammtischSettingsComponent implements OnInit {
   private readonly api = inject(StammtischApiService);
+  private readonly toast = inject(ToastService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly imagePreparer = inject(GroupImagePreparer);
@@ -319,7 +318,6 @@ export class StammtischSettingsComponent implements OnInit {
   protected readonly canSwitch = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly info = signal<string | null>(null);
   protected readonly leaveError = signal<string | null>(null);
   protected readonly imageBusy = signal(false);
 
@@ -386,7 +384,7 @@ export class StammtischSettingsComponent implements OnInit {
         this.busy.set(false);
         this.stammtisch.set(saved);
         this.name = saved.name;
-        this.info.set(translate('stammtisch.settings.renamed'));
+        this.toast.saved('stammtisch.settings.renamed');
         // Name in der Shell (Session) auffrischen.
         void this.auth.getSession(true);
       },
@@ -408,7 +406,7 @@ export class StammtischSettingsComponent implements OnInit {
         this.busy.set(false);
         this.stammtisch.set(saved);
         this.kind.set(saved.kind ?? kind);
-        this.info.set(translate('stammtisch.kind.changed'));
+        this.toast.saved('stammtisch.kind.changed');
         void this.auth.getSession(true);
       },
       error: (error: unknown) => this.fail(error),
@@ -427,7 +425,6 @@ export class StammtischSettingsComponent implements OnInit {
     if (!file || this.imageBusy()) return;
     this.imageBusy.set(true);
     this.error.set(null);
-    this.info.set(null);
     let prepared: PreparedGroupImage;
     try {
       prepared = await this.imagePreparer.prepare(file);
@@ -440,6 +437,7 @@ export class StammtischSettingsComponent implements OnInit {
       next: ({ imageVersion }) => this.imageChanged(imageVersion, 'stammtisch.settings.imageSaved'),
       error: (error: unknown) => {
         this.imageBusy.set(false);
+        this.toast.failed(error);
         this.error.set(apiErrorText(error));
       },
     });
@@ -450,11 +448,11 @@ export class StammtischSettingsComponent implements OnInit {
     if (!globalThis.confirm?.(translate('stammtisch.settings.imageRemoveConfirm'))) return;
     this.imageBusy.set(true);
     this.error.set(null);
-    this.info.set(null);
     this.api.removeImage().subscribe({
       next: () => this.imageChanged(null, 'stammtisch.settings.imageRemoved'),
       error: (error: unknown) => {
         this.imageBusy.set(false);
+        this.toast.failed(error);
         this.error.set(apiErrorText(error));
       },
     });
@@ -463,7 +461,7 @@ export class StammtischSettingsComponent implements OnInit {
   private imageChanged(imageVersion: number | null, message: string): void {
     this.imageBusy.set(false);
     this.stammtisch.update((current) => (current ? { ...current, imageVersion } : current));
-    this.info.set(translate(message));
+    this.toast.saved(message);
     // Bild in der Shell (Session) auffrischen.
     void this.auth.getSession(true);
   }
@@ -503,10 +501,12 @@ export class StammtischSettingsComponent implements OnInit {
       next: () => {
         this.busy.set(false);
         this.roleFormOpen.set(false);
+        this.toast.saved();
         this.loadRoles();
       },
       error: (error: unknown) => {
         this.busy.set(false);
+        this.toast.failed(error);
         this.formError.set(apiErrorText(error));
       },
     });
@@ -519,6 +519,7 @@ export class StammtischSettingsComponent implements OnInit {
     this.api.deleteRole(role.id).subscribe({
       next: () => {
         this.busy.set(false);
+        this.toast.saved('toast.deleted');
         this.loadRoles();
       },
       error: (error: unknown) => this.fail(error),
@@ -554,11 +555,11 @@ export class StammtischSettingsComponent implements OnInit {
   private start(): void {
     this.busy.set(true);
     this.error.set(null);
-    this.info.set(null);
   }
 
   private fail(error: unknown): void {
     this.busy.set(false);
+    this.toast.failed(error);
     this.error.set(apiErrorText(error));
   }
 }

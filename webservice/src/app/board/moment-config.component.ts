@@ -8,6 +8,7 @@ import { AsyncState } from '../member/async-state';
 import { MemberApiService } from '../member/member-api.service';
 import { ModalComponent } from '../ui';
 import { StateComponent } from '../ui/state.component';
+import { ToastService } from '../ui/toast.service';
 
 /**
  * Moment-Typen und Reaktionen verwalten (Vorstand und Administration).
@@ -308,6 +309,7 @@ import { StateComponent } from '../ui/state.component';
 })
 export class MomentConfigComponent implements OnInit, OnDestroy {
   private readonly api = inject(MemberApiService);
+  private readonly toast = inject(ToastService);
 
   protected readonly load = new AsyncState<MomentConfigDto>();
   protected readonly config = signal<MomentConfigDto | null>(null);
@@ -393,6 +395,7 @@ export class MomentConfigComponent implements OnInit, OnDestroy {
         next: () => {
           this.saving.set(false);
           this.typeFormOpen.set(false);
+          this.toast.saved();
           this.reload();
         },
         error: (error: unknown) => this.fail(error),
@@ -422,6 +425,7 @@ export class MomentConfigComponent implements OnInit, OnDestroy {
         next: () => {
           this.saving.set(false);
           this.reactionFormOpen.set(false);
+          this.toast.saved();
           this.reload();
         },
         error: (error: unknown) => this.fail(error),
@@ -430,6 +434,7 @@ export class MomentConfigComponent implements OnInit, OnDestroy {
 
   private fail(error: unknown): void {
     this.saving.set(false);
+    this.toast.failed(error);
     this.formError.set(
       error instanceof ApiError && error.message ? error.message : translate('board.momentConfig.saveFailed'),
     );

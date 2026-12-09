@@ -58,6 +58,13 @@ Thekenterminals.
   angemeldet (spätestens nach einem Jahr ist ein neuer Login nötig). Abmelden
   im Profil beendet die Sitzung sofort.
 - Freiwillige Zwei-Faktor-Anmeldung mit einer Authenticator-App, im Profil unter *Sicherheit*.
+- Rückmeldung beim Speichern: Nach dem Speichern erscheint unten eine kurze
+  Meldung (Handy: über der Leiste), grün *Gespeichert* bzw. der passende Text
+  wie *Aufladung gebucht.*, rot *Speichern fehlgeschlagen* mit dem Grund. Erfolg
+  verschwindet nach wenigen Sekunden, Fehler bleiben länger stehen; beide lassen
+  sich mit *×* schließen. Gilt u. a. für Katalog, Bestand, Strichlisten-Kategorien,
+  Unterlisten, Kasse, Mitglieder- und Gruppenverwaltung, Rollen, Events,
+  Zusagen, Moment-Einstellungen, Meldungen und Statistik-Schalter.
 - Startdialog *Vereint einrichten* beim ersten Öffnen nach der Anmeldung, einmal
   pro Gerät (nicht im Kiosk-Modus): erklärt, dass Vereint auf den
   Home-Bildschirm gehört (nur dort Push auf iPhone/iPad), bietet *Installieren*
