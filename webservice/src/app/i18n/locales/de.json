@@ -1337,7 +1337,13 @@
       "kioskActive": "Kiosk-Modus aktiv",
       "startKiosk": "Kiosk-Modus starten",
       "leaveKiosk": "Kiosk-Modus verlassen",
-      "startHint": "Im Kiosk-Modus bleibt dieses Gerät auf dem Thekenterminal, auch nach Schließen und Neuöffnen. Beim Start vergibst du eine PIN; nur mit ihr lässt sich der Modus hier wieder verlassen. Vorstand und Administration können das Gerät jederzeit aus der Ferne entsperren."
+      "startHint": "Im Kiosk-Modus bleibt dieses Gerät auf dem Thekenterminal, auch nach Schließen und Neuöffnen. Beim Start vergibst du eine PIN; nur mit ihr lässt sich der Modus hier wieder verlassen. Vorstand und Administration können das Gerät jederzeit aus der Ferne entsperren. Das gewählte Event bleibt im Kiosk-Modus fest, bis es abgeschlossen ist."
+    },
+    "kiosk": {
+      "lockedTitle": "Event: {title}",
+      "lockedHint": "Im Kiosk-Modus bleibt das Terminal auf diesem Event, bis es abgeschlossen ist. Für ein anderes Event den Kiosk-Modus mit der PIN verlassen.",
+      "lockedError": "Das Terminal ist im Kiosk-Modus auf „{title}“ festgelegt. Für ein anderes Event den Kiosk-Modus mit der PIN verlassen.",
+      "chooseHint": "Das gewählte Event bleibt im Kiosk-Modus fest, bis es abgeschlossen ist."
     },
     "header": {
       "eyebrow": "Theke",
@@ -1554,6 +1560,7 @@
       "MOMENT_STARTED": "Moment gestartet",
       "MOMENT_COMPLETED": "Moment beendet",
       "KIOSK_PIN_LOCKED": "Kiosk-PIN nach Fehlversuchen gesperrt",
+      "KIOSK_EVENT_SELECTED": "Kiosk-Gerät auf ein Event festgelegt",
       "KIOSK_STARTED": "Kiosk-Modus gestartet",
       "KIOSK_ENDED_REMOTELY": "Kiosk-Gerät aus der Ferne entsperrt",
       "MOMENT_TYPE_SAVED": "Moment-Typ gespeichert",
@@ -1749,6 +1756,7 @@
       "emptyTitle": "Kein Gerät im Kiosk-Modus",
       "emptyMessage": "Sobald ein Thekenterminal den Kiosk-Modus startet, erscheint es hier.",
       "since": "Gestartet von {name} am {date}",
+      "event": "Festgelegt auf: {title}",
       "lockedUntil": "PIN-Eingabe gesperrt bis {date}",
       "unlock": "Entsperren",
       "unlocked": "{label} ist entsperrt."

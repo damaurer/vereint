@@ -212,7 +212,13 @@ export class KioskLockComponent {
     if (!sessionId) return;
     this.api.state(sessionId).subscribe({
       next: (session) => {
-        if (!session.active && this.kiosk.sessionId() === sessionId) this.kiosk.deactivate();
+        if (this.kiosk.sessionId() !== sessionId) return;
+        if (!session.active) {
+          this.kiosk.deactivate();
+          return;
+        }
+        // Ist das Event vorbei, gibt der Server das Gerät frei; das Terminal zeigt dann wieder die Auswahl.
+        if (session.eventId === null && this.kiosk.eventId()) this.kiosk.rememberEvent(null);
       },
       error: (err: unknown) => {
         if (err instanceof ApiError && err.status === 404 && this.kiosk.sessionId() === sessionId) {

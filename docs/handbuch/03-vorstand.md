@@ -281,7 +281,7 @@ Unter **Rundbriefe / Meldungen** steht, was zuletzt verschickt wurde.
 
 Ein Thekenterminal im Kiosk-Modus lässt sich am Gerät nur mit seiner PIN verlassen (siehe [Leitfaden Thekenterminal](05-thekenterminal.md#kiosk-modus)). Ist die PIN vergessen oder nach zu vielen Fehlversuchen gesperrt:
 
-1. **Vorstand** → **Kiosk-Geräte** öffnen. Dort stehen alle Geräte, auf denen gerade der Kiosk-Modus läuft, mit Gerätename, wer ihn wann gestartet hat und ob die PIN-Eingabe gerade gesperrt ist.
+1. **Vorstand** → **Kiosk-Geräte** öffnen. Dort stehen alle Geräte, auf denen gerade der Kiosk-Modus läuft, mit Gerätename, wer ihn wann gestartet hat, auf welches Event es festgelegt ist und ob die PIN-Eingabe gerade gesperrt ist.
 2. Beim richtigen Gerät **Entsperren** tippen.
 
 Das Gerät verlässt den Kiosk-Modus innerhalb weniger Sekunden. Start, Fernentsperrung und PIN-Sperren stehen in **Letzte Aktionen**.

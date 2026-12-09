@@ -38,6 +38,9 @@ class TabletRecorderController(
 
     private fun eventId(id: String) = Identifiers.parseUuid(id, "eventId")
 
+    private fun kioskSessionId(value: String?) =
+        value?.trim()?.ifBlank { null }?.let { Identifiers.parseUuid(it, KIOSK_SESSION_HEADER) }
+
     @GetMapping("/events")
     @Operation(summary = "Aktive Events auflisten", description = "Listet die aktiven Events für die Tablet-Auswahl")
     fun listEvents(): ResponseEntity<List<TabletEventDto>> {
@@ -88,10 +91,17 @@ class TabletRecorderController(
     fun recordPurchase(
         @PathVariable("eventId") id: String,
         @RequestHeader(value = IDEMPOTENCY_HEADER, required = false) idempotencyKey: String?,
+        @RequestHeader(value = KIOSK_SESSION_HEADER, required = false) kioskSession: String?,
         @Valid @RequestBody request: TabletPurchaseRequest
     ): ResponseEntity<LedgerEntryDto> {
         val principal = authContext.getRequiredPrincipal()
-        val entry = tabletRecorderService.recordPurchase(eventId(id), request, idempotencyKey, principal)
+        val entry = tabletRecorderService.recordPurchase(
+            eventId(id),
+            request,
+            idempotencyKey,
+            principal,
+            kioskSessionId(kioskSession)
+        )
         return ResponseEntity.status(HttpStatus.CREATED).body(entry)
     }
 
@@ -103,19 +113,24 @@ class TabletRecorderController(
     fun undoPurchase(
         @PathVariable("eventId") id: String,
         @PathVariable("entryId") entryId: String,
-        @RequestHeader(value = IDEMPOTENCY_HEADER, required = false) idempotencyKey: String?
+        @RequestHeader(value = IDEMPOTENCY_HEADER, required = false) idempotencyKey: String?,
+        @RequestHeader(value = KIOSK_SESSION_HEADER, required = false) kioskSession: String?
     ): ResponseEntity<LedgerEntryDto> {
         val principal = authContext.getRequiredPrincipal()
         val entry = tabletRecorderService.undoPurchase(
             eventId(id),
             Identifiers.parseUuid(entryId, "entryId"),
             idempotencyKey,
-            principal
+            principal,
+            kioskSessionId(kioskSession)
         )
         return ResponseEntity.status(HttpStatus.CREATED).body(entry)
     }
 
     companion object {
         const val IDEMPOTENCY_HEADER = "Idempotency-Key"
+
+        /** Kiosk-Sitzung des Geräts; mit ihr prüft der Server, ob das Gerät auf diesem Event bleibt. */
+        const val KIOSK_SESSION_HEADER = "X-Kiosk-Session"
     }
 }

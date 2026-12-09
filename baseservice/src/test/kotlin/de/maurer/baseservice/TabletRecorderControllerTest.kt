@@ -9,6 +9,7 @@ import de.maurer.baseservice.service.TabletRecorderService
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.isNull
 import org.mockito.Mockito.`when`
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -118,7 +119,7 @@ class TabletRecorderControllerTest {
 
     @Test
     fun `POST purchases records a manual purchase and returns 201`() {
-        `when`(tabletRecorderService.recordPurchase(anyUuid(), anyRequest(), anyKey(), anyPrincipal()))
+        `when`(tabletRecorderService.recordPurchase(anyUuid(), anyRequest(), anyKey(), anyPrincipal(), isNull()))
             .thenReturn(sampleEntry())
 
         mockMvc.perform(

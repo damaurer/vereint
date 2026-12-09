@@ -37,7 +37,10 @@ export class KioskModeService {
   /** Kiosk-Sitzung dieses Geräts auf dem Server. */
   readonly sessionId = computed(() => this.state()?.sessionId ?? null);
 
-  /** Zuletzt im Kiosk-Modus gewähltes Event, damit das Terminal dort weitermacht. */
+  /**
+   * Event, auf dem das Terminal im Kiosk-Modus bleibt. Solange es aktiv ist,
+   * lässt sich am Gerät kein anderes wählen; der Server prüft das ebenso.
+   */
   readonly eventId = computed(() => this.state()?.eventId ?? null);
 
   /** Soll der PIN-Dialog zum Verlassen gerade offen sein? */

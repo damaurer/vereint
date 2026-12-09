@@ -1,5 +1,6 @@
 package de.maurer.baseservice.controller
 
+import de.maurer.baseservice.dto.KioskEventRequest
 import de.maurer.baseservice.dto.KioskSessionDto
 import de.maurer.baseservice.dto.KioskUnlockRequest
 import de.maurer.baseservice.dto.KioskUnlockResultDto
@@ -15,6 +16,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
@@ -56,6 +58,23 @@ class KioskController(
         @Valid @RequestBody request: KioskUnlockRequest
     ): ResponseEntity<KioskUnlockResultDto> =
         ResponseEntity.ok(kioskService.unlock(sessionId(id), request.pin, authContext.getRequiredPrincipal()))
+
+    @PutMapping("/{sessionId}/event")
+    @Operation(
+        summary = "Event des Kiosk-Geräts festlegen",
+        description = "Terminal, Vorstand und Administration; solange das bisherige Event aktiv ist, antwortet der Server mit 409"
+    )
+    fun selectEvent(
+        @PathVariable("sessionId") id: String,
+        @Valid @RequestBody request: KioskEventRequest
+    ): ResponseEntity<KioskSessionDto> =
+        ResponseEntity.ok(
+            kioskService.selectEvent(
+                sessionId(id),
+                Identifiers.parseUuid(request.eventId.orEmpty(), "eventId"),
+                authContext.getRequiredPrincipal()
+            )
+        )
 
     @PostMapping("/{sessionId}/end")
     @Operation(summary = "Kiosk-Sitzung aus der Ferne beenden", description = "Nur Vorstand und Administration; ohne PIN")

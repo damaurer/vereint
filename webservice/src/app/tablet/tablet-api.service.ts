@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClient } from '../api/api-client.service';
+import { KioskModeService } from '../kiosk/kiosk-mode.service';
 import type { EventDrink, EventFood } from '../events/event-manage.types';
 import type {
   LedgerEntry,
@@ -14,6 +15,7 @@ import type {
 
 /** Header-Name für idempotente finanzielle Schreibvorgänge. */
 const IDEMPOTENCY_HEADER = 'Idempotency-Key';
+const KIOSK_SESSION_HEADER = 'X-Kiosk-Session';
 
 /**
  * Fachlicher Datenzugriff des Tablet-Kontexts / Drink-Recorders (TICKET-026).
@@ -27,13 +29,19 @@ const IDEMPOTENCY_HEADER = 'Idempotency-Key';
 @Injectable({ providedIn: 'root' })
 export class TabletApiService {
   private readonly api = inject(ApiClient);
+  private readonly kiosk = inject(KioskModeService);
 
   private eventPath(eventId: string): string {
     return `/tablet/events/${encodeURIComponent(eventId)}`;
   }
 
+  /**
+   * Idempotency-Key und im Kiosk-Modus die Sitzung des Geräts. Mit ihr lehnt der
+   * Server Buchungen für ein anderes als das festgelegte Event ab.
+   */
   private idempotency(key: string): Record<string, string> {
-    return { [IDEMPOTENCY_HEADER]: key };
+    const sessionId = this.kiosk.active() ? this.kiosk.sessionId() : null;
+    return sessionId ? { [IDEMPOTENCY_HEADER]: key, [KIOSK_SESSION_HEADER]: sessionId } : { [IDEMPOTENCY_HEADER]: key };
   }
 
   /** Eigenes Profil, um Berechtigung und Kontext anzuzeigen. */
