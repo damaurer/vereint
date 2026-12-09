@@ -50,6 +50,7 @@ import { StateComponent } from '../ui/state.component';
 import { TranslatePipe } from '../i18n';
 import { translate } from '../i18n/i18n.service';
 import { injectGroupFeatures } from '../stammtisch/group-features';
+import { ToastService } from '../ui/toast.service';
 
 interface ManageHeader {
   event: EventDetail;
@@ -157,9 +158,6 @@ type ManageTab = (typeof MANAGE_TABS)[number];
           } @else {
             @if (actionError(); as err) {
               <p class="manage-action-error" role="alert">{{ err }}</p>
-            }
-            @if (actionInfo(); as info) {
-              <p class="manage-action-info" role="status">{{ info }}</p>
             }
 
             <nav class="manage-tabs" role="tablist" [attr.aria-label]="'events.manage.tabs.label' | t">
@@ -284,6 +282,43 @@ type ManageTab = (typeof MANAGE_TABS)[number];
               </form>
             </vereint-modal>
 
+            @if (head.event.canDelete) {
+              <section class="manage-delete" data-testid="event-delete">
+                <h2 class="member-subtitle">{{ 'events.manage.delete.title' | t }}</h2>
+                <p class="member-muted">{{ 'events.manage.delete.hint' | t }}</p>
+                <button type="button" class="member-button member-button-danger" [disabled]="busy()" (click)="openDelete()">
+                  {{ 'events.manage.delete.button' | t }}
+                </button>
+              </section>
+
+              <vereint-modal [open]="deleteOpen()" [title]="'events.manage.delete.confirmTitle' | t" (closed)="deleteOpen.set(false)">
+                <form class="manage-form" data-testid="event-delete-confirm" (ngSubmit)="confirmDelete()">
+                  <p>{{ 'events.manage.delete.confirmText' | t: { title: head.event.title } }}</p>
+                  @if (head.event.series) {
+                    <fieldset class="manage-fieldset">
+                      <legend>{{ 'events.manage.delete.scopeQuestion' | t }}</legend>
+                      @for (option of scopeOptions; track option) {
+                        <label class="manage-radio manage-scope">
+                          <input type="radio" name="deleteScope" [value]="option" [(ngModel)]="deleteScope" />
+                          <span>
+                            {{ 'events.recurrence.scope.' + option | t }}<br />
+                            <small class="member-muted">{{ 'events.manage.delete.scope.' + option | t }}</small>
+                          </span>
+                        </label>
+                      }
+                    </fieldset>
+                  }
+                  <p class="member-muted">{{ 'events.manage.delete.notifyHint' | t }}</p>
+                  <div class="manage-scope-actions">
+                    <button type="button" class="member-button-outline" (click)="deleteOpen.set(false)">{{ 'common.cancel' | t }}</button>
+                    <button type="submit" class="member-button member-button-danger" data-testid="event-delete-submit" [disabled]="busy()">
+                      {{ 'events.manage.delete.confirm' | t }}
+                    </button>
+                  </div>
+                </form>
+              </vereint-modal>
+            }
+
             }
 
             @if (sections.data(); as data) {
@@ -298,6 +333,9 @@ type ManageTab = (typeof MANAGE_TABS)[number];
                     <li class="member-list-item manage-row">
                       <span class="member-list-title">
                         {{ participant.displayName }}
+                        @if (participant.userId === head.event.ownerId) {
+                          <small class="member-muted" data-testid="participant-owner">· {{ 'events.manage.participants.owner' | t }}</small>
+                        }
                         @if (participant.role === 'coHost') {
                           <small class="member-muted">· {{ 'events.manage.participants.roleCoHost' | t }}</small>
                         }
@@ -306,6 +344,7 @@ type ManageTab = (typeof MANAGE_TABS)[number];
                         [label]="participant.rsvp ? (rsvpLabelKey(participant.rsvp) | t) : participantRoleLabel(participant.role)"
                         [tone]="participant.rsvp ? rsvpTone(participant.rsvp) : participantTone(participant.role)"
                       />
+                      @if (participant.userId !== head.event.ownerId) {
                       <button
                         type="button"
                         class="member-button member-button-danger"
@@ -315,6 +354,7 @@ type ManageTab = (typeof MANAGE_TABS)[number];
                       >
                         {{ 'events.manage.remove' | t }}
                       </button>
+                      }
                     </li>
                   }
                 </ul>
@@ -323,7 +363,7 @@ type ManageTab = (typeof MANAGE_TABS)[number];
                 <app-member-picker
                   [legend]="'events.manage.participants.inviteLegend' | t"
                   [members]="data.directory"
-                  [excludeIds]="participantIds(data.participants)"
+                  [excludeIds]="participantIds(data.participants, head.event.ownerId)"
                   [(selected)]="inviteIds"
                   [(allMembers)]="inviteAll"
                 />
@@ -656,6 +696,12 @@ type ManageTab = (typeof MANAGE_TABS)[number];
         color: var(--color-text-muted);
         font-weight: 600;
       }
+      .manage-delete {
+        margin-top: var(--space-4);
+        padding-top: var(--space-4);
+        border-top: 1px solid var(--color-border);
+      }
+
       .manage-scope-actions {
         display: flex;
         flex-wrap: wrap;
@@ -703,10 +749,6 @@ type ManageTab = (typeof MANAGE_TABS)[number];
         color: #b91c1c;
         font-weight: 600;
       }
-      .manage-action-info {
-        color: #15803d;
-        font-weight: 600;
-      }
       .manage-token {
         word-break: break-all;
       }
@@ -718,6 +760,7 @@ type ManageTab = (typeof MANAGE_TABS)[number];
 })
 export class EventManageComponent implements OnInit, OnDestroy {
   private readonly service = inject(EventManageService);
+  private readonly toast = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -735,7 +778,6 @@ export class EventManageComponent implements OnInit, OnDestroy {
 
   protected readonly busy = signal(false);
   protected readonly actionError = signal<string | null>(null);
-  protected readonly actionInfo = signal<string | null>(null);
   protected readonly createdInvite = signal<CreatedInvite | null>(null);
 
   /** Owner bzw. Vorstand/Admin darf verwalten. */
@@ -772,6 +814,9 @@ export class EventManageComponent implements OnInit, OnDestroy {
   protected readonly scopeOptions: readonly SeriesScope[] = ['this', 'following', 'all'];
   protected scope: SeriesScope = 'this';
   private pendingUpdate: UpdateEventPayload | null = null;
+  /** Bestätigung „Event löschen“ samt Auswahl der Termine bei Serien. */
+  protected readonly deleteOpen = signal(false);
+  protected deleteScope: SeriesScope = 'this';
   protected drinkForm = { drinkId: '', price: '', costPrice: '', currency: '' };
   protected foodForm = { foodId: '', price: '', costPrice: '', currency: '' };
   protected sublistId = '';
@@ -789,8 +834,10 @@ export class EventManageComponent implements OnInit, OnDestroy {
     return translate(key, { count });
   }
 
-  protected participantIds(participants: EventParticipant[]): string[] {
-    return participants.map((p) => p.userId);
+  /** Schon Eingeladene und der Owner (er sagt beim Anlegen automatisch zu) stehen nicht zur Auswahl. */
+  protected participantIds(participants: EventParticipant[], ownerId?: string): string[] {
+    const ids = participants.map((p) => p.userId);
+    return ownerId ? [...ids, ownerId] : ids;
   }
 
   /** Freigegebene Getränke, die dem Event noch nicht zugewiesen sind. */
@@ -889,15 +936,15 @@ export class EventManageComponent implements OnInit, OnDestroy {
   private runAction<T>(source: Observable<T>, successInfo: string): void {
     this.busy.set(true);
     this.actionError.set(null);
-    this.actionInfo.set(null);
     source.subscribe({
       next: () => {
         this.busy.set(false);
-        this.actionInfo.set(successInfo);
+        this.toast.show('success', successInfo);
         this.loadSections();
       },
       error: (error: unknown) => {
         this.busy.set(false);
+        this.toast.failed(error);
         this.actionError.set(describeApiError(error));
       },
     });
@@ -933,7 +980,6 @@ export class EventManageComponent implements OnInit, OnDestroy {
 
   protected saveEvent(): void {
     const payload = this.buildUpdate();
-    this.actionInfo.set(null);
     if (typeof payload === 'string') {
       this.actionError.set(payload);
       return;
@@ -996,7 +1042,7 @@ export class EventManageComponent implements OnInit, OnDestroy {
       next: (updated) => {
         this.busy.set(false);
         this.pendingUpdate = null;
-        this.actionInfo.set(translate('events.manage.info.detailsSaved'));
+        this.toast.show('success', translate('events.manage.info.detailsSaved'));
         if (updated.id !== this.eventId) {
           // Der Termin fiel mit der neuen Regel weg: weiter zum nächsten Termin der Serie.
           this.eventId = updated.id;
@@ -1009,6 +1055,34 @@ export class EventManageComponent implements OnInit, OnDestroy {
       },
       error: (error: unknown) => {
         this.busy.set(false);
+        this.toast.failed(error);
+        this.actionError.set(describeApiError(error));
+      },
+    });
+  }
+
+  protected openDelete(): void {
+    this.deleteScope = 'this';
+    this.actionError.set(null);
+    this.deleteOpen.set(true);
+  }
+
+  /** Löscht das Event (bzw. die gewählten Termine) endgültig und geht zur Eventliste. */
+  protected confirmDelete(): void {
+    const event = this.header.data()?.event;
+    if (!event?.canDelete) return;
+    const scope: SeriesScope = event.series ? this.deleteScope : 'this';
+    this.busy.set(true);
+    this.actionError.set(null);
+    this.service.deleteEvent(this.eventId, scope).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.deleteOpen.set(false);
+        void this.router.navigate(['/events'], { replaceUrl: true });
+      },
+      error: (error: unknown) => {
+        this.busy.set(false);
+        this.deleteOpen.set(false);
         this.actionError.set(describeApiError(error));
       },
     });
@@ -1023,14 +1097,14 @@ export class EventManageComponent implements OnInit, OnDestroy {
   protected copyMenu(): void {
     this.busy.set(true);
     this.actionError.set(null);
-    this.actionInfo.set(null);
     this.service.copyMenuToFollowing(this.eventId).subscribe({
       next: (result) => {
         this.busy.set(false);
-        this.actionInfo.set(translate('events.recurrence.copyMenuDone', { count: result.updated }));
+        this.toast.show('success', translate('events.recurrence.copyMenuDone', { count: result.updated }));
       },
       error: (error: unknown) => {
         this.busy.set(false);
+        this.toast.failed(error);
         this.actionError.set(describeApiError(error));
       },
     });
@@ -1107,7 +1181,6 @@ export class EventManageComponent implements OnInit, OnDestroy {
     const maxUses = Number(this.inviteForm.maxUses.trim());
     this.busy.set(true);
     this.actionError.set(null);
-    this.actionInfo.set(null);
     this.service
       .createInvite(this.eventId, {
         role: 'guest',
@@ -1118,12 +1191,13 @@ export class EventManageComponent implements OnInit, OnDestroy {
         next: (created) => {
           this.busy.set(false);
           this.createdInvite.set(created);
-          this.actionInfo.set(translate('events.manage.info.inviteCreated'));
+          this.toast.show('success', translate('events.manage.info.inviteCreated'));
           this.inviteForm = { expiresInMinutes: '', maxUses: '' };
           this.loadSections();
         },
         error: (error: unknown) => {
           this.busy.set(false);
+          this.toast.failed(error);
           this.actionError.set(describeApiError(error));
         },
       });

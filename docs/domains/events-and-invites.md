@@ -31,11 +31,14 @@ stateDiagram-v2
 
 Statusänderungen und Stammdatenaktualisierungen laufen über `PUT /api/v1/events/{id}` (`UpdateEventRequest`); das dürfen der Veranstalter (Owner) und wer `event.manage` hat. Der Fachservice erzwingt keine Reihenfolge der Zustände; das Diagramm zeigt die üblichen Übergänge der Oberfläche.
 
+**Löschen:** `DELETE /api/v1/events/{id}` (Recht `event.delete`, Startwert nur Admin, dazu Plattform-Admins) löscht ein Event endgültig, solange es nicht begonnen hat: Status `draft`, `published` oder `cancelled`, `startsAt` in der Zukunft, `auto_activated_at` leer, keine Buchungen, Runden oder Moments (sonst `400`, dann nur absagen). Mit weg sind Teilnehmer, Gäste, Gast-Links, Getränke/Speisen, Event-Chat samt Medien (Dateien nach dem Commit), Statistik-Einträge des Events und Mitteilungen mit Link auf das Event. Bereits benachrichtigte Eingeladene ohne Absage bekommen die Absage-Mitteilung ohne Link. Bei Serien `scope=this` (Tag kommt in `excluded_dates`), `following` (Serie endet davor) oder `all` (alle noch nicht begonnenen Termine); Vergangene und der Serienchat bleiben. Audit: `EVENT_DELETED` je Termin. `EventDto.canDelete` sagt der Oberfläche, ob der Button erscheint (`EventDeletionRules`, `EventDeletionService`).
+
 **Sichtbarkeit:** Ein Mitglied sieht die Events, die es selbst veranstaltet oder zu denen es eingeladen ist. Wer `event.manage` hat (Startwert: Vorstand und Admin), sieht alle Events der Gruppe. Anlegen darf, wer `event.create` hat.
 
 ### 2. Einladungen, Zusagen & Teilnehmer (`EventParticipantDto`)
 - **Mitglieder einladen**: Beim Anlegen (`inviteUserIds`, `inviteAllMembers`) oder später über `POST /api/v1/events/{id}/invitations` (`userIds` oder `allMembers`). Die Mitteilung geht bei Veröffentlichung raus oder zum Zeitpunkt `invitationNotifyAt`.
 - **Zusagen**: Eingeladene antworten mit `PUT /api/v1/events/{id}/rsvp` (`accepted`, `maybe`, `declined`), in der App oder direkt aus der Push-Benachrichtigung. Bei abgesagten, beendeten oder archivierten Events geht das nicht mehr. `EventDto` enthält die eigene Antwort (`myRsvp`) und die Zählung (`rsvpCounts`).
+- **Ersteller**: Beim Anlegen eines Events bzw. jedes Serientermins wird der Owner als Teilnehmer mit `accepted` eingetragen (`EventOwnerParticipation`; `invitation_sent_at` gesetzt, also keine Einladungs-Mitteilung, kein Chat-Hinweis, kein Statistik-Eintrag). `inviteMembers`/`addParticipant` überspringen bzw. lehnen den Owner ab, `DELETE .../participants/{ownerId}` antwortet `400`. Ältere Events haben keinen solchen Eintrag.
 - **Erinnerung**: `reminderHoursBefore` (1 bis 720 Stunden, `0` schaltet ab) erinnert Eingeladene vor Beginn.
 - **Teilnehmer** verwalten Veranstalter und wer `event.manage` hat:
   - `GET /api/v1/events/{id}/participants`: Teilnehmerliste (für alle, die das Event sehen).

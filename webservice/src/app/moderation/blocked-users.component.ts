@@ -12,6 +12,7 @@ import { describeApiError } from '../api/api-client.service';
 import { TranslatePipe } from '../i18n';
 import { formatDateTime } from '../member/member-format';
 import { ModerationApiService } from './moderation-api.service';
+import { ToastService } from '../ui/toast.service';
 
 /**
  * „Blockierte Personen“ im Profil (#153): Liste mit „Aufheben“.
@@ -77,6 +78,7 @@ import { ModerationApiService } from './moderation-api.service';
 })
 export class BlockedUsersComponent implements OnInit {
   private readonly api = inject(ModerationApiService);
+  private readonly toast = inject(ToastService);
   private readonly platformId = inject(PLATFORM_ID);
 
   protected readonly blocked = signal<BlockedUser[] | null>(null);
@@ -102,9 +104,11 @@ export class BlockedUsersComponent implements OnInit {
       next: () => {
         this.busy.set(null);
         this.blocked.update((list) => (list ?? []).filter((item) => item.userId !== entry.userId));
+        this.toast.saved();
       },
       error: (error: unknown) => {
         this.busy.set(null);
+        this.toast.failed(error);
         this.error.set(describeApiError(error));
       },
     });

@@ -35,6 +35,8 @@ object Permission {
     const val EVENT_CREATE = "event.create"
     const val EVENT_MANAGE = "event.manage"
     const val EVENT_INVITES_MANAGE = "event.invites.manage"
+    /** Events endgültig löschen, solange sie noch nicht begonnen haben (Admin). */
+    const val EVENT_DELETE = "event.delete"
     const val CATALOG_PROPOSE = "catalog.propose"
     const val CATALOG_APPROVE = "catalog.approve"
     const val LEDGER_READ = "ledger.read"
@@ -60,7 +62,7 @@ object Permission {
     /** Alle Berechtigungen, die eine Rolle eines Stammtischs tragen kann. */
     val ALL: Set<String> = linkedSetOf(
         PROFILE_READ_SELF, BALANCE_READ_SELF, PURCHASE_SELF, CHAT_MEMBER, CHAT_EVENT, EVENT_CREATE,
-        CATALOG_PROPOSE, EVENT_MANAGE, EVENT_INVITES_MANAGE, CATALOG_APPROVE, LEDGER_READ, LEDGER_CORRECT,
+        CATALOG_PROPOSE, EVENT_MANAGE, EVENT_INVITES_MANAGE, EVENT_DELETE, CATALOG_APPROVE, LEDGER_READ, LEDGER_CORRECT,
         AUDIT_READ, AUDIT_READ_ALL, MEMBERS_READ, MEMBERS_INVITE, MEMBERS_MANAGE, MEMBERS_REMOVE, ROLES_MANAGE,
         STAMMTISCH_MANAGE, MOMENTS_MANAGE, KIOSK_MANAGE, NOTIFICATIONS_BROADCAST, CHAT_MODERATE,
         PURCHASE_TABLET

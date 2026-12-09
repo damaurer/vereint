@@ -42,7 +42,9 @@ class EventService(
     private val userService: UserService,
     private val eventInvitationService: EventInvitationService,
     private val statisticsRecorder: StatisticsRecorder,
-    private val chatRsvpNotes: ChatRsvpNotes
+    private val chatRsvpNotes: ChatRsvpNotes,
+    private val eventDeletionRules: EventDeletionRules,
+    private val ownerParticipation: EventOwnerParticipation
 ) {
 
     fun createEvent(request: CreateEventRequest, principal: UserPrincipal): EventDto {
@@ -78,6 +80,7 @@ class EventService(
         )
         val saved = eventRepository.save(event)
         statisticsRecorder.record(StatisticFeature.EVENT, actor = caller, event = saved, sourceId = saved.id)
+        ownerParticipation.acceptForOwner(saved)
         invite(saved, request.inviteUserIds, request.inviteAllMembers == true)
         eventInvitationService.dispatchDue()
         return toEventDto(saved, caller, principal)
@@ -283,6 +286,10 @@ class EventService(
         val caller = userService.getOrCreateUser(principal)
         val event = requireEvent(eventId)
         requireManage(caller, principal, event)
+        // Wer das Event ausrichtet, nimmt teil; absagen kann er selbst über seine Antwort.
+        if (event.owner?.id == userId) {
+            throw InvalidRequestException(Msg("error.event.participant.isOwner"), ErrorCode.INVALID_REQUEST)
+        }
 
         val participant = eventParticipantRepository.findByEventIdAndUserId(eventId, userId).orElseThrow {
             ResourceNotFoundException(
@@ -377,6 +384,7 @@ class EventService(
                 declined = counts[RsvpStatus.declined] ?: 0
             ),
             canManage = canManageEvent(caller, principal, event),
+            canDelete = eventDeletionRules.canDelete(event, principal, caller),
             statisticsEnabled = event.statisticsEnabled,
             series = event.series?.let { series ->
                 val now = Instant.now()

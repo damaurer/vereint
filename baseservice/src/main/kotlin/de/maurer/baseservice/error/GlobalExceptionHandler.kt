@@ -127,7 +127,16 @@ class GlobalExceptionHandler(
         log.warn("Data integrity violation on ${request.requestURI}: ${ex.message}")
         // Zwei gleichzeitige Korrekturen derselben Buchung: Die zweite scheitert am
         // Unique-Constraint auf reverses_entry_id (Migration 022).
-        if (ex.mostSpecificCause.message?.contains(LEDGER_CORRECTION_CONSTRAINT, ignoreCase = true) == true) {
+        val cause = ex.mostSpecificCause.message.orEmpty()
+        if (cause.contains(CASH_BOOK_REVERSAL_CONSTRAINT, ignoreCase = true)) {
+            return problem(
+                HttpStatus.CONFLICT,
+                ErrorCode.LEDGER_ALREADY_CORRECTED,
+                messages.resolve("error.cashBook.alreadyReversed", request),
+                request
+            )
+        }
+        if (cause.contains(LEDGER_CORRECTION_CONSTRAINT, ignoreCase = true)) {
             return problem(
                 HttpStatus.CONFLICT,
                 ErrorCode.LEDGER_ALREADY_CORRECTED,
@@ -191,5 +200,6 @@ class GlobalExceptionHandler(
 
     private companion object {
         const val LEDGER_CORRECTION_CONSTRAINT = "uk_ledger_entries_reverses_entry"
+        const val CASH_BOOK_REVERSAL_CONSTRAINT = "uk_cash_book_entries_reverses_entry"
     }
 }

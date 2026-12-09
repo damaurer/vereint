@@ -35,6 +35,10 @@ object ErrorCode {
     const val LAST_ADMIN_PROTECTED = "last_admin_protected"
     const val NOT_FOUND = "not_found"
     const val KIOSK_PIN_INVALID_FORMAT = "kiosk_pin_invalid_format"
+    /** Das Gerät ist im Kiosk-Modus auf ein anderes, noch aktives Event festgelegt. */
+    const val KIOSK_EVENT_LOCKED = "kiosk_event_locked"
+    /** Die Kiosk-Sitzung ist schon beendet. */
+    const val KIOSK_SESSION_ENDED = "kiosk_session_ended"
     const val MEDIA_TOO_LARGE = "media_too_large"
     const val VIDEO_TOO_LONG = "video_too_long"
     const val STAMMTISCH_REQUIRED = "stammtisch_required"

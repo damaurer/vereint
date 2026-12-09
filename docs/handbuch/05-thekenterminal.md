@@ -20,6 +20,8 @@ Ein Abend erscheint hier 30 Minuten vor Beginn von selbst; die Liste aktualisier
 
 Im **Kiosk-Modus** bleibt das Tablet auf der Strichliste: Menü, Mitteilungen und Abmelden sind ausgeblendet, und auch nach Neuladen oder Schließen und Öffnen der App landet es wieder hier, beim zuletzt gewählten Abend.
 
+Das gewählte Event bleibt im Kiosk-Modus fest: Oben steht **Event: …**, eine Auswahl anderer Events gibt es nicht mehr. Erst wenn das Event abgeschlossen ist, wird das Gerät wieder frei. Läuft dann genau ein anderes aktives Event, übernimmt das Terminal es von selbst, sonst wählst du es aus. Soll das Terminal vorher auf ein anderes Event wechseln, den Kiosk-Modus mit der PIN verlassen, das Event wählen und den Kiosk-Modus neu starten.
+
 1. **Kiosk-Modus starten** tippen.
 2. Optional einen **Gerätenamen** eintragen, z. B. „Theke links“.
 3. Eine **PIN** aus 4 bis 8 Ziffern vergeben und wiederholen, dann **Starten**.
