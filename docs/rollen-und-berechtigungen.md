@@ -14,7 +14,7 @@ löschen lassen sie sich nicht.
 | :--- | :--- | :--- |
 | **Mitglied** | `member` | Events sehen und zusagen, Chat, eigenes Guthaben und Käufe, per Barcode oder aus dem Katalog bezahlen, Getränke vorschlagen, Moments, Statistiken |
 | **Vorstand** | `board` | Zusätzlich Events anlegen und verwalten, Guthaben aller Mitglieder buchen (Kasse), Kassenstand und Gewinn sehen, Geld in die Kasse zu- und abbuchen, Katalog pflegen und freigeben, Getränkebestand, Einkaufspreise, Rundbriefe und Infotafel, Einladungslinks, Personen ohne Verwaltungsrechte aus der Gruppe entfernen, Moment-Typen und Reaktionen, Kiosk-Geräte entsperren, fremde Bilder und Videos aus Moments entfernen |
-| **Admin** | `admin` | Alles vom Vorstand, dazu Mitglieder und Rollen verwalten, auch Vorstand und Admins aus der Gruppe entfernen, Audit-Protokoll aller Mitglieder, Gruppe umbenennen und Bild ändern, Daten exportieren, das Thekenterminal bedienen |
+| **Admin** | `admin` | Alles vom Vorstand, dazu Events vor ihrem Beginn endgültig löschen, Mitglieder und Rollen verwalten, auch Vorstand und Admins aus der Gruppe entfernen, Audit-Protokoll aller Mitglieder, Gruppe umbenennen und Bild ändern, Daten exportieren, das Thekenterminal bedienen |
 | **Theke** (in der Administration „Thekenterminal“) | `tabletRecorder` | Das Thekenterminal bedienen (Striche für Mitglieder buchen), Kiosk-Modus mit PIN starten |
 
 Zusätzlich gibt es Vorstandsfunktionen als Kennzeichnung ohne eigene Rechte:
@@ -33,6 +33,7 @@ Adminbereich. Rechte für die Verwaltung:
 
 | Recht | Wofür |
 | :--- | :--- |
+| `event.delete` | Events endgültig löschen, solange sie nicht begonnen haben und es keine Buchungen, Runden oder Moments gibt (sonst nur absagen) |
 | `members.read` | Mitgliederliste und Rollen sehen |
 | `members.invite` | Einladungslinks erstellen |
 | `members.remove` | Personen aus der Gruppe entfernen; Personen mit `members.manage` oder `roles.manage` nur, wer selbst `members.manage` hat |
@@ -50,7 +51,8 @@ Adminbereich. Rechte für die Verwaltung:
 Die Keycloak-Realmrolle `admin` macht eine Person zum **Plattform-Admin** des
 Vereint-Teams: Gruppen anlegen, umbenennen und archivieren (`/plattform`) und
 Meldungen zu Direktnachrichten bearbeiten (`/plattform/meldungen`), weil
-Direktnachrichten zu keiner Gruppe gehören. Alle anderen Realmrollen (`board`, `member` …) haben
+Direktnachrichten zu keiner Gruppe gehören. Außerdem dürfen Plattform-Admins in
+der gewählten Gruppe Events vor ihrem Beginn löschen (wie `event.delete`). Alle anderen Realmrollen (`board`, `member` …) haben
 in Produktion keine Wirkung; Rollen kommen nur aus der gewählten Gruppe. Nur in
 der lokalen Entwicklung und in den E2E-Tests treten Konten ohne Gruppe mit
 ihren Realmrollen der Gruppe „Meine Gruppe“ bei.

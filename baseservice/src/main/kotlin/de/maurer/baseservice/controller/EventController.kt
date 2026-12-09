@@ -5,6 +5,7 @@ import de.maurer.baseservice.error.ErrorCode
 import de.maurer.baseservice.error.InvalidRequestException
 import de.maurer.baseservice.error.Msg
 import de.maurer.baseservice.security.AuthContext
+import de.maurer.baseservice.service.EventDeletionService
 import de.maurer.baseservice.service.EventSeriesService
 import de.maurer.baseservice.service.EventService
 import de.maurer.baseservice.support.Identifiers
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.*
 class EventController(
     private val eventService: EventService,
     private val eventSeriesService: EventSeriesService,
+    private val eventDeletionService: EventDeletionService,
     private val authContext: AuthContext
 ) {
 
@@ -90,6 +92,20 @@ class EventController(
             eventSeriesService.update(eventId(id), request, principal)
         }
         return ResponseEntity.ok(updated)
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(
+        summary = "Event löschen",
+        description = "Löscht ein Event endgültig, solange es noch nicht begonnen hat (Recht event.delete). " +
+            "Bei Serien mit scope this, following oder all."
+    )
+    fun deleteEvent(
+        @PathVariable id: String,
+        @RequestParam(required = false) scope: String?
+    ): ResponseEntity<EventDeletionDto> {
+        val principal = authContext.getRequiredPrincipal()
+        return ResponseEntity.ok(eventDeletionService.delete(eventId(id), scope, principal))
     }
 
     @GetMapping("/{id}/participants")
