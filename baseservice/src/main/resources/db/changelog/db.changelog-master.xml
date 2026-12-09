@@ -56,5 +56,6 @@
     <include file="db/changelog/changes/037-chat-polls.xml"/>
     <include file="db/changelog/changes/038-event-auto-activation.xml"/>
     <include file="db/changelog/changes/039-member-removal.xml"/>
+    <include file="db/changelog/changes/040-cash-book.xml"/>
 
 </databaseChangeLog>

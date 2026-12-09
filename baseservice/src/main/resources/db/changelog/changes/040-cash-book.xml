@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <property name="uuid.type" value="UUID" dbms="postgresql"/>
+    <property name="uuid.type" value="UUID" dbms="h2"/>
+
+    <preConditions>
+        <or>
+            <dbms type="postgresql"/>
+            <dbms type="h2"/>
+        </or>
+    </preConditions>
+
+    <!-- 440. Kassenbuch der Gruppe: Zu- und Abbuchungen des Vorstands auf den
+         Kassenstand (z. B. Getränkeeinkauf, Spende, Anfangsbestand). Wie das
+         Ledger append-only; ein Fehler wird per Storno (Gegenbuchung mit
+         reverses_entry_id) berichtigt. Betrag immer positiv, die Richtung
+         steht in direction. -->
+    <changeSet id="440-create-cash-book-entries" author="claude">
+        <createTable tableName="cash_book_entries">
+            <column name="id" type="${uuid.type}">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="stammtisch_id" type="${uuid.type}">
+                <constraints nullable="false" foreignKeyName="fk_cash_book_entries_stammtisch" references="stammtische(id)"/>
+            </column>
+            <column name="direction" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="amount" type="DECIMAL(10,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="currency" type="VARCHAR(3)" defaultValue="EUR">
+                <constraints nullable="false"/>
+            </column>
+            <column name="reason" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="reverses_entry_id" type="${uuid.type}">
+                <constraints nullable="true" unique="true" uniqueConstraintName="uk_cash_book_entries_reverses_entry"
+                             foreignKeyName="fk_cash_book_entries_reverses" references="cash_book_entries(id)"/>
+            </column>
+            <column name="actor_id" type="${uuid.type}">
+                <constraints nullable="false" foreignKeyName="fk_cash_book_entries_actor" references="users(id)"/>
+            </column>
+            <column name="idempotency_key" type="VARCHAR(128)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint tableName="cash_book_entries" columnNames="stammtisch_id, idempotency_key"
+                             constraintName="uk_cash_book_entries_idempotency"/>
+        <sql>ALTER TABLE cash_book_entries ADD CONSTRAINT ck_cash_book_entries_direction CHECK (direction IN ('deposit', 'withdrawal'))</sql>
+        <sql>ALTER TABLE cash_book_entries ADD CONSTRAINT ck_cash_book_entries_amount CHECK (amount &gt; 0)</sql>
+        <createIndex tableName="cash_book_entries" indexName="ix_cash_book_entries_stammtisch_created">
+            <column name="stammtisch_id"/>
+            <column name="created_at"/>
+        </createIndex>
+        <rollback>
+            <dropTable tableName="cash_book_entries"/>
+        </rollback>
+    </changeSet>
+
+    <!-- 441. Append-only wie ledger_entries (Funktion aus Changeset 106). -->
+    <changeSet id="441-cash-book-append-only" author="claude" dbms="postgresql">
+        <sql splitStatements="false">
+            CREATE TRIGGER trg_cash_book_entries_append_only
+            BEFORE UPDATE OR DELETE ON cash_book_entries
+            FOR EACH ROW EXECUTE FUNCTION vereint_reject_ledger_mutation();
+        </sql>
+        <rollback>
+            <sql>DROP TRIGGER IF EXISTS trg_cash_book_entries_append_only ON cash_book_entries</sql>
+        </rollback>
+    </changeSet>
+
+    <!-- 442. Row Level Security wie in Changeset 165. -->
+    <changeSet id="442-cash-book-row-level-security" author="claude" dbms="postgresql">
+        <sql splitStatements="false">
+            ALTER TABLE cash_book_entries ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE cash_book_entries FORCE ROW LEVEL SECURITY;
+            CREATE POLICY stammtisch_isolation ON cash_book_entries
+                USING (current_setting('vereint.rls_bypass', true) = 'on'
+                       OR stammtisch_id = nullif(current_setting('vereint.stammtisch_id', true), '')::uuid)
+                WITH CHECK (current_setting('vereint.rls_bypass', true) = 'on'
+                       OR stammtisch_id = nullif(current_setting('vereint.stammtisch_id', true), '')::uuid);
+        </sql>
+        <rollback>
+            <sql>DROP POLICY IF EXISTS stammtisch_isolation ON cash_book_entries; ALTER TABLE cash_book_entries NO FORCE ROW LEVEL SECURITY; ALTER TABLE cash_book_entries DISABLE ROW LEVEL SECURITY</sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

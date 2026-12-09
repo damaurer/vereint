@@ -104,6 +104,21 @@ In der Event-Gesamtabrechnung (`EventLedgerSummaryDto`) aggregiert der `LedgerSe
 - `profitTotal`: Gesamter Deckungsbeitrag des Events (`SUM(profit) = revenueTotal - costTotal`)
 - `creditConsumptionTotal`: Gesamtsumme der über Mitgliedsguthaben bezahlten Käufe
 
+### 3. Kassenstand und Gewinn der Gruppe (`CashBookService`)
+Der Vorstand sieht in *Kasse & Finanzen* den Kassenstand (`GET /api/v1/ledger/cash`, `ledger.read`):
+```text
+cashBalance  = (topups − payouts)            // Bargeld aus Guthaben, inkl. Korrekturen
+             + revenueOnly-Käufe             // Verkäufe ohne Guthaben gelten als bar bezahlt
+             + manuelle Zubuchungen − manuelle Abbuchungen   // cash_book_entries
+memberCredit = Σ Guthaben aller Personen der Gruppe (wie creditBalance, auch Ausgetretene)
+profit       = cashBalance − memberCredit
+```
+- Käufe mit Guthaben (`credit`) bewegen kein Bargeld, sie senken `memberCredit` und erhöhen so `profit`.
+- Einkaufspreise (`cost_price`) gehen bewusst nicht ein: Einkäufe bucht der Vorstand als Abbuchung; sonst zählten sie doppelt.
+- Zu-/Abbuchungen (`POST /api/v1/ledger/cash/entries`, `ledger.correct`, Header `Idempotency-Key`): `direction` `deposit`/`withdrawal`, `amount` > 0, `reason` Pflicht (≤ 255). Storno: `POST /api/v1/ledger/cash/entries/{id}/reverse` bucht denselben Betrag in Gegenrichtung (`reverses_entry_id`, eindeutig, ein Storno kann nicht storniert werden; Grund ohne Angabe „Storno: …“).
+- Tabelle `cash_book_entries` (Migration `040-cash-book.xml`, `stammtisch_id` + RLS, append-only per Trigger wie `ledger_entries`). Audit-Aktionen `CASH_BOOKED`/`CASH_REVERSED` mit Zielart `Ledger`.
+- Endpunkte gehören zum Bereich `credit` (`GroupFeatureRules`): in Gruppen ohne Guthaben und Light-Gruppen `403 group_feature_disabled`.
+
 ---
 
 ## 📋 Datenstrukturen & DTOs
