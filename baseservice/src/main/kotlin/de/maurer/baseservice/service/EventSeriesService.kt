@@ -89,6 +89,7 @@ class EventSeriesService(
     private val eventDrinkRepository: EventDrinkRepository,
     private val eventFoodRepository: EventFoodRepository,
     private val stammtischJobs: StammtischJobs,
+    private val ownerParticipation: EventOwnerParticipation,
     transactionManager: PlatformTransactionManager
 ) {
 
@@ -325,6 +326,7 @@ class EventSeriesService(
             val event = EventEntity(series = series, seriesDate = date, owner = series.owner)
             applyTemplate(series, event, zone)
             val saved = eventRepository.save(event)
+            ownerParticipation.acceptForOwner(saved)
             invite(saved, inviteUsers)
             if (menuSource != null) copyMenu(menuSource, saved)
             saved
@@ -485,7 +487,7 @@ class EventSeriesService(
         // Das bestehende Event bleibt der erste Termin, auch wenn sein Tag nicht zur Regel passt.
         EventSeriesSupport.store(series, plan.copy(extraDates = (plan.extraDates + series.startsOn).distinct()))
         val saved = seriesRepository.save(series)
-        eventParticipantRepository.findByEventId(event.id).mapNotNull { it.user }.forEach {
+        eventParticipantRepository.findByEventId(event.id).mapNotNull { it.user }.filter { it.id != event.owner?.id }.forEach {
             seriesInviteeRepository.save(EventSeriesInviteeEntity(series = saved, user = it))
         }
         event.series = saved
@@ -518,7 +520,8 @@ class EventSeriesService(
 
     /** Ist an dem Termin schon etwas passiert, das nicht verloren gehen darf? */
     private fun isTouched(event: EventEntity): Boolean =
-        eventParticipantRepository.findByEventId(event.id).any { it.rsvp != RsvpStatus.invited } ||
+        // Die automatische Zusage des Owners zählt nicht als Antwort.
+        eventParticipantRepository.findByEventId(event.id).any { it.rsvp != RsvpStatus.invited && it.user?.id != event.owner?.id } ||
             eventGuestRepository.findByEventId(event.id).isNotEmpty() ||
             conversationRepository.findByEventId(event.id).any { chatMessageRepository.countByConversationId(it.id) > 0 } ||
             ledgerEntryRepository.findByEventId(event.id).isNotEmpty() ||

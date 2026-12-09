@@ -150,7 +150,8 @@ class CommunityFeaturesIntegrationTest @Autowired constructor(
         // Dieselbe Zusage noch einmal (Push und Mitteilungsliste): ändert nichts, zählt nicht doppelt.
         val again = eventService.respond(UUID.fromString(event.id), RsvpRequest(status = "accepted"), bob)
         assertEquals("accepted", again.myRsvp)
-        assertEquals(1, again.rsvpCounts.accepted)
+        // Bob und der Ersteller, der beim Anlegen automatisch zugesagt hat.
+        assertEquals(2, again.rsvpCounts.accepted)
         assertEquals(
             rsvpRecords,
             statisticRecordRepository.findAll().count { it.eventId.toString() == event.id && it.feature == StatisticFeature.RSVP }
@@ -189,8 +190,10 @@ class CommunityFeaturesIntegrationTest @Autowired constructor(
         )
         eventInvitationService.dispatchDue()
         assertTrue(notificationRepository.findByUserIdOrderByCreatedAtDesc(bobId).none { it.type == EventInvitationService.TYPE_INVITATION })
-        assertEquals(1, later.participantCount)
-        assertNull(later.myRsvp)
+        // Bob und der Ersteller; der hat automatisch zugesagt und bekommt keine Einladung.
+        assertEquals(2, later.participantCount)
+        assertEquals("accepted", later.myRsvp)
+        assertTrue(notificationRepository.findByUserIdOrderByCreatedAtDesc(idOf(owner)).none { it.type == EventInvitationService.TYPE_INVITATION })
         assertEquals("draft", draft.status)
     }
 

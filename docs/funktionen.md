@@ -101,6 +101,15 @@ Thekenterminals.
   ein Event bis 6 Stunden nach Beginn. So aktivierte Events stellt der Job
   6 Stunden nach dem Ende auf **Abgeschlossen**; wer den Status von Hand
   ändert, übernimmt ihn ganz (`events.auto_activated_at`).
+- Wer ein Event oder eine Serie anlegt, ist automatisch dabei und hat zugesagt
+  (bei Serien auf jedem Termin). Eine Einladung an sich selbst gibt es nicht:
+  Der Ersteller steht nicht in der Auswahl der Einzuladenden, bekommt keine
+  Einladungs-Mitteilung, keinen Zusage-Hinweis im Event-Chat und keinen
+  Statistik-Eintrag für diese Antwort; Erinnerungen bekommt er wie alle, die
+  zugesagt haben. Seine Antwort kann er später wie alle ändern, entfernen lässt
+  er sich aus der Teilnehmerliste nicht. Die automatische Zusage zählt nicht
+  als Antwort, wenn wegfallende Serientermine gelöscht oder abgesagt werden.
+  Events, die vor dieser Änderung angelegt wurden, bleiben, wie sie sind.
 - Jede Person hat je Event genau eine Antwort. Dieselbe Antwort noch einmal
   (Doppeltipp, Push und Mitteilungsliste) ändert nichts: kein zweiter Hinweis
   im Event-Chat, kein zweiter Statistik-Eintrag. Die Mitteilungsliste zeigt
