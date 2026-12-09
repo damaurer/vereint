@@ -284,6 +284,43 @@ type ManageTab = (typeof MANAGE_TABS)[number];
               </form>
             </vereint-modal>
 
+            @if (head.event.canDelete) {
+              <section class="manage-delete" data-testid="event-delete">
+                <h2 class="member-subtitle">{{ 'events.manage.delete.title' | t }}</h2>
+                <p class="member-muted">{{ 'events.manage.delete.hint' | t }}</p>
+                <button type="button" class="member-button member-button-danger" [disabled]="busy()" (click)="openDelete()">
+                  {{ 'events.manage.delete.button' | t }}
+                </button>
+              </section>
+
+              <vereint-modal [open]="deleteOpen()" [title]="'events.manage.delete.confirmTitle' | t" (closed)="deleteOpen.set(false)">
+                <form class="manage-form" data-testid="event-delete-confirm" (ngSubmit)="confirmDelete()">
+                  <p>{{ 'events.manage.delete.confirmText' | t: { title: head.event.title } }}</p>
+                  @if (head.event.series) {
+                    <fieldset class="manage-fieldset">
+                      <legend>{{ 'events.manage.delete.scopeQuestion' | t }}</legend>
+                      @for (option of scopeOptions; track option) {
+                        <label class="manage-radio manage-scope">
+                          <input type="radio" name="deleteScope" [value]="option" [(ngModel)]="deleteScope" />
+                          <span>
+                            {{ 'events.recurrence.scope.' + option | t }}<br />
+                            <small class="member-muted">{{ 'events.manage.delete.scope.' + option | t }}</small>
+                          </span>
+                        </label>
+                      }
+                    </fieldset>
+                  }
+                  <p class="member-muted">{{ 'events.manage.delete.notifyHint' | t }}</p>
+                  <div class="manage-scope-actions">
+                    <button type="button" class="member-button-outline" (click)="deleteOpen.set(false)">{{ 'common.cancel' | t }}</button>
+                    <button type="submit" class="member-button member-button-danger" data-testid="event-delete-submit" [disabled]="busy()">
+                      {{ 'events.manage.delete.confirm' | t }}
+                    </button>
+                  </div>
+                </form>
+              </vereint-modal>
+            }
+
             }
 
             @if (sections.data(); as data) {
@@ -656,6 +693,12 @@ type ManageTab = (typeof MANAGE_TABS)[number];
         color: var(--color-text-muted);
         font-weight: 600;
       }
+      .manage-delete {
+        margin-top: var(--space-4);
+        padding-top: var(--space-4);
+        border-top: 1px solid var(--color-border);
+      }
+
       .manage-scope-actions {
         display: flex;
         flex-wrap: wrap;
@@ -772,6 +815,9 @@ export class EventManageComponent implements OnInit, OnDestroy {
   protected readonly scopeOptions: readonly SeriesScope[] = ['this', 'following', 'all'];
   protected scope: SeriesScope = 'this';
   private pendingUpdate: UpdateEventPayload | null = null;
+  /** Bestätigung „Event löschen“ samt Auswahl der Termine bei Serien. */
+  protected readonly deleteOpen = signal(false);
+  protected deleteScope: SeriesScope = 'this';
   protected drinkForm = { drinkId: '', price: '', costPrice: '', currency: '' };
   protected foodForm = { foodId: '', price: '', costPrice: '', currency: '' };
   protected sublistId = '';
@@ -1009,6 +1055,33 @@ export class EventManageComponent implements OnInit, OnDestroy {
       },
       error: (error: unknown) => {
         this.busy.set(false);
+        this.actionError.set(describeApiError(error));
+      },
+    });
+  }
+
+  protected openDelete(): void {
+    this.deleteScope = 'this';
+    this.actionError.set(null);
+    this.deleteOpen.set(true);
+  }
+
+  /** Löscht das Event (bzw. die gewählten Termine) endgültig und geht zur Eventliste. */
+  protected confirmDelete(): void {
+    const event = this.header.data()?.event;
+    if (!event?.canDelete) return;
+    const scope: SeriesScope = event.series ? this.deleteScope : 'this';
+    this.busy.set(true);
+    this.actionError.set(null);
+    this.service.deleteEvent(this.eventId, scope).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.deleteOpen.set(false);
+        void this.router.navigate(['/events'], { replaceUrl: true });
+      },
+      error: (error: unknown) => {
+        this.busy.set(false);
+        this.deleteOpen.set(false);
         this.actionError.set(describeApiError(error));
       },
     });

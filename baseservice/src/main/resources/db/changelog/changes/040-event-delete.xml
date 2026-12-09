@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <preConditions>
+        <or>
+            <dbms type="postgresql"/>
+            <dbms type="h2"/>
+        </or>
+    </preConditions>
+
+    <!-- 440. Neues Recht event.delete: Admins dürfen Events, die noch nicht
+         begonnen haben, endgültig löschen. Die Systemrolle admin jeder Gruppe
+         erhält es. stammtisch_roles hat Row-Level-Security, daher der Bypass. -->
+    <changeSet id="440-event-delete-permission" author="claude">
+        <sql dbms="postgresql">SET LOCAL vereint.rls_bypass = 'on'</sql>
+        <update tableName="stammtisch_roles">
+            <column name="permissions" valueComputed="permissions || ',event.delete'"/>
+            <where>code = 'admin' AND permissions NOT LIKE '%event.delete%'</where>
+        </update>
+        <rollback>
+            <sql dbms="postgresql">SET LOCAL vereint.rls_bypass = 'on'</sql>
+            <update tableName="stammtisch_roles">
+                <column name="permissions"
+                        valueComputed="TRIM(BOTH ',' FROM REPLACE(REPLACE(',' || permissions || ',', ',event.delete,', ','), ',,', ','))"/>
+                <where>permissions LIKE '%event.delete%'</where>
+            </update>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>
