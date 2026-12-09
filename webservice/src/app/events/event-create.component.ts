@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { describeApiError } from '../api/api-client.service';
@@ -66,9 +66,11 @@ export type InvitationTiming = 'onPublish' | 'at';
           <app-member-picker
             [legend]="'events.create.invitees' | t"
             [members]="directory()"
+            [excludeIds]="ownIds()"
             [(selected)]="selectedIds"
             [(allMembers)]="inviteAll"
           />
+          <p class="create-hint" data-testid="owner-accepted-hint">{{ 'events.create.ownerAccepted' | t }}</p>
           @if (directoryError(); as error) {
             <p class="create-error" role="alert">{{ error }}</p>
           }
@@ -207,6 +209,11 @@ export type InvitationTiming = 'onPublish' | 'at';
         font-weight: 600;
         cursor: pointer;
       }
+      .create-hint {
+        margin: -0.25rem 0 0;
+        font-size: 0.85rem;
+        color: var(--color-text-muted, #64748b);
+      }
       .create-error {
         margin: 0;
         color: var(--color-danger, #b91c1c);
@@ -223,6 +230,12 @@ export class EventCreateComponent implements OnInit {
 
   protected readonly directory = signal<DirectoryMember[]>([]);
   protected readonly directoryError = signal<string | null>(null);
+  /** Wer anlegt, sagt automatisch zu und steht deshalb nicht in der Auswahl. */
+  private readonly myId = signal<string | null>(null);
+  protected readonly ownIds = computed(() => {
+    const id = this.myId();
+    return id ? [id] : [];
+  });
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly reminderOptions = REMINDER_HOUR_OPTIONS;
@@ -247,6 +260,11 @@ export class EventCreateComponent implements OnInit {
     this.api.listDirectory().subscribe({
       next: (members) => this.directory.set(members),
       error: (error: unknown) => this.directoryError.set(describeApiError(error)),
+    });
+    // Ohne Profil bleibt die Auswahl vollständig; der Server überspringt den Ersteller ohnehin.
+    this.api.loadProfile().subscribe({
+      next: (profile) => this.myId.set(profile.id),
+      error: () => this.myId.set(null),
     });
   }
 

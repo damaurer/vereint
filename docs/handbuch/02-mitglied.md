@@ -84,7 +84,7 @@ Jedes Mitglied kann ein Event planen, etwa eine Wanderung oder einen Grillabend.
 
 <img src="bilder/m-event-neu-einladen.png" alt="Mitglieder einladen und Benachrichtigung wählen" width="300" align="right">
 
-3. **Eingeladene**: Mitglieder per Namen suchen und anhaken, oder **Alle Mitglieder einladen**.
+3. **Eingeladene**: Mitglieder per Namen suchen und anhaken, oder **Alle Mitglieder einladen**. Dich selbst musst du nicht einladen: Wer ein Event anlegt, ist automatisch dabei und hat zugesagt. Deine Antwort kannst du später im Event ändern.
 4. **Benachrichtigung der Eingeladenen**: **Sofort bei Veröffentlichung** oder **Zu einem Zeitpunkt**, etwa eine Woche vorher.
 5. **Erinnerung**: optional eine Erinnerung vor dem Beginn.
 6. **Veröffentlichen und einladen** verschickt die Einladungen. Mit **Als Entwurf speichern** bleibt das Event noch unsichtbar.

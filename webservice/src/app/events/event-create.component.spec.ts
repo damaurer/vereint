@@ -16,6 +16,7 @@ const directory: DirectoryMember[] = [
 describe('EventCreateComponent', () => {
   let api: {
     listDirectory: ReturnType<typeof vi.fn>;
+    loadProfile: ReturnType<typeof vi.fn>;
     createEvent: ReturnType<typeof vi.fn>;
     previewRecurrence?: ReturnType<typeof vi.fn>;
   };
@@ -57,6 +58,7 @@ describe('EventCreateComponent', () => {
   beforeEach(() => {
     api = {
       listDirectory: vi.fn(() => of(directory)),
+      loadProfile: vi.fn(() => of({ id: 'u-9', displayName: 'Ich' })),
       createEvent: vi.fn(() => of({ id: 'e-42' })),
       previewRecurrence: vi.fn(() => of({ dates: [], more: false, rrule: null })),
     } as typeof api;
@@ -74,6 +76,24 @@ describe('EventCreateComponent', () => {
     fixture.detectChanges();
     const filtered = Array.from(root.querySelectorAll('.picker-item span')).map((el) => el.textContent?.trim());
     expect(filtered).toEqual(['Carla']);
+  });
+
+  it('leaves the creator out of the invite list and says they are accepted', async () => {
+    api.loadProfile = vi.fn(() => of({ id: 'u-2', displayName: 'Bruno' }));
+    const fixture = await create();
+    const root = fixture.nativeElement as HTMLElement;
+    const names = Array.from(root.querySelectorAll('.picker-item span')).map((el) => el.textContent?.trim());
+    expect(names).toEqual(['Anna', 'Carla']);
+    expect(root.querySelector('[data-testid="owner-accepted-hint"]')).not.toBeNull();
+  });
+
+  it('keeps the full list when the profile cannot be loaded', async () => {
+    api.loadProfile = vi.fn(() => throwError(() => new Error('offline')));
+    const fixture = await create();
+    const names = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.picker-item span')).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(names).toEqual(['Anna', 'Bruno', 'Carla']);
   });
 
   it('offers both submit buttons and the reminder options', async () => {
