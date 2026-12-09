@@ -116,7 +116,7 @@ profit       = cashBalance − memberCredit
 - Käufe mit Guthaben (`credit`) bewegen kein Bargeld, sie senken `memberCredit` und erhöhen so `profit`.
 - Einkaufspreise (`cost_price`) gehen bewusst nicht ein: Einkäufe bucht der Vorstand als Abbuchung; sonst zählten sie doppelt.
 - Zu-/Abbuchungen (`POST /api/v1/ledger/cash/entries`, `ledger.correct`, Header `Idempotency-Key`): `direction` `deposit`/`withdrawal`, `amount` > 0, `reason` Pflicht (≤ 255). Storno: `POST /api/v1/ledger/cash/entries/{id}/reverse` bucht denselben Betrag in Gegenrichtung (`reverses_entry_id`, eindeutig, ein Storno kann nicht storniert werden; Grund ohne Angabe „Storno: …“).
-- Tabelle `cash_book_entries` (Migration `040-cash-book.xml`, `stammtisch_id` + RLS, append-only per Trigger wie `ledger_entries`). Audit-Aktionen `CASH_BOOKED`/`CASH_REVERSED` mit Zielart `Ledger`.
+- Tabelle `cash_book_entries` (Migration `041-cash-book.xml`, `stammtisch_id` + RLS, append-only per Trigger wie `ledger_entries`). Audit-Aktionen `CASH_BOOKED`/`CASH_REVERSED` mit Zielart `Ledger`.
 - Endpunkte gehören zum Bereich `credit` (`GroupFeatureRules`): in Gruppen ohne Guthaben und Light-Gruppen `403 group_feature_disabled`.
 
 ---

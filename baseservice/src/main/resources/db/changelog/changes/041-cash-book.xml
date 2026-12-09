@@ -15,12 +15,12 @@
         </or>
     </preConditions>
 
-    <!-- 440. Kassenbuch der Gruppe: Zu- und Abbuchungen des Vorstands auf den
+    <!-- 450. Kassenbuch der Gruppe: Zu- und Abbuchungen des Vorstands auf den
          Kassenstand (z. B. Getränkeeinkauf, Spende, Anfangsbestand). Wie das
          Ledger append-only; ein Fehler wird per Storno (Gegenbuchung mit
          reverses_entry_id) berichtigt. Betrag immer positiv, die Richtung
          steht in direction. -->
-    <changeSet id="440-create-cash-book-entries" author="claude">
+    <changeSet id="450-create-cash-book-entries" author="claude">
         <createTable tableName="cash_book_entries">
             <column name="id" type="${uuid.type}">
                 <constraints primaryKey="true" nullable="false"/>
@@ -67,8 +67,8 @@
         </rollback>
     </changeSet>
 
-    <!-- 441. Append-only wie ledger_entries (Funktion aus Changeset 106). -->
-    <changeSet id="441-cash-book-append-only" author="claude" dbms="postgresql">
+    <!-- 451. Append-only wie ledger_entries (Funktion aus Changeset 106). -->
+    <changeSet id="451-cash-book-append-only" author="claude" dbms="postgresql">
         <sql splitStatements="false">
             CREATE TRIGGER trg_cash_book_entries_append_only
             BEFORE UPDATE OR DELETE ON cash_book_entries
@@ -79,8 +79,8 @@
         </rollback>
     </changeSet>
 
-    <!-- 442. Row Level Security wie in Changeset 165. -->
-    <changeSet id="442-cash-book-row-level-security" author="claude" dbms="postgresql">
+    <!-- 452. Row Level Security wie in Changeset 165. -->
+    <changeSet id="452-cash-book-row-level-security" author="claude" dbms="postgresql">
         <sql splitStatements="false">
             ALTER TABLE cash_book_entries ENABLE ROW LEVEL SECURITY;
             ALTER TABLE cash_book_entries FORCE ROW LEVEL SECURITY;

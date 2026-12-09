@@ -102,7 +102,7 @@ erDiagram
   - `round_id` (`UUID`, FK `rounds.id`, nullable) – Strich, der auf eine Runde ging; `member_id` ist dann der Geber
   - `beneficiary_id` (`UUID`, FK `users.id`, nullable) – wer bei einer Runde getrunken hat
   - `created_at` (`TIMESTAMPTZ`)
-- **`cash_book_entries`** (seit `040`): `id` (`UUID`, PK), `direction` (`VARCHAR(16)`, Check `deposit`/`withdrawal`), `amount` (`DECIMAL(10,2)`, Check > 0), `currency` (default `EUR`), `reason` (`VARCHAR(255)`), `reverses_entry_id` (FK auf sich selbst, Unique: Storno), `actor_id` (FK `users.id`), `idempotency_key` (Unique je Gruppe), `created_at`. Mit `stammtisch_id` und RLS, append-only per Trigger. Zu- und Abbuchungen des Vorstands auf den Kassenstand.
+- **`cash_book_entries`** (seit `041`): `id` (`UUID`, PK), `direction` (`VARCHAR(16)`, Check `deposit`/`withdrawal`), `amount` (`DECIMAL(10,2)`, Check > 0), `currency` (default `EUR`), `reason` (`VARCHAR(255)`), `reverses_entry_id` (FK auf sich selbst, Unique: Storno), `actor_id` (FK `users.id`), `idempotency_key` (Unique je Gruppe), `created_at`. Mit `stammtisch_id` und RLS, append-only per Trigger. Zu- und Abbuchungen des Vorstands auf den Kassenstand.
 - **`rounds`** (Runden am eigenen Handy, Migration 025):
   - `id` (`UUID`, PK), `event_id` (FK `events.id`), `sponsor_id` (FK `users.id`)
   - `kind` (`VARCHAR(16)`, Check: `round`, `evening`), `event_drink_id` (FK `event_drinks.id`, nullable = alle Getränke)

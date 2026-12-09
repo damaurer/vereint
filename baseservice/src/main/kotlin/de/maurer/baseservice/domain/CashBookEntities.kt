@@ -21,7 +21,7 @@ enum class CashBookDirection {
 
 /**
  * Zu- oder Abbuchung des Vorstands auf den Kassenstand der Gruppe (Tabelle
- * `cash_book_entries`, Migration `040-cash-book.xml`). Wie das Ledger
+ * `cash_book_entries`, Migration `041-cash-book.xml`). Wie das Ledger
  * append-only: ein Fehler wird per Storno berichtigt, also eine Buchung in
  * Gegenrichtung mit Verweis [reversesEntry]. [amount] ist immer positiv.
  */
