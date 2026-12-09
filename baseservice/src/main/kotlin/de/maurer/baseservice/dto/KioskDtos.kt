@@ -29,7 +29,17 @@ data class KioskSessionDto(
     val active: Boolean,
     /** `pin` (am Gerät entsperrt) oder `remote` (von Vorstand/Administration beendet). */
     val endReason: String?,
-    val lockedUntil: Instant?
+    val lockedUntil: Instant?,
+    /** Event, auf dem das Gerät bleibt; `null`, solange keins gewählt ist oder es nicht mehr aktiv ist. */
+    val eventId: String? = null,
+    val eventTitle: String? = null
+)
+
+/** Wahl des Events, auf dem das Gerät im Kiosk-Modus bleibt. */
+data class KioskEventRequest(
+    @field:NotBlank(message = "eventId {validation.notBlank}")
+    @field:Size(max = 64, message = "eventId {validation.size.max}")
+    val eventId: String? = null
 )
 
 /**

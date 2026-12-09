@@ -51,6 +51,13 @@ class KioskSessionEntity(
     @Column(name = "end_reason", length = 16)
     var endReason: String? = null,
 
+    /**
+     * Event, auf dem das Gerät im Kiosk-Modus bleibt. Solange es aktiv ist,
+     * lässt sich am Gerät kein anderes wählen; danach ist das Gerät wieder frei.
+     */
+    @Column(name = "event_id")
+    var eventId: UUID? = null,
+
     @Version
     @Column(name = "version", nullable = false)
     var version: Long = 0
