@@ -11,6 +11,7 @@ import { AsyncState } from '../member/async-state';
 import { AvatarBadgeComponent } from '../ui';
 import { StateComponent } from '../ui/state.component';
 import { PersonalApiService } from './personal-api.service';
+import { ToastService } from '../ui/toast.service';
 
 interface FriendsPage {
   overview: FriendsOverview;
@@ -333,6 +334,7 @@ interface FriendsPage {
 })
 export class FriendsComponent implements OnInit, OnDestroy {
   private readonly api = inject(PersonalApiService);
+  private readonly toast = inject(ToastService);
   private readonly chat = inject(ChatApiService);
   private readonly router = inject(Router);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
@@ -413,6 +415,7 @@ export class FriendsComponent implements OnInit, OnDestroy {
       },
       error: (error: unknown) => {
         this.busy.set(null);
+        this.toast.failed(error, 'toast.actionFailed');
         this.actionError.set(describeApiError(error));
       },
     });

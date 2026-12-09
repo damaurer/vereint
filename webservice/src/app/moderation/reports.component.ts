@@ -15,6 +15,7 @@ import { TranslatePipe } from '../i18n';
 import { formatDateTime } from '../member/member-format';
 import { StateComponent } from '../ui/state.component';
 import { ModerationApiService } from './moderation-api.service';
+import { ToastService } from '../ui/toast.service';
 
 /** `group`: Meldungen der gewählten Gruppe; `platform`: Meldungen zu Direktnachrichten. */
 export type ReportScope = 'group' | 'platform';
@@ -186,6 +187,7 @@ export type ReportScope = 'group' | 'platform';
 })
 export class ReportsComponent implements OnInit {
   private readonly api = inject(ModerationApiService);
+  private readonly toast = inject(ToastService);
   private readonly platformId = inject(PLATFORM_ID);
   protected readonly scope: ReportScope =
     (inject(ActivatedRoute).snapshot.data['scope'] as ReportScope | undefined) ?? 'group';
@@ -218,10 +220,12 @@ export class ReportsComponent implements OnInit {
     request.subscribe({
       next: () => {
         this.busy.set(null);
+        this.toast.saved();
         this.load();
       },
       error: (error: unknown) => {
         this.busy.set(null);
+        this.toast.failed(error);
         this.error.set(describeApiError(error));
       },
     });

@@ -12,6 +12,9 @@ export interface KioskSession {
   /** `pin` (am Gerät entsperrt) oder `remote` (von Vorstand/Administration beendet). */
   endReason: 'pin' | 'remote' | null;
   lockedUntil: string | null;
+  /** Event, auf dem das Gerät bleibt, solange es aktiv ist; sonst `null`. */
+  eventId?: string | null;
+  eventTitle?: string | null;
 }
 
 /** Ergebnis einer PIN-Prüfung am Gerät. */
@@ -44,6 +47,14 @@ export class KioskApiService {
 
   state(id: string): Observable<KioskSession> {
     return this.api.get<KioskSession>(this.path(id));
+  }
+
+  /**
+   * Legt das Gerät auf ein aktives Event fest. Ist es schon auf ein anderes,
+   * noch aktives Event festgelegt, antwortet der Server mit `409`.
+   */
+  selectEvent(id: string, eventId: string): Observable<KioskSession> {
+    return this.api.put<KioskSession>(`${this.path(id)}/event`, { eventId });
   }
 
   unlock(id: string, pin: string): Observable<KioskUnlockResult> {

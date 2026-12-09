@@ -68,6 +68,25 @@ class AuditService(
     }
 
     /**
+     * Protokolliert eine Zu-/Abbuchung oder ein Storno im Kassenbuch des Vorstands.
+     * Zielart ist wie bei Guthabenbuchungen „Ledger“, damit Kassenwart und Vorsitz
+     * sie im Bereich Finanzen des Audit-Logs sehen.
+     */
+    fun recordCashBookEntry(actor: UserEntity?, action: String, cashBookEntryId: UUID, details: String) {
+        auditLogRepository.save(
+            AuditLogEntity(
+                id = UUID.randomUUID(),
+                actor = actor,
+                action = action,
+                targetEntity = TARGET_LEDGER,
+                targetId = cashBookEntryId.toString(),
+                details = details
+            )
+        )
+        log.info("audit action={} actor={} target={} {}", action, actor?.id, cashBookEntryId, details)
+    }
+
+    /**
      * Protokolliert den Versand einer Benachrichtigung an ein Mitglied (TICKET-020)
      * mit Akteur, Ziel-Benachrichtigung und einer nachvollziehbaren Kurzbeschreibung.
      */
@@ -177,6 +196,21 @@ class AuditService(
         log.info("audit action={} actor={} target={} {}", action, actor?.id, targetId, details)
     }
 
+    /** Protokolliert, wenn ein Event vor seinem Beginn endgültig gelöscht wird. */
+    fun recordEventDeleted(actor: UserEntity?, eventId: UUID, details: String) {
+        auditLogRepository.save(
+            AuditLogEntity(
+                id = UUID.randomUUID(),
+                actor = actor,
+                action = ACTION_EVENT_DELETED,
+                targetEntity = TARGET_EVENT,
+                targetId = eventId.toString(),
+                details = details
+            )
+        )
+        log.info("audit action={} actor={} target={} {}", ACTION_EVENT_DELETED, actor?.id, eventId, details)
+    }
+
     private fun render(value: Any?): String = when (value) {
         null -> "-"
         is Collection<*> -> value.map { it.toString() }.sorted().joinToString(",")
@@ -205,6 +239,8 @@ class AuditService(
         const val TARGET_MOMENT = "Moment"
         const val TARGET_KIOSK = "Kiosk"
         const val TARGET_DRINK = "Drink"
+        const val TARGET_EVENT = "Event"
+        const val ACTION_EVENT_DELETED = "EVENT_DELETED"
         const val ACTION_DRINK_STOCK_SET = "DRINK_STOCK_SET"
         const val TARGET_MOMENT_CONFIG = "MomentConfig"
         const val ACTION_MOMENT_TYPE_SAVED = "MOMENT_TYPE_SAVED"
@@ -213,6 +249,7 @@ class AuditService(
         const val ACTION_KIOSK_STARTED = "KIOSK_STARTED"
         const val ACTION_KIOSK_ENDED_REMOTELY = "KIOSK_ENDED_REMOTELY"
         const val ACTION_KIOSK_PIN_LOCKED = "KIOSK_PIN_LOCKED"
+        const val ACTION_KIOSK_EVENT_SELECTED = "KIOSK_EVENT_SELECTED"
         const val ACTION_NOTIFICATION_SENT = "NOTIFICATION_SENT"
         const val ACTION_MOMENT_STARTED = "MOMENT_STARTED"
         const val ACTION_MOMENT_COMPLETED = "MOMENT_COMPLETED"
@@ -226,5 +263,7 @@ class AuditService(
         const val ACTION_LEDGER_PAYOUT = "LEDGER_PAYOUT"
         const val ACTION_LEDGER_CORRECTION = "LEDGER_CORRECTION"
         const val ACTION_LEDGER_PURCHASE = "LEDGER_PURCHASE"
+        const val ACTION_CASH_BOOKED = "CASH_BOOKED"
+        const val ACTION_CASH_REVERSED = "CASH_REVERSED"
     }
 }

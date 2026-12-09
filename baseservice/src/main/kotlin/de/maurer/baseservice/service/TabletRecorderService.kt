@@ -65,7 +65,8 @@ class TabletRecorderService(
     private val tallyCategoryRepository: TallyCategoryRepository,
     private val roundService: RoundService,
     private val drinkStock: DrinkStockService,
-    private val eventActivation: EventActivationService
+    private val eventActivation: EventActivationService,
+    private val kioskService: KioskService
 ) {
 
     @Transactional
@@ -199,10 +200,12 @@ class TabletRecorderService(
         eventId: UUID,
         request: TabletPurchaseRequest,
         idempotencyKey: String?,
-        principal: UserPrincipal
+        principal: UserPrincipal,
+        kioskSessionId: UUID? = null
     ): LedgerEntryDto {
         val actor = requireTabletRecorder(principal)
         val event = requireActiveEvent(eventId)
+        kioskService.requireSessionEvent(kioskSessionId, eventId)
 
         val memberId = Identifiers.parseUuid(request.memberId, "memberId")
         val buyer = requireEventMember(event, memberId)
@@ -282,10 +285,12 @@ class TabletRecorderService(
         eventId: UUID,
         entryId: UUID,
         idempotencyKey: String?,
-        principal: UserPrincipal
+        principal: UserPrincipal,
+        kioskSessionId: UUID? = null
     ): LedgerEntryDto {
         val actor = requireTabletRecorder(principal)
         requireActiveEvent(eventId)
+        kioskService.requireSessionEvent(kioskSessionId, eventId)
         return ledgerService.undoTabletPurchase(eventId, entryId, actor, idempotencyKey)
     }
 

@@ -224,6 +224,8 @@ data class EventDto(
     val myRsvp: String? = null,
     val rsvpCounts: RsvpCountsDto = RsvpCountsDto(),
     val canManage: Boolean = false,
+    /** Darf die Person das Event jetzt endgültig löschen (Admin, noch nicht begonnen, keine Buchungen)? */
+    val canDelete: Boolean = false,
     /** „Statistik für dieses Event“. */
     val statisticsEnabled: Boolean = true,
     /** Serie, falls das Event ein Termin einer Wiederholung ist. */
@@ -285,4 +287,9 @@ data class EventParticipantDto(
     val joinedAt: Instant,
     val rsvp: String = "invited",
     val rsvpAt: Instant? = null
+)
+
+/** Ergebnis von `DELETE /api/v1/events/{id}`: so viele Termine wurden gelöscht. */
+data class EventDeletionDto(
+    val deleted: Int
 )

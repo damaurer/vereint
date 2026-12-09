@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { describeApiError } from '../api/api-client.service';
 import { TranslatePipe, translate } from '../i18n';
 import { StatisticsDataService } from './statistics-data.service';
+import { ToastService } from '../ui/toast.service';
 
 /**
  * Schalter und Löschen der Statistik.
@@ -66,6 +67,7 @@ import { StatisticsDataService } from './statistics-data.service';
 export class StatisticsSettingsComponent implements OnInit {
   readonly scope = input<'mine' | 'group'>('mine');
   private readonly data = inject(StatisticsDataService);
+  private readonly toast = inject(ToastService);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   protected readonly enabled = signal(true);
   protected readonly loaded = signal(false);
@@ -93,9 +95,11 @@ export class StatisticsSettingsComponent implements OnInit {
         this.enabled.set(settings.enabled);
         this.busy.set(false);
         this.message.set(null);
+        this.toast.saved();
       },
       error: (error: unknown) => {
         this.busy.set(false);
+        this.toast.failed(error);
         this.message.set(describeApiError(error));
       },
     });

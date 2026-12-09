@@ -789,7 +789,7 @@ Mehr dazu im [Leitfaden Vorstand](03-vorstand.md#strich-kategorien).
 
 <img src="screens/kiosk-geraete.png" alt="Kiosk-Geräte" width="300" align="right">
 
-Alle Tablets, auf denen der Kiosk-Modus läuft, mit **Gerätename**, **Startzeit** und Stand **Kiosk aktiv**.
+Alle Tablets, auf denen der Kiosk-Modus läuft, mit **Gerätename**, **Startzeit**, dem festgelegten **Event** und Stand **Kiosk aktiv**.
 
 **Entsperren** beendet den Kiosk-Modus ohne PIN; das Gerät verlässt ihn innerhalb weniger Sekunden. Gedacht für den Fall, dass die PIN vergessen wurde.
 
@@ -841,7 +841,7 @@ Die Rundenübersicht ist **nur eine Anzeige**. Am Terminal wird keine Runde ausg
 
 <img src="screens/kiosk-starten.png" alt="Kiosk-Modus starten" width="720">
 
-Im Kiosk-Modus bleibt das Tablet auf der Strichliste: Menü, Mitteilungen und Abmelden sind ausgeblendet, auch nach Neuladen.
+Im Kiosk-Modus bleibt das Tablet auf der Strichliste: Menü, Mitteilungen und Abmelden sind ausgeblendet, auch nach Neuladen. Das gewählte Event bleibt fest, bis es abgeschlossen ist; statt der Event-Auswahl steht dann **Event: …**.
 
 - **Gerätename** (optional), damit der Vorstand das Gerät unter [Kiosk-Geräte](#kiosk-geräte) erkennt.
 - **PIN** aus 4 bis 8 Ziffern und **PIN wiederholen**. Stimmen beide nicht überein, erscheint ein Hinweis.

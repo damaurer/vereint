@@ -1,14 +1,18 @@
 package de.maurer.baseservice.service
 
+import de.maurer.baseservice.domain.EventStatus
 import de.maurer.baseservice.domain.KioskSessionEntity
 import de.maurer.baseservice.domain.UserEntity
 import de.maurer.baseservice.dto.KioskSessionDto
 import de.maurer.baseservice.dto.KioskUnlockResultDto
 import de.maurer.baseservice.error.AccessDeniedException
 import de.maurer.baseservice.error.ErrorCode
+import de.maurer.baseservice.error.EventNotActiveException
+import de.maurer.baseservice.error.KioskConflictException
 import de.maurer.baseservice.error.InvalidRequestException
 import de.maurer.baseservice.error.Msg
 import de.maurer.baseservice.error.ResourceNotFoundException
+import de.maurer.baseservice.repository.EventRepository
 import de.maurer.baseservice.repository.KioskSessionRepository
 import de.maurer.baseservice.security.Permission
 import de.maurer.baseservice.security.UserPrincipal
@@ -33,6 +37,12 @@ import java.util.UUID
  *   weitere Sperre dauert länger ([LOCKOUT_STEPS]).
  * - Vorstand und Administration sehen die laufenden Sitzungen und können jede
  *   jederzeit ohne PIN beenden; das Gerät erkennt das über [state].
+ * - Das Gerät bleibt auf dem Event, das es im Kiosk-Modus wählt ([selectEvent]).
+ *   Solange dieses Event aktiv ist, lässt sich weder ein anderes wählen noch
+ *   für ein anderes buchen ([requireSessionEvent]); erst wenn es abgeschlossen
+ *   oder abgesagt ist, ist das Gerät für das nächste aktive Event frei. Zum
+ *   früheren Wechsel wird der Kiosk-Modus mit der PIN verlassen oder aus der
+ *   Ferne beendet.
  *
  * Falsche Eingaben werden als Ergebnis und nicht als Ausnahme gemeldet, damit
  * der erhöhte Fehlerzähler mit der Transaktion gespeichert wird.
@@ -40,6 +50,7 @@ import java.util.UUID
 @Service
 class KioskService(
     private val kioskSessionRepository: KioskSessionRepository,
+    private val eventRepository: EventRepository,
     private val access: StammtischAccess,
     private val userService: UserService,
     private val auditService: AuditService,
@@ -131,6 +142,57 @@ class KioskService(
         return KioskUnlockResultDto(unlocked = false, remainingAttempts = 0, lockedUntil = session.lockedUntil)
     }
 
+    /**
+     * Legt das Gerät auf ein aktives Event fest. Ist es schon auf ein anderes,
+     * noch aktives Event festgelegt, lehnt der Server mit `409` ab.
+     */
+    @Transactional
+    fun selectEvent(id: UUID, eventId: UUID, principal: UserPrincipal): KioskSessionDto {
+        val access = requireKioskAccess(principal)
+        val session = kioskSessionRepository.findByIdForUpdate(id).orElseThrow { notFound(id) }
+        if (!session.active) {
+            throw KioskConflictException(Msg("error.kiosk.sessionEnded"), ErrorCode.KIOSK_SESSION_ENDED)
+        }
+        val event = eventRepository.findById(eventId).orElseThrow {
+            ResourceNotFoundException(Msg("error.event.notFound", eventId), ErrorCode.NOT_FOUND)
+        }
+        if (event.status != EventStatus.active) {
+            throw EventNotActiveException(Msg("error.tablet.eventNotActive"), ErrorCode.EVENT_NOT_ACTIVE)
+        }
+        if (session.eventId == eventId) return toDto(session)
+        lockedEventTitle(session, eventId)?.let { title ->
+            throw KioskConflictException(Msg("error.kiosk.eventLocked", title))
+        }
+        session.eventId = eventId
+        kioskSessionRepository.save(session)
+        auditService.recordKioskAction(access.user, AuditService.ACTION_KIOSK_EVENT_SELECTED, session.id, "eventId=$eventId")
+        log.info("kiosk session id={} bound to event={}", session.id, eventId)
+        return toDto(session)
+    }
+
+    /**
+     * Prüft eine Buchung am Terminal: Kommt sie von einem Gerät im Kiosk-Modus,
+     * muss sie das Event betreffen, auf dem das Gerät bleibt. Ohne Sitzung
+     * (Terminal ohne Kiosk-Modus) oder mit beendeter Sitzung gibt es nichts zu prüfen.
+     */
+    @Transactional(readOnly = true)
+    fun requireSessionEvent(sessionId: UUID?, eventId: UUID) {
+        if (sessionId == null) return
+        val session = kioskSessionRepository.findById(sessionId).orElse(null) ?: return
+        if (!session.active) return
+        lockedEventTitle(session, eventId)?.let { title ->
+            throw KioskConflictException(Msg("error.kiosk.eventLocked", title))
+        }
+    }
+
+    /** Titel des Events, auf dem die Sitzung bleibt, wenn es noch aktiv und nicht [requested] ist. */
+    private fun lockedEventTitle(session: KioskSessionEntity, requested: UUID): String? {
+        val current = session.eventId ?: return null
+        if (current == requested) return null
+        val event = eventRepository.findById(current).orElse(null) ?: return null
+        return if (event.status == EventStatus.active) event.title else null
+    }
+
     /** Laufende Sitzungen für die Geräteübersicht (nur Vorstand und Administration). */
     @Transactional(readOnly = true)
     fun listActive(principal: UserPrincipal): List<KioskSessionDto> {
@@ -182,15 +244,23 @@ class KioskService(
         return KioskAccess(user, manager)
     }
 
-    private fun toDto(session: KioskSessionEntity) = KioskSessionDto(
-        id = session.id.toString(),
-        label = session.label,
-        startedByName = session.startedBy?.displayName,
-        startedAt = session.startedAt,
-        active = session.active,
-        endReason = session.endReason,
-        lockedUntil = session.lockedUntil
-    )
+    private fun toDto(session: KioskSessionEntity): KioskSessionDto {
+        // Nur ein noch aktives Event hält das Gerät fest; danach ist es wieder frei.
+        val event = session.eventId
+            ?.let { eventRepository.findById(it).orElse(null) }
+            ?.takeIf { session.active && it.status == EventStatus.active }
+        return KioskSessionDto(
+            id = session.id.toString(),
+            label = session.label,
+            startedByName = session.startedBy?.displayName,
+            startedAt = session.startedAt,
+            active = session.active,
+            endReason = session.endReason,
+            lockedUntil = session.lockedUntil,
+            eventId = event?.id?.toString(),
+            eventTitle = event?.title
+        )
+    }
 
     companion object {
         const val MIN_PIN_LENGTH = 4

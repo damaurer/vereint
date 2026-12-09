@@ -24,6 +24,7 @@ import type {
   EventFood,
   Invite,
   SendMessagePayload,
+  SeriesScope,
   UpdateEventDrinkPayload,
   UpdateEventFoodPayload,
   UpdateEventPayload,
@@ -59,6 +60,14 @@ export class EventManageService {
   /** Aktualisiert Stammdaten und/oder Status (`PUT /events/{id}`). */
   updateEvent(eventId: string, payload: UpdateEventPayload): Observable<EventDetail> {
     return this.api.put<EventDetail>(this.eventPath(eventId), payload);
+  }
+
+  /**
+   * Löscht das Event endgültig (`DELETE /events/{id}`), nur vor Beginn und nur
+   * für Admins. Bei Serien gibt [scope] an, welche Termine wegfallen.
+   */
+  deleteEvent(eventId: string, scope: SeriesScope = 'this'): Observable<{ deleted: number }> {
+    return this.api.delete<{ deleted: number }>(`${this.eventPath(eventId)}?scope=${encodeURIComponent(scope)}`);
   }
 
   /** Übernimmt Getränke und Speisen in alle folgenden Termine der Serie. */

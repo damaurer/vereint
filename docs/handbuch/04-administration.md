@@ -81,6 +81,24 @@ Was dann passiert:
 
 Nicht möglich ist: dich selbst entfernen (dafür gibt es **Gruppe verlassen** in den Gruppeneinstellungen), die letzte Person mit Verwaltungsrechten entfernen und als Vorstand jemanden entfernen, der die Gruppe verwaltet (Admin). Den Grund nennt der Dialog.
 
+## Ein Event löschen
+
+Ein Event, das noch nicht begonnen hat, kannst du als Admin endgültig löschen, etwa wenn es aus Versehen oder doppelt angelegt wurde. Vorstand und Gastgeber können ein Event nur **absagen**.
+
+1. Das Event über **Verwalten** öffnen.
+2. Im Reiter **Stammdaten** ganz unten **Event löschen …** tippen.
+3. Bei einer Serie wählst du, ob **nur dieser Termin**, **dieser und alle folgenden Termine** oder **alle Termine** wegfallen, die noch nicht begonnen haben.
+4. **Endgültig löschen** tippen.
+
+Was dann passiert:
+
+- Das Event ist weg, samt Einladungen, Zu- und Absagen, Gast-Links, Getränke- und Speisenauswahl und Event-Chat. Rückgängig machen geht nicht.
+- Wer schon eingeladen war und nicht abgesagt hat, bekommt die Mitteilung „Abgesagt: …“. Alte Einladungen verschwinden aus den Mitteilungen.
+- Ein gelöschter Termin einer Serie kommt nicht wieder. Mit „dieser und alle folgenden“ endet die Serie davor; vergangene Termine und der Serienchat bleiben.
+- Im Audit-Protokoll steht „Event gelöscht“.
+
+Nicht möglich ist das, sobald das Event begonnen hat oder **Aktiv** ist (Vereint stellt es 30 Minuten vor Beginn von selbst auf Aktiv), wenn es abgeschlossen ist oder wenn es schon Buchungen, Runden oder Moments gibt. Dann bleibt nur **Abgesagt**. Der Knopf erscheint in diesen Fällen gar nicht.
+
 ## Gruppeneinstellungen
 
 <img src="bilder/a-gruppe.png" alt="Gruppeneinstellungen" width="720">

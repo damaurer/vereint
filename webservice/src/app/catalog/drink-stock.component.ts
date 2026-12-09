@@ -5,6 +5,7 @@ import { describeApiError } from '../api/api-client.service';
 import { StateComponent } from '../ui/state.component';
 import { TranslatePipe } from '../i18n';
 import { translate } from '../i18n/i18n.service';
+import { ToastService } from '../ui/toast.service';
 
 /**
  * Getränkebestand der Gruppe: Der Vorstand trägt ein, wie viele Flaschen eines
@@ -24,9 +25,6 @@ import { translate } from '../i18n/i18n.service';
 
         @if (error(); as err) {
           <p class="stock-error" role="alert">{{ err }}</p>
-        }
-        @if (info(); as msg) {
-          <p class="stock-ok" role="status">{{ msg }}</p>
         }
 
         @if (load.isLoading()) {
@@ -94,10 +92,6 @@ import { translate } from '../i18n/i18n.service';
         color: var(--color-danger);
         font-weight: 600;
       }
-      .stock-ok {
-        color: var(--color-success, var(--color-text));
-        font-weight: 600;
-      }
       .stock-search {
         margin-bottom: var(--space-2);
       }
@@ -153,11 +147,11 @@ import { translate } from '../i18n/i18n.service';
 })
 export class DrinkStockComponent implements OnInit, OnDestroy {
   private readonly api = inject(CatalogApiService);
+  private readonly toast = inject(ToastService);
 
   protected readonly load = new AsyncState<DrinkSummaryDto[]>();
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly info = signal<string | null>(null);
   protected readonly query = signal('');
 
   /** Freigegebene Getränke im Sortiment, alphabetisch. */
@@ -194,7 +188,6 @@ export class DrinkStockComponent implements OnInit, OnDestroy {
     }
     const quantity = Number(value);
     if (!Number.isInteger(quantity) || quantity < 0) {
-      this.info.set(null);
       this.error.set(translate('catalog.stock.invalid'));
       return;
     }
@@ -204,15 +197,15 @@ export class DrinkStockComponent implements OnInit, OnDestroy {
   protected apply(drink: DrinkSummaryDto, quantity: number | null): void {
     this.busy.set(true);
     this.error.set(null);
-    this.info.set(null);
     this.api.setStock(drink.id, quantity).subscribe({
       next: () => {
         this.busy.set(false);
-        this.info.set(translate('catalog.stock.saved', { name: drink.name }));
+        this.toast.saved('catalog.stock.saved', { name: drink.name });
         this.reload();
       },
       error: (err: unknown) => {
         this.busy.set(false);
+        this.toast.failed(err);
         this.error.set(describeApiError(err));
       },
     });

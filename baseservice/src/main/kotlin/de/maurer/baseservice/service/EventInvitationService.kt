@@ -74,6 +74,21 @@ class EventInvitationService(
     /** Teilt Zugesagten und Unentschlossenen mit, dass das Event abgesagt wurde. */
     @Transactional
     fun notifyCancelled(event: EventEntity) {
+        sendCancelled(event, link(event))
+    }
+
+    /**
+     * Wie [notifyCancelled], für ein Event, das gleich endgültig gelöscht wird:
+     * die Mitteilung zeigt auf nichts mehr. Schon abgesagte Events melden sich
+     * nicht ein zweites Mal.
+     */
+    @Transactional
+    fun notifyDeleted(event: EventEntity) {
+        if (event.status == EventStatus.cancelled) return
+        sendCancelled(event, null)
+    }
+
+    private fun sendCancelled(event: EventEntity, link: String?) {
         val recipients = eventParticipantRepository.findByEventId(event.id)
             .filter { it.invitationSentAt != null && it.rsvp != RsvpStatus.declined }
             .mapNotNull { it.user }
@@ -84,7 +99,7 @@ class EventInvitationService(
             text(Msg("notification.event.cancelled.title", event.title)),
             text(Msg("notification.event.cancelled.body", event.title, formatStart(event))),
             TYPE_CANCELLED,
-            link(event)
+            link
         )
     }
 

@@ -135,7 +135,8 @@ class TabletRecorderServiceTest {
             tallyCategoryRepository,
             roundService,
             org.mockito.Mockito.mock(de.maurer.baseservice.service.DrinkStockService::class.java),
-            org.mockito.Mockito.mock(de.maurer.baseservice.service.EventActivationService::class.java)
+            org.mockito.Mockito.mock(de.maurer.baseservice.service.EventActivationService::class.java),
+            org.mockito.Mockito.mock(de.maurer.baseservice.service.KioskService::class.java)
         )
     }
 

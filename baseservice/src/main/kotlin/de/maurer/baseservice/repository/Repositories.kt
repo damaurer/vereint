@@ -356,6 +356,22 @@ interface LedgerEntryRepository : org.springframework.data.repository.Repository
     @EntityGraph(attributePaths = ["event", "member", "drink", "actor"])
     fun findByEventIdAndMemberIdOrderByCreatedAtAsc(eventId: UUID, memberId: UUID): List<LedgerEntryEntity>
 
+    /**
+     * Summen aller Buchungen der Gruppe je Buchungsart und Modus, bei
+     * Gegenbuchungen zusätzlich je Art und Modus der Ursprungsbuchung
+     * (Kassenstand, siehe CashBookService).
+     */
+    @Query(
+        """
+        select l.entryType as entryType, l.accountingMode as accountingMode,
+               r.entryType as reversedType, r.accountingMode as reversedMode,
+               sum(l.amount) as total
+        from LedgerEntryEntity l left join l.reversesEntry r
+        group by l.entryType, l.accountingMode, r.entryType, r.accountingMode
+        """
+    )
+    fun sumByType(): List<LedgerTypeTotal>
+
     /** Anzahl der Buchungen je Event, ohne die Buchungen selbst zu laden (Kasse). */
     @Query(
         """
@@ -621,6 +637,11 @@ interface ChatReactionRepository : JpaRepository<ChatReactionEntity, UUID> {
 interface NotificationRepository : JpaRepository<NotificationEntity, UUID> {
     fun findByUserIdOrderByCreatedAtDesc(userId: UUID): List<NotificationEntity>
     fun findByUserIdAndReadFalse(userId: UUID): List<NotificationEntity>
+
+    /** Mitteilungen, die auf [link] oder eine Unterseite davon zeigen (etwa ein gelöschtes Event). */
+    @Modifying
+    @Query("delete from NotificationEntity n where n.link = :link or n.link like :prefix")
+    fun deleteByLinkOrPrefix(@Param("link") link: String, @Param("prefix") prefix: String): Int
 }
 
 @Repository
@@ -900,6 +921,11 @@ interface DirectReactionRepository : JpaRepository<DirectReactionEntity, UUID> {
 @Repository
 interface StatisticRecordRepository : JpaRepository<StatisticRecordEntity, UUID> {
 
+    /** Einträge eines Events, das endgültig gelöscht wird. */
+    @Modifying
+    @Query("delete from StatisticRecordEntity r where r.eventId = :eventId")
+    fun deleteByEventId(@Param("eventId") eventId: UUID): Int
+
     /** Zeilen: feature, kind, variant, Anzahl Einträge, Summe quantity. */
     @Query(
         "select r.feature, r.kind, r.variant, count(r), sum(r.quantity) from StatisticRecordEntity r " +
@@ -1057,4 +1083,24 @@ interface DirectReportRepository : JpaRepository<DirectReportEntity, UUID> {
     fun findAllByOrderByCreatedAtDesc(): List<DirectReportEntity>
     fun existsByReporterIdAndTargetIdAndStatus(reporterId: UUID, targetId: UUID, status: ReportStatus): Boolean
     fun findByTargetIdAndStatus(targetId: UUID, status: ReportStatus): List<DirectReportEntity>
+}
+
+/** Summe der Ledger-Buchungen einer Art (Projektion für den Kassenstand). */
+interface LedgerTypeTotal {
+    val entryType: LedgerEntryType
+    val accountingMode: AccountingMode
+    val reversedType: LedgerEntryType?
+    val reversedMode: AccountingMode?
+    val total: java.math.BigDecimal
+}
+
+interface CashBookEntryRepository : org.springframework.data.repository.Repository<CashBookEntryEntity, UUID> {
+    fun save(entry: CashBookEntryEntity): CashBookEntryEntity
+    fun findById(id: UUID): Optional<CashBookEntryEntity>
+    fun findByIdempotencyKey(idempotencyKey: String): Optional<CashBookEntryEntity>
+    fun existsByReversesEntryId(reversesEntryId: UUID): Boolean
+
+    /** Kassenbuch der Gruppe, neueste Buchung zuerst. */
+    @EntityGraph(attributePaths = ["actor", "reversesEntry"])
+    fun findAllByOrderByCreatedAtDesc(): List<CashBookEntryEntity>
 }

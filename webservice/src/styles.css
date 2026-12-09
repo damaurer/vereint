@@ -1627,6 +1627,105 @@ a:focus-visible {
   }
 }
 
+/* --- Rückmeldung nach dem Speichern (Toast) --- */
+.ui-toasts {
+  position: fixed;
+  right: var(--space-4);
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  width: min(calc(100vw - 2 * var(--space-4)), 26rem);
+  pointer-events: none;
+}
+
+.ui-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  border-left-width: 4px;
+  background-color: var(--color-surface-raised);
+  color: var(--color-text);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.15), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  pointer-events: auto;
+  animation: ui-toast-in 160ms ease-out;
+}
+
+.ui-toast-success {
+  border-left-color: var(--color-success);
+}
+
+.ui-toast-success .ui-toast-icon {
+  color: var(--color-success);
+}
+
+.ui-toast-error {
+  border-left-color: var(--color-danger);
+}
+
+.ui-toast-error .ui-toast-icon {
+  color: var(--color-danger);
+}
+
+.ui-toast-icon {
+  flex: none;
+  margin-top: 1px;
+}
+
+.ui-toast-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ui-toast-close {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  margin: calc(-1 * var(--space-1));
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.ui-toast-close:hover {
+  background-color: var(--color-surface-hover);
+}
+
+@keyframes ui-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-toast {
+    animation: none;
+  }
+}
+
+/* Mobil: mittig und oberhalb der festen Navigationsleiste. */
+@media (max-width: 640px) {
+  .ui-toasts {
+    left: var(--space-3);
+    right: var(--space-3);
+    width: auto;
+    align-items: stretch;
+    bottom: calc(var(--shell-bottom-height) + env(safe-area-inset-bottom) + var(--space-2));
+  }
+}
+
 /* --- Overlay / Modal / Bottom-Sheet --- */
 .ui-overlay {
   position: fixed;

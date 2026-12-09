@@ -2,11 +2,11 @@ import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular
 import { IconComponent } from '../ui/icon.component';
 import { forkJoin } from 'rxjs';
 import { AsyncState } from '../member/async-state';
-import { describeApiError } from '../api/api-client.service';
+import { ApiError, describeApiError } from '../api/api-client.service';
 import { eventStatusLabel, formatMoney } from '../member/member-format';
 import { newIdempotencyKey, RetryableIdempotencyKey } from '../api/idempotency';
 import { TabletApiService } from './tablet-api.service';
-import type { KioskSession } from '../kiosk/kiosk-api.service';
+import { KioskApiService, type KioskSession } from '../kiosk/kiosk-api.service';
 import { KioskStartDialogComponent } from '../kiosk/kiosk-start-dialog.component';
 import { KioskModeService } from '../kiosk/kiosk-mode.service';
 import { TallyGridComponent, type TallyCell } from './tally-grid.component';
@@ -133,6 +133,15 @@ interface PickerState {
             (retry)="reload()"
           />
         } @else if (events.data(); as list) {
+          @if (lockedEvent(); as locked) {
+            <div class="kiosk-event-lock" role="status">
+              <vereint-icon name="lock" />
+              <div>
+                <p class="kiosk-event-lock-title">{{ 'tablet.kiosk.lockedTitle' | t: { title: locked.title } }}</p>
+                <p class="member-hint">{{ 'tablet.kiosk.lockedHint' | t }}</p>
+              </div>
+            </div>
+          } @else {
           <h2 class="member-subtitle">{{ 'tablet.events.heading' | t: { count: list.length } }}</h2>
           @if (list.length === 0) {
             <vereint-state
@@ -160,6 +169,10 @@ interface PickerState {
                 </li>
               }
             </ul>
+            @if (standalone()) {
+              <p class="member-hint">{{ 'tablet.kiosk.chooseHint' | t }}</p>
+            }
+          }
           }
         }
 
@@ -275,6 +288,22 @@ interface PickerState {
   `,
   styles: [
     `
+      .kiosk-event-lock {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        margin: 1rem 0;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--color-border, #cbd5e1);
+        border-radius: 0.75rem;
+        background: var(--color-surface-muted, var(--color-surface, #f8fafc));
+      }
+      .kiosk-event-lock p {
+        margin: 0;
+      }
+      .kiosk-event-lock-title {
+        font-weight: 600;
+      }
       .board-row {
         display: flex;
         flex-wrap: wrap;
@@ -472,6 +501,9 @@ interface PickerState {
 export class TabletComponent implements OnInit, OnDestroy {
   private readonly api = inject(TabletApiService);
   private readonly kiosk = inject(KioskModeService);
+  private readonly kioskApi = inject(KioskApiService);
+  /** Event, für das gerade die Festlegung am Server läuft (gegen doppelte Anfragen aus dem Timer). */
+  private bindingEventId: string | null = null;
 
   protected readonly events = new AsyncState<TabletEvent[]>();
   protected readonly context = new AsyncState<EventContext>();
@@ -486,6 +518,18 @@ export class TabletComponent implements OnInit, OnDestroy {
   /** Kiosk-Modus dieses Geräts; bleibt über Neuladen und Neustart erhalten. */
   protected readonly standalone = this.kiosk.active;
   protected readonly kioskStartOpen = signal(false);
+
+  /**
+   * Event, auf dem das Gerät im Kiosk-Modus bleibt. Solange es unter den aktiven
+   * Events steht, zeigt das Terminal keine Auswahl; ist es vorbei, ist das Gerät
+   * wieder frei.
+   */
+  protected readonly lockedEvent = computed<TabletEvent | null>(() => {
+    if (!this.kiosk.active()) return null;
+    const id = this.kiosk.eventId();
+    if (!id) return null;
+    return this.events.data()?.find((event) => event.id === id) ?? null;
+  });
   protected readonly picker = signal<PickerState | null>(null);
 
   /** Auf wessen Kosten je Mitglied getrunken wird; ohne Eintrag die eigene Rechnung. */
@@ -535,16 +579,86 @@ export class TabletComponent implements OnInit, OnDestroy {
   }
 
   protected reload(): void {
-    this.events.run(this.api.listEvents(), (list) => {
-      // Im Kiosk-Modus nach dem Neuöffnen beim zuletzt gewählten Event weitermachen.
-      const remembered = this.kiosk.active() ? this.kiosk.eventId() : null;
-      if (remembered && !this.selectedEventId() && list.some((event) => event.id === remembered)) {
-        this.selectEvent(remembered);
-      }
+    this.events.run(this.api.listEvents(), (list) => this.syncKioskEvent(list));
+  }
+
+  /**
+   * Wählt ein Event. Im Kiosk-Modus legt der Server das Gerät dabei auf dieses
+   * Event fest; solange es aktiv ist, lässt sich kein anderes wählen.
+   */
+  protected selectEvent(eventId: string): void {
+    const sessionId = this.kiosk.active() ? this.kiosk.sessionId() : null;
+    if (!sessionId) {
+      this.openEvent(eventId);
+      return;
+    }
+    const locked = this.lockedEvent();
+    if (locked && locked.id !== eventId) {
+      this.actionError.set(translate('tablet.kiosk.lockedError', { title: locked.title }));
+      return;
+    }
+    this.bindKioskEvent(sessionId, eventId, () => {
+      if (this.selectedEventId() !== eventId) this.openEvent(eventId);
     });
   }
 
-  protected selectEvent(eventId: string): void {
+  /**
+   * Hält das Terminal im Kiosk-Modus auf seinem Event: Nach dem Neuöffnen geht
+   * es dort weiter. Ist das Event nicht mehr aktiv, ist das Gerät wieder frei;
+   * gibt es dann genau ein aktives Event, übernimmt das Terminal es von selbst.
+   */
+  private syncKioskEvent(list: TabletEvent[]): void {
+    if (!this.kiosk.active()) return;
+    const locked = this.kiosk.eventId();
+    if (locked && list.some((event) => event.id === locked)) {
+      if (this.selectedEventId() !== locked) this.selectEvent(locked);
+      return;
+    }
+    if (locked) this.kiosk.rememberEvent(null);
+    const selected = this.selectedEventId();
+    if (selected && !list.some((event) => event.id === selected)) this.clearEvent();
+    if (!this.selectedEventId() && list.length === 1) this.selectEvent(list[0].id);
+  }
+
+  private bindKioskEvent(sessionId: string, eventId: string, done: () => void): void {
+    if (this.bindingEventId === eventId) return;
+    this.bindingEventId = eventId;
+    this.kioskApi.selectEvent(sessionId, eventId).subscribe({
+      next: (session) => {
+        this.bindingEventId = null;
+        if (this.kiosk.sessionId() !== sessionId) return;
+        this.kiosk.rememberEvent(session.eventId ?? eventId);
+        done();
+      },
+      error: (err: unknown) => {
+        this.bindingEventId = null;
+        this.actionError.set(describeApiError(err));
+        // Ein anderes Event hält das Gerät schon (etwa nach Neustart): dieses übernehmen.
+        if (err instanceof ApiError && err.status === 409) {
+          this.kioskApi.state(sessionId).subscribe({
+            next: (session) => {
+              if (session.active && session.eventId && this.kiosk.sessionId() === sessionId) {
+                this.kiosk.rememberEvent(session.eventId);
+                if (this.selectedEventId() !== session.eventId) this.openEvent(session.eventId);
+              }
+            },
+            error: () => undefined,
+          });
+        }
+      },
+    });
+  }
+
+  private clearEvent(): void {
+    this.selectedEventId.set(null);
+    this.roundsOpen.set(false);
+    this.picker.set(null);
+    this.board.set(null);
+    this.booked.set([]);
+    this.lastBooking.set(null);
+  }
+
+  private openEvent(eventId: string): void {
     this.selectedEventId.set(eventId);
     this.kiosk.rememberEvent(eventId);
     this.roundsOpen.set(false);
@@ -581,7 +695,14 @@ export class TabletComponent implements OnInit, OnDestroy {
 
   protected onKioskStarted(session: KioskSession): void {
     this.kioskStartOpen.set(false);
-    this.kiosk.activate(session.id, this.selectedEventId());
+    this.kiosk.activate(session.id, null);
+    // Das schon gewählte Event wird das Event des Geräts; ohne Wahl gilt die Regel aus syncKioskEvent.
+    const selected = this.selectedEventId();
+    if (selected) {
+      this.bindKioskEvent(session.id, selected, () => undefined);
+    } else {
+      this.syncKioskEvent(this.events.data() ?? []);
+    }
   }
 
   /** Getränke ohne Kategorie und Speisen: Spalte „Sonstiges“. */
@@ -779,7 +900,10 @@ export class TabletComponent implements OnInit, OnDestroy {
   private refreshEvents(): void {
     if (!this.events.isSuccess()) return;
     this.api.listEvents().subscribe({
-      next: (list) => this.events.data.set(list),
+      next: (list) => {
+        this.events.data.set(list);
+        this.syncKioskEvent(list);
+      },
       error: () => undefined,
     });
   }

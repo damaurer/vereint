@@ -17,6 +17,8 @@ export function auditTargetLabel(targetEntity: string): string {
       return translate('board.auditTarget.user');
     case 'Kiosk':
       return translate('board.auditTarget.kiosk');
+    case 'Event':
+      return translate('board.auditTarget.event');
     default:
       return targetEntity;
   }

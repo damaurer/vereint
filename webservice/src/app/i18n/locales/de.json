@@ -10,6 +10,14 @@
     "yesterday": "Gestern",
     "today": "Heute"
   },
+  "toast": {
+    "saved": "Gespeichert",
+    "deleted": "Gelöscht",
+    "failed": "Speichern fehlgeschlagen",
+    "deleteFailed": "Löschen fehlgeschlagen",
+    "actionFailed": "Aktion fehlgeschlagen",
+    "rsvpSaved": "Antwort gespeichert"
+  },
   "errors": {
     "api": {
       "network": "Vereint ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal.",
@@ -1337,7 +1345,13 @@
       "kioskActive": "Kiosk-Modus aktiv",
       "startKiosk": "Kiosk-Modus starten",
       "leaveKiosk": "Kiosk-Modus verlassen",
-      "startHint": "Im Kiosk-Modus bleibt dieses Gerät auf dem Thekenterminal, auch nach Schließen und Neuöffnen. Beim Start vergibst du eine PIN; nur mit ihr lässt sich der Modus hier wieder verlassen. Vorstand und Administration können das Gerät jederzeit aus der Ferne entsperren."
+      "startHint": "Im Kiosk-Modus bleibt dieses Gerät auf dem Thekenterminal, auch nach Schließen und Neuöffnen. Beim Start vergibst du eine PIN; nur mit ihr lässt sich der Modus hier wieder verlassen. Vorstand und Administration können das Gerät jederzeit aus der Ferne entsperren. Das gewählte Event bleibt im Kiosk-Modus fest, bis es abgeschlossen ist."
+    },
+    "kiosk": {
+      "lockedTitle": "Event: {title}",
+      "lockedHint": "Im Kiosk-Modus bleibt das Terminal auf diesem Event, bis es abgeschlossen ist. Für ein anderes Event den Kiosk-Modus mit der PIN verlassen.",
+      "lockedError": "Das Terminal ist im Kiosk-Modus auf „{title}“ festgelegt. Für ein anderes Event den Kiosk-Modus mit der PIN verlassen.",
+      "chooseHint": "Das gewählte Event bleibt im Kiosk-Modus fest, bis es abgeschlossen ist."
     },
     "header": {
       "eyebrow": "Theke",
@@ -1538,7 +1552,8 @@
       "ledger": "Finanzen",
       "notification": "Kommunikation",
       "user": "Benutzer",
-      "kiosk": "Thekenterminal"
+      "kiosk": "Thekenterminal",
+      "event": "Event"
     },
     "auditAction": {
       "NOTIFICATION_SENT": "Mitteilung gesendet",
@@ -1554,12 +1569,16 @@
       "MOMENT_STARTED": "Moment gestartet",
       "MOMENT_COMPLETED": "Moment beendet",
       "KIOSK_PIN_LOCKED": "Kiosk-PIN nach Fehlversuchen gesperrt",
+      "KIOSK_EVENT_SELECTED": "Kiosk-Gerät auf ein Event festgelegt",
       "KIOSK_STARTED": "Kiosk-Modus gestartet",
       "KIOSK_ENDED_REMOTELY": "Kiosk-Gerät aus der Ferne entsperrt",
       "MOMENT_TYPE_SAVED": "Moment-Typ gespeichert",
       "MOMENT_REACTION_SAVED": "Moment-Reaktion gespeichert",
       "MOMENT_MEDIA_REMOVED": "Moment-Bild/Video entfernt",
-      "MEMBER_REMOVED": "Aus der Gruppe entfernt"
+      "MEMBER_REMOVED": "Aus der Gruppe entfernt",
+      "CASH_BOOKED": "Kassenbuchung",
+      "CASH_REVERSED": "Kassenbuchung storniert",
+      "EVENT_DELETED": "Event gelöscht"
     },
     "auditDetail": {
       "amount": "Betrag",
@@ -1572,7 +1591,11 @@
       "boardRole": "Vorstandsrolle",
       "title": "Titel",
       "topic": "Thema",
-      "durationMinutes": "Dauer (Min.)"
+      "durationMinutes": "Dauer (Min.)",
+      "startsAt": "Beginn",
+      "status": "Status",
+      "participants": "Eingeladene",
+      "scope": "Termine"
     },
     "auditRecipient": "an {name}",
     "auditMember": "Betrifft {name}",
@@ -1741,6 +1764,42 @@
         "noEntry": "Noch keine Buchung",
         "id": "ID {id}",
         "statTotal": "Guthaben gesamt"
+      },
+      "cash": {
+        "title": "Kassenstand der Gruppe",
+        "loading": "Kassenstand wird berechnet.",
+        "balance": "Kassenstand",
+        "balanceHint": "Geld, das in der Kasse sein sollte",
+        "memberCredit": "Guthaben der Mitglieder",
+        "memberCreditHint": "gehört den Mitgliedern",
+        "profit": "Gewinn",
+        "profitHint": "Kassenstand minus Guthaben",
+        "breakdown": "So setzt sich der Kassenstand zusammen",
+        "memberDeposits": "Guthaben eingezahlt minus ausgezahlt",
+        "salesWithoutCredit": "Verkäufe ohne Guthaben",
+        "manualDeposits": "Zubuchungen des Vorstands",
+        "manualWithdrawals": "Abbuchungen des Vorstands",
+        "explanation": "Käufe mit Guthaben bewegen kein Bargeld, sie verringern nur das Guthaben der Mitglieder und erhöhen so den Gewinn. Getränkeeinkauf und andere Ausgaben bucht ihr hier ab, Spenden oder einen Anfangsbestand bucht ihr zu.",
+        "formTitle": "Geld zubuchen oder abbuchen",
+        "direction": "Richtung",
+        "deposit": "Zubuchen",
+        "withdrawal": "Abbuchen",
+        "reason": "Grund",
+        "reasonPlaceholder": "z. B. Getränkeeinkauf, Spende, Anfangsbestand",
+        "bookDeposit": "Zubuchen",
+        "bookWithdrawal": "Abbuchen",
+        "amountInvalid": "Bitte einen Betrag größer als 0 mit höchstens zwei Nachkommastellen eingeben.",
+        "depositDone": "Zubuchung gespeichert.",
+        "withdrawalDone": "Abbuchung gespeichert.",
+        "entriesHeading": "Kassenbuch ({count})",
+        "noEntries": "Noch keine Zu- oder Abbuchung.",
+        "reversed": "Storniert",
+        "reversal": "Storno",
+        "reverse": "Stornieren",
+        "reverseConfirm": "Wirklich stornieren",
+        "reverseAria": "Buchung „{reason}“ stornieren",
+        "reverseDone": "Buchung storniert.",
+        "showAll": "Alle {count} Buchungen anzeigen"
       }
     },
     "kioskDevices": {
@@ -1749,6 +1808,7 @@
       "emptyTitle": "Kein Gerät im Kiosk-Modus",
       "emptyMessage": "Sobald ein Thekenterminal den Kiosk-Modus startet, erscheint es hier.",
       "since": "Gestartet von {name} am {date}",
+      "event": "Festgelegt auf: {title}",
       "lockedUntil": "PIN-Eingabe gesperrt bis {date}",
       "unlock": "Entsperren",
       "unlocked": "{label} ist entsperrt."
@@ -1876,6 +1936,21 @@
         "drinks": "Getränke & Speisen",
         "guests": "Gäste",
         "chat": "Chat"
+      },
+      "delete": {
+        "title": "Event löschen",
+        "hint": "Solange das Event noch nicht begonnen hat, kann die Administration es endgültig löschen. Danach ist es samt Einladungen, Zusagen und Event-Chat weg. Wer es nur absagen möchte, stellt oben den Status auf „Abgesagt“.",
+        "button": "Event löschen …",
+        "confirmTitle": "Event endgültig löschen?",
+        "confirmText": "„{title}“ wird mit allen Einladungen, Zu- und Absagen, Gästelinks, der Getränke- und Speisenauswahl und dem Event-Chat gelöscht. Das lässt sich nicht rückgängig machen.",
+        "scopeQuestion": "Welche Termine sollen gelöscht werden?",
+        "scope": {
+          "this": "Nur dieser Termin fällt weg, die anderen bleiben.",
+          "following": "Dieser und alle späteren Termine fallen weg; die Serie endet davor.",
+          "all": "Alle Termine, die noch nicht begonnen haben, fallen weg. Vergangene bleiben stehen."
+        },
+        "notifyHint": "Wer schon eingeladen wurde und nicht abgesagt hat, bekommt eine Mitteilung, dass das Event nicht stattfindet.",
+        "confirm": "Endgültig löschen"
       }
     },
     "picker": {

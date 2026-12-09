@@ -42,7 +42,8 @@ class EventService(
     private val userService: UserService,
     private val eventInvitationService: EventInvitationService,
     private val statisticsRecorder: StatisticsRecorder,
-    private val chatRsvpNotes: ChatRsvpNotes
+    private val chatRsvpNotes: ChatRsvpNotes,
+    private val eventDeletionRules: EventDeletionRules
 ) {
 
     fun createEvent(request: CreateEventRequest, principal: UserPrincipal): EventDto {
@@ -377,6 +378,7 @@ class EventService(
                 declined = counts[RsvpStatus.declined] ?: 0
             ),
             canManage = canManageEvent(caller, principal, event),
+            canDelete = eventDeletionRules.canDelete(event, principal, caller),
             statisticsEnabled = event.statisticsEnabled,
             series = event.series?.let { series ->
                 val now = Instant.now()

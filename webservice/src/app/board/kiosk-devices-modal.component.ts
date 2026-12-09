@@ -46,6 +46,11 @@ import { StateComponent } from '../ui/state.component';
                       | t: { name: session.startedByName ?? '', date: formatDateTime(session.startedAt) }
                   }}
                 </span>
+                @if (session.eventTitle) {
+                  <span class="member-list-meta">
+                    {{ 'board.kioskDevices.event' | t: { title: session.eventTitle } }}
+                  </span>
+                }
                 @if (session.lockedUntil) {
                   <span class="member-list-meta">
                     {{ 'board.kioskDevices.lockedUntil' | t: { date: formatDateTime(session.lockedUntil) } }}
