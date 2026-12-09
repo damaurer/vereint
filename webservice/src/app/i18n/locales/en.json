@@ -10,6 +10,14 @@
     "yesterday": "Yesterday",
     "today": "Today"
   },
+  "toast": {
+    "saved": "Saved",
+    "deleted": "Deleted",
+    "failed": "Saving failed",
+    "deleteFailed": "Deleting failed",
+    "actionFailed": "Action failed",
+    "rsvpSaved": "Response saved"
+  },
   "errors": {
     "api": {
       "network": "Vereint cannot be reached right now. Please try again in a moment.",
@@ -1370,7 +1378,13 @@
       "kioskActive": "Kiosk mode active",
       "startKiosk": "Start kiosk mode",
       "leaveKiosk": "Leave kiosk mode",
-      "startHint": "In kiosk mode this device stays on the bar terminal, even after closing and reopening. You set a PIN when starting; only that PIN leaves the mode here. The board and administrators can unlock the device remotely at any time."
+      "startHint": "In kiosk mode this device stays on the bar terminal, even after closing and reopening. You set a PIN when starting; only that PIN leaves the mode here. The board and administrators can unlock the device remotely at any time. In kiosk mode the chosen event stays fixed until it is completed."
+    },
+    "kiosk": {
+      "lockedTitle": "Event: {title}",
+      "lockedHint": "In kiosk mode the terminal stays on this event until it is completed. To switch to another event, leave kiosk mode with the PIN.",
+      "lockedError": "The terminal is locked to \"{title}\" in kiosk mode. To switch to another event, leave kiosk mode with the PIN.",
+      "chooseHint": "In kiosk mode the chosen event stays fixed until it is completed."
     },
     "header": {
       "eyebrow": "Bar",
@@ -1588,6 +1602,7 @@
       "MOMENT_STARTED": "Moment started",
       "MOMENT_COMPLETED": "Moment ended",
       "KIOSK_PIN_LOCKED": "Kiosk PIN locked after failed attempts",
+      "KIOSK_EVENT_SELECTED": "Kiosk device locked to an event",
       "KIOSK_STARTED": "Kiosk mode started",
       "KIOSK_ENDED_REMOTELY": "Kiosk device unlocked remotely",
       "MOMENT_TYPE_SAVED": "Moment type saved",
@@ -1788,6 +1803,7 @@
       "emptyTitle": "No device in kiosk mode",
       "emptyMessage": "As soon as a bar terminal starts kiosk mode, it shows up here.",
       "since": "Started by {name} on {date}",
+      "event": "Locked to: {title}",
       "lockedUntil": "PIN entry locked until {date}",
       "unlock": "Unlock",
       "unlocked": "{label} is unlocked."

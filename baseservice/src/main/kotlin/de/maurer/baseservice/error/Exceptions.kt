@@ -258,3 +258,9 @@ class ConcurrentModificationException : ApiException {
     ) : super(errorCode, message, HttpStatus.CONFLICT)
 }
 
+
+/** Kiosk-Gerät ist auf ein anderes Event festgelegt oder die Sitzung ist schon beendet (`409`). */
+class KioskConflictException(
+    msg: Msg,
+    errorCode: String = ErrorCode.KIOSK_EVENT_LOCKED
+) : ApiException(errorCode, msg, HttpStatus.CONFLICT)

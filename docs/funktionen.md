@@ -58,6 +58,13 @@ Thekenterminals.
   angemeldet (spätestens nach einem Jahr ist ein neuer Login nötig). Abmelden
   im Profil beendet die Sitzung sofort.
 - Freiwillige Zwei-Faktor-Anmeldung mit einer Authenticator-App, im Profil unter *Sicherheit*.
+- Rückmeldung beim Speichern: Nach dem Speichern erscheint unten eine kurze
+  Meldung (Handy: über der Leiste), grün *Gespeichert* bzw. der passende Text
+  wie *Aufladung gebucht.*, rot *Speichern fehlgeschlagen* mit dem Grund. Erfolg
+  verschwindet nach wenigen Sekunden, Fehler bleiben länger stehen; beide lassen
+  sich mit *×* schließen. Gilt u. a. für Katalog, Bestand, Strichlisten-Kategorien,
+  Unterlisten, Kasse, Mitglieder- und Gruppenverwaltung, Rollen, Events,
+  Zusagen, Moment-Einstellungen, Meldungen und Statistik-Schalter.
 - Startdialog *Vereint einrichten* beim ersten Öffnen nach der Anmeldung, einmal
   pro Gerät (nicht im Kiosk-Modus): erklärt, dass Vereint auf den
   Home-Bildschirm gehört (nur dort Push auf iPhone/iPad), bietet *Installieren*
@@ -314,6 +321,15 @@ Thekenterminals.
   und lässt sich nur mit dieser PIN verlassen. Nach 5 Fehlversuchen ist die
   Eingabe zeitweise gesperrt. Vorstand und Administration entsperren jedes Gerät
   unter *Vorstand → Kiosk-Geräte* auch ohne PIN.
+- **Event im Kiosk-Modus festgelegt**: Das gewählte Event bleibt fest, solange es
+  aktiv ist. Das Terminal zeigt dann keine Event-Auswahl mehr, und der Server
+  lehnt die Wahl eines anderen Events sowie Striche und Rückgängig für ein
+  anderes Event ab (`409 kiosk_event_locked`, Header `X-Kiosk-Session`). Ist das
+  Event abgeschlossen oder abgesagt, ist das Gerät wieder frei; gibt es dann
+  genau ein aktives Event, übernimmt das Terminal es von selbst, sonst wird
+  gewählt. Früher wechseln geht nur über Verlassen mit PIN oder Entsperren unter
+  *Vorstand → Kiosk-Geräte*; dort steht auch, auf welches Event ein Gerät
+  festgelegt ist.
 - Striche des Terminals lassen sich 10 Minuten lang rückgängig machen.
 - Abendabschluss mit Bareinnahmen.
 - Details: [docs/domains/tablet-strichliste-recorder.md](domains/tablet-strichliste-recorder.md)

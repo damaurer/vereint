@@ -15,6 +15,7 @@ import { StatusBadgeComponent, type StatusTone } from '../ui';
 import { StateComponent } from '../ui/state.component';
 import { TranslatePipe } from '../i18n';
 import { translate } from '../i18n/i18n.service';
+import { ToastService } from '../ui/toast.service';
 
 @Component({
   selector: 'app-notifications',
@@ -318,6 +319,7 @@ import { translate } from '../i18n/i18n.service';
 })
 export class NotificationsComponent implements OnInit, OnDestroy {
   private readonly notificationsApi = inject(NotificationsApiService);
+  private readonly toast = inject(ToastService);
   private readonly live = inject(LiveUpdatesService);
   private readonly router = inject(Router);
   private liveSub?: Subscription;
@@ -448,10 +450,12 @@ export class NotificationsComponent implements OnInit, OnDestroy {
       next: () => {
         this.busy.set(false);
         this.answered.update((map) => ({ ...map, [eventId]: status }));
+        this.toast.saved('toast.rsvpSaved');
         if (!item.read) this.markAsRead(item.id);
       },
       error: (error: unknown) => {
         this.busy.set(false);
+        this.toast.failed(error);
         this.rsvpErrors.update((map) => ({ ...map, [item.id]: describeApiError(error) }));
       },
     });

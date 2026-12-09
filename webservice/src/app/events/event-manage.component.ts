@@ -50,6 +50,7 @@ import { StateComponent } from '../ui/state.component';
 import { TranslatePipe } from '../i18n';
 import { translate } from '../i18n/i18n.service';
 import { injectGroupFeatures } from '../stammtisch/group-features';
+import { ToastService } from '../ui/toast.service';
 
 interface ManageHeader {
   event: EventDetail;
@@ -157,9 +158,6 @@ type ManageTab = (typeof MANAGE_TABS)[number];
           } @else {
             @if (actionError(); as err) {
               <p class="manage-action-error" role="alert">{{ err }}</p>
-            }
-            @if (actionInfo(); as info) {
-              <p class="manage-action-info" role="status">{{ info }}</p>
             }
 
             <nav class="manage-tabs" role="tablist" [attr.aria-label]="'events.manage.tabs.label' | t">
@@ -746,10 +744,6 @@ type ManageTab = (typeof MANAGE_TABS)[number];
         color: #b91c1c;
         font-weight: 600;
       }
-      .manage-action-info {
-        color: #15803d;
-        font-weight: 600;
-      }
       .manage-token {
         word-break: break-all;
       }
@@ -761,6 +755,7 @@ type ManageTab = (typeof MANAGE_TABS)[number];
 })
 export class EventManageComponent implements OnInit, OnDestroy {
   private readonly service = inject(EventManageService);
+  private readonly toast = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -778,7 +773,6 @@ export class EventManageComponent implements OnInit, OnDestroy {
 
   protected readonly busy = signal(false);
   protected readonly actionError = signal<string | null>(null);
-  protected readonly actionInfo = signal<string | null>(null);
   protected readonly createdInvite = signal<CreatedInvite | null>(null);
 
   /** Owner bzw. Vorstand/Admin darf verwalten. */
@@ -935,15 +929,15 @@ export class EventManageComponent implements OnInit, OnDestroy {
   private runAction<T>(source: Observable<T>, successInfo: string): void {
     this.busy.set(true);
     this.actionError.set(null);
-    this.actionInfo.set(null);
     source.subscribe({
       next: () => {
         this.busy.set(false);
-        this.actionInfo.set(successInfo);
+        this.toast.show('success', successInfo);
         this.loadSections();
       },
       error: (error: unknown) => {
         this.busy.set(false);
+        this.toast.failed(error);
         this.actionError.set(describeApiError(error));
       },
     });
@@ -979,7 +973,6 @@ export class EventManageComponent implements OnInit, OnDestroy {
 
   protected saveEvent(): void {
     const payload = this.buildUpdate();
-    this.actionInfo.set(null);
     if (typeof payload === 'string') {
       this.actionError.set(payload);
       return;
@@ -1042,7 +1035,7 @@ export class EventManageComponent implements OnInit, OnDestroy {
       next: (updated) => {
         this.busy.set(false);
         this.pendingUpdate = null;
-        this.actionInfo.set(translate('events.manage.info.detailsSaved'));
+        this.toast.show('success', translate('events.manage.info.detailsSaved'));
         if (updated.id !== this.eventId) {
           // Der Termin fiel mit der neuen Regel weg: weiter zum nächsten Termin der Serie.
           this.eventId = updated.id;
@@ -1055,6 +1048,7 @@ export class EventManageComponent implements OnInit, OnDestroy {
       },
       error: (error: unknown) => {
         this.busy.set(false);
+        this.toast.failed(error);
         this.actionError.set(describeApiError(error));
       },
     });
@@ -1096,14 +1090,14 @@ export class EventManageComponent implements OnInit, OnDestroy {
   protected copyMenu(): void {
     this.busy.set(true);
     this.actionError.set(null);
-    this.actionInfo.set(null);
     this.service.copyMenuToFollowing(this.eventId).subscribe({
       next: (result) => {
         this.busy.set(false);
-        this.actionInfo.set(translate('events.recurrence.copyMenuDone', { count: result.updated }));
+        this.toast.show('success', translate('events.recurrence.copyMenuDone', { count: result.updated }));
       },
       error: (error: unknown) => {
         this.busy.set(false);
+        this.toast.failed(error);
         this.actionError.set(describeApiError(error));
       },
     });
@@ -1180,7 +1174,6 @@ export class EventManageComponent implements OnInit, OnDestroy {
     const maxUses = Number(this.inviteForm.maxUses.trim());
     this.busy.set(true);
     this.actionError.set(null);
-    this.actionInfo.set(null);
     this.service
       .createInvite(this.eventId, {
         role: 'guest',
@@ -1191,12 +1184,13 @@ export class EventManageComponent implements OnInit, OnDestroy {
         next: (created) => {
           this.busy.set(false);
           this.createdInvite.set(created);
-          this.actionInfo.set(translate('events.manage.info.inviteCreated'));
+          this.toast.show('success', translate('events.manage.info.inviteCreated'));
           this.inviteForm = { expiresInMinutes: '', maxUses: '' };
           this.loadSections();
         },
         error: (error: unknown) => {
           this.busy.set(false);
+          this.toast.failed(error);
           this.actionError.set(describeApiError(error));
         },
       });

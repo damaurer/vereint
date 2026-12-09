@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <property name="uuid.type" value="UUID" dbms="postgresql"/>
+    <property name="uuid.type" value="UUID" dbms="h2"/>
+
+    <preConditions>
+        <or>
+            <dbms type="postgresql"/>
+            <dbms type="h2"/>
+        </or>
+    </preConditions>
+
+    <!-- 440. Ein Thekenterminal im Kiosk-Modus bleibt auf dem gewählten Event.
+         Solange dieses Event aktiv ist, lässt sich am Gerät kein anderes wählen
+         und keine Buchung für ein anderes Event erfassen. -->
+    <changeSet id="440-kiosk-session-event" author="claude">
+        <addColumn tableName="kiosk_sessions">
+            <column name="event_id" type="${uuid.type}"/>
+        </addColumn>
+        <!-- Ein aus einer Serie entferntes Event gibt das Gerät frei, statt das Löschen zu blockieren. -->
+        <addForeignKeyConstraint baseTableName="kiosk_sessions" baseColumnNames="event_id"
+                                 constraintName="fk_kiosk_sessions_event"
+                                 referencedTableName="events" referencedColumnNames="id"
+                                 onDelete="SET NULL"/>
+    </changeSet>
+</databaseChangeLog>

@@ -9,6 +9,7 @@ import { IconComponent } from '../ui/icon.component';
 import { StateComponent } from '../ui/state.component';
 import { TranslatePipe } from '../i18n';
 import { translate } from '../i18n/i18n.service';
+import { ToastService } from '../ui/toast.service';
 
 interface TallyCategoriesData {
   categories: TallyCategoryDto[];
@@ -287,6 +288,7 @@ interface TallyCategoriesData {
 })
 export class TallyCategoriesComponent implements OnInit, OnDestroy {
   private readonly api = inject(CatalogApiService);
+  private readonly toast = inject(ToastService);
 
   protected readonly load = new AsyncState<TallyCategoriesData>();
   protected readonly busy = signal(false);
@@ -382,10 +384,12 @@ export class TallyCategoriesComponent implements OnInit, OnDestroy {
       next: () => {
         this.busy.set(false);
         onSuccess?.();
+        this.toast.saved();
         this.reload();
       },
       error: (err: unknown) => {
         this.busy.set(false);
+        this.toast.failed(err);
         this.error.set(describeApiError(err));
       },
     });

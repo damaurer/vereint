@@ -11,6 +11,7 @@ import {
   type StammtischRolesDto,
 } from './stammtisch-api.service';
 import { StammtischSettingsComponent, groupPermissions } from './stammtisch-settings.component';
+import { ToastService } from '../ui/toast.service';
 
 interface SettingsInternals {
   leave(): void;
@@ -19,7 +20,6 @@ interface SettingsInternals {
   error(): string | null;
   stammtisch(): StammtischDto | null;
   leaveError(): string | null;
-  info(): string | null;
 }
 
 const rolesData: StammtischRolesDto = {
@@ -160,7 +160,7 @@ describe('StammtischSettingsComponent', () => {
       expect(preparer.prepare).toHaveBeenCalledWith(file);
       expect(api['uploadImage']).toHaveBeenCalledWith(expect.any(Blob), 'gruppe.jpg');
       expect(cmp.stammtisch()?.imageVersion).toBe(9);
-      expect(cmp.info()).toBe('Das Bild wurde gespeichert.');
+      expect(TestBed.inject(ToastService).toasts().at(-1)?.text).toBe('Das Bild wurde gespeichert.');
       expect(auth.getSession).toHaveBeenCalledWith(true);
     });
 
@@ -186,7 +186,7 @@ describe('StammtischSettingsComponent', () => {
       cmp.removeImage();
       expect(api['removeImage']).toHaveBeenCalled();
       expect(cmp.stammtisch()?.imageVersion).toBeNull();
-      expect(cmp.info()).toBe('Das Bild wurde entfernt.');
+      expect(TestBed.inject(ToastService).toasts().at(-1)?.text).toBe('Das Bild wurde entfernt.');
       confirm.mockRestore();
     });
   });

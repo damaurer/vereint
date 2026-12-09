@@ -1,12 +1,19 @@
 package de.maurer.baseservice
 
+import de.maurer.baseservice.domain.EventEntity
+import de.maurer.baseservice.domain.EventStatus
 import de.maurer.baseservice.domain.KioskSessionEntity
+import de.maurer.baseservice.domain.UserEntity
 import de.maurer.baseservice.error.AccessDeniedException
 import de.maurer.baseservice.error.ErrorCode
+import de.maurer.baseservice.error.EventNotActiveException
 import de.maurer.baseservice.error.InvalidRequestException
+import de.maurer.baseservice.error.KioskConflictException
 import de.maurer.baseservice.error.ResourceNotFoundException
 import de.maurer.baseservice.repository.AuditLogRepository
+import de.maurer.baseservice.repository.EventRepository
 import de.maurer.baseservice.repository.KioskSessionRepository
+import de.maurer.baseservice.repository.UserRepository
 import de.maurer.baseservice.security.RolePermissionMatrix
 import de.maurer.baseservice.security.UserPrincipal
 import de.maurer.baseservice.security.UserRole
@@ -27,7 +34,9 @@ import java.util.UUID
 class KioskServiceIntegrationTest @Autowired constructor(
     private val kioskService: KioskService,
     private val kioskSessionRepository: KioskSessionRepository,
-    private val auditLogRepository: AuditLogRepository
+    private val auditLogRepository: AuditLogRepository,
+    private val eventRepository: EventRepository,
+    private val userRepository: UserRepository
 ) {
 
     private val board = UserPrincipal(
@@ -158,6 +167,76 @@ class KioskServiceIntegrationTest @Autowired constructor(
     @Test
     fun `unknown sessions are not found`() {
         assertThrows(ResourceNotFoundException::class.java) { kioskService.state(UUID.randomUUID(), terminal) }
+    }
+
+    @Test
+    fun `device stays on its event while that event is active`() {
+        val id = start()
+        val first = event(EventStatus.active)
+        val second = event(EventStatus.active)
+
+        val bound = kioskService.selectEvent(id, first.id, terminal)
+        assertEquals(first.id.toString(), bound.eventId)
+        assertEquals(first.title, bound.eventTitle)
+        assertEquals(first.id.toString(), kioskService.state(id, terminal).eventId)
+        assertTrue(auditLogRepository.findAll().any { it.action == AuditService.ACTION_KIOSK_EVENT_SELECTED })
+
+        // Dasselbe Event noch einmal zu wählen (etwa nach Neuladen) ist kein Wechsel.
+        assertEquals(first.id.toString(), kioskService.selectEvent(id, first.id, terminal).eventId)
+
+        val ex = assertThrows(KioskConflictException::class.java) { kioskService.selectEvent(id, second.id, terminal) }
+        assertEquals(ErrorCode.KIOSK_EVENT_LOCKED, ex.errorCode)
+        assertThrows(KioskConflictException::class.java) { kioskService.requireSessionEvent(id, second.id) }
+        kioskService.requireSessionEvent(id, first.id)
+        // Ohne Kiosk-Sitzung (Terminal ohne Kiosk-Modus) gibt es keine Bindung.
+        kioskService.requireSessionEvent(null, second.id)
+    }
+
+    @Test
+    fun `device is free again once its event is no longer active`() {
+        val id = start()
+        val first = event(EventStatus.active)
+        val next = event(EventStatus.active)
+        kioskService.selectEvent(id, first.id, terminal)
+
+        first.status = EventStatus.completed
+        eventRepository.save(first)
+
+        assertNull(kioskService.state(id, terminal).eventId)
+        kioskService.requireSessionEvent(id, next.id)
+        assertEquals(next.id.toString(), kioskService.selectEvent(id, next.id, terminal).eventId)
+    }
+
+    @Test
+    fun `only active events can be chosen and an ended session cannot choose`() {
+        val id = start()
+        assertThrows(EventNotActiveException::class.java) {
+            kioskService.selectEvent(id, event(EventStatus.published).id, terminal)
+        }
+        val active = event(EventStatus.active)
+        kioskService.selectEvent(id, active.id, terminal)
+        kioskService.endRemotely(id, board)
+
+        val ex = assertThrows(KioskConflictException::class.java) {
+            kioskService.selectEvent(id, event(EventStatus.active).id, terminal)
+        }
+        assertEquals(ErrorCode.KIOSK_SESSION_ENDED, ex.errorCode)
+        // Nach dem Ende hält die Sitzung keine Buchung mehr auf.
+        kioskService.requireSessionEvent(id, event(EventStatus.active).id)
+        assertNull(kioskService.state(id, terminal).eventId)
+        assertThrows(AccessDeniedException::class.java) { kioskService.selectEvent(id, active.id, member) }
+    }
+
+    private fun event(status: EventStatus): EventEntity {
+        val owner = userRepository.save(UserEntity(keycloakSubject = "kc-owner-${UUID.randomUUID()}", displayName = "Owner"))
+        return eventRepository.save(
+            EventEntity(
+                title = "Theke ${UUID.randomUUID().toString().take(8)}",
+                status = status,
+                owner = owner,
+                startsAt = Instant.now().minusSeconds(600)
+            )
+        )
     }
 
     private fun expireLock(id: UUID) {

@@ -12,10 +12,10 @@
         </or>
     </preConditions>
 
-    <!-- 440. Neues Recht event.delete: Admins dürfen Events, die noch nicht
+    <!-- 460. Neues Recht event.delete: Admins dürfen Events, die noch nicht
          begonnen haben, endgültig löschen. Die Systemrolle admin jeder Gruppe
          erhält es. stammtisch_roles hat Row-Level-Security, daher der Bypass. -->
-    <changeSet id="440-event-delete-permission" author="claude">
+    <changeSet id="460-event-delete-permission" author="claude">
         <sql dbms="postgresql">SET LOCAL vereint.rls_bypass = 'on'</sql>
         <update tableName="stammtisch_roles">
             <column name="permissions" valueComputed="permissions || ',event.delete'"/>

@@ -18,6 +18,7 @@ import { StateComponent } from '../ui/state.component';
 import { TranslatePipe } from '../i18n';
 import { translate } from '../i18n/i18n.service';
 import { GROUP_FEATURE_DISABLED, injectGroupFeatures } from '../stammtisch/group-features';
+import { ToastService } from '../ui/toast.service';
 
 interface DashboardView {
   profile: MemberProfile;
@@ -314,6 +315,7 @@ interface DashboardView {
 })
 export class DashboardComponent implements OnInit, OnDestroy {
   private readonly api = inject(MemberApiService);
+  private readonly toast = inject(ToastService);
   protected readonly group = injectGroupFeatures();
 
   protected readonly load = new AsyncState<DashboardView>();
@@ -423,9 +425,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
       next: (event) => {
         this.rsvpBusy.set(false);
         this.rsvp.set(event.myRsvp ?? status);
+        this.toast.saved('toast.rsvpSaved');
       },
       error: (error: unknown) => {
         this.rsvpBusy.set(false);
+        this.toast.failed(error);
         this.rsvpError.set(describeApiError(error));
       },
     });

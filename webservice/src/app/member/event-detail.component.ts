@@ -25,6 +25,7 @@ import { describeRecurrence, localDateOf, seriesPayload } from '../events/recurr
 import { translate } from '../i18n/i18n.service';
 import { ChatThreadComponent } from '../chat/chat-thread.component';
 import { injectGroupFeatures } from '../stammtisch/group-features';
+import { ToastService } from '../ui/toast.service';
 
 interface EventDetailView {
   event: EventDetail;
@@ -506,6 +507,7 @@ const READ_ONLY_CHAT_STATUS: readonly EventStatus[] = ['cancelled', 'archived'];
 })
 export class EventDetailComponent implements OnInit, OnDestroy {
   private readonly api = inject(MemberApiService);
+  private readonly toast = inject(ToastService);
   protected readonly group = injectGroupFeatures();
   private readonly route = inject(ActivatedRoute);
   private readonly platformId = inject(PLATFORM_ID);
@@ -619,6 +621,7 @@ export class EventDetailComponent implements OnInit, OnDestroy {
       next: (event) => {
         this.rsvpBusy.set(false);
         this.load.data.update((curr) => (curr ? { ...curr, event } : curr));
+        this.toast.saved('toast.rsvpSaved');
         this.api.listParticipants(view.event.id).subscribe({
           next: (participants) =>
             this.load.data.update((curr) => (curr ? { ...curr, participants } : curr)),
@@ -627,6 +630,7 @@ export class EventDetailComponent implements OnInit, OnDestroy {
       },
       error: (error: unknown) => {
         this.rsvpBusy.set(false);
+        this.toast.failed(error);
         this.rsvpError.set(describeApiError(error));
       },
     });

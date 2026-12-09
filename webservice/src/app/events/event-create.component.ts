@@ -12,6 +12,7 @@ import { MemberPickerComponent } from './member-picker.component';
 import { RecurrenceEditorComponent } from './recurrence-editor.component';
 import { emptyRecurrence, toRecurrencePayload } from './recurrence';
 import { injectGroupFeatures } from '../stammtisch/group-features';
+import { ToastService } from '../ui/toast.service';
 
 /** Wann Eingeladene benachrichtigt werden. */
 export type InvitationTiming = 'onPublish' | 'at';
@@ -216,6 +217,7 @@ export type InvitationTiming = 'onPublish' | 'at';
 })
 export class EventCreateComponent implements OnInit {
   private readonly api = inject(MemberApiService);
+  private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   protected readonly group = injectGroupFeatures();
 
@@ -297,10 +299,12 @@ export class EventCreateComponent implements OnInit {
     this.api.createEvent(payload).subscribe({
       next: (event) => {
         this.busy.set(false);
+        this.toast.saved();
         void this.router.navigate(['/events', event.id, 'manage']);
       },
       error: (error: unknown) => {
         this.busy.set(false);
+        this.toast.failed(error);
         this.error.set(describeApiError(error));
       },
     });

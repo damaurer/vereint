@@ -9,6 +9,7 @@ import { GroupKindPickerComponent } from './group-kind-picker.component';
 import type { GroupKind } from '../auth/auth.types';
 import { formatBytes } from './group-format';
 import { StammtischApiService, apiErrorText, type PlatformStammtischDto } from './stammtisch-api.service';
+import { ToastService } from '../ui/toast.service';
 
 /**
  * Plattform-Administration (`/plattform`), außerhalb der App-Shell und nur für
@@ -50,9 +51,6 @@ import { StammtischApiService, apiErrorText, type PlatformStammtischDto } from '
           </div>
         </form>
 
-        @if (info(); as message) {
-          <p class="st-info" role="status">{{ message }}</p>
-        }
         @if (error(); as message) {
           <p class="st-error" role="alert">{{ message }}</p>
         }
@@ -124,6 +122,7 @@ import { StammtischApiService, apiErrorText, type PlatformStammtischDto } from '
 })
 export class PlatformComponent implements OnInit {
   private readonly api = inject(StammtischApiService);
+  private readonly toast = inject(ToastService);
 
   protected readonly formatDateTime = formatDateTime;
   protected readonly formatBytes = formatBytes;
@@ -132,7 +131,6 @@ export class PlatformComponent implements OnInit {
   protected readonly items = signal<PlatformStammtischDto[]>([]);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly info = signal<string | null>(null);
   protected readonly editingId = signal<string | null>(null);
 
   protected newName = '';
@@ -170,7 +168,7 @@ export class PlatformComponent implements OnInit {
         this.newName = '';
         this.adminEmail = '';
         this.newKind.set('full');
-        this.info.set(translate('stammtisch.platform.created', { name: created.name }));
+        this.toast.saved('stammtisch.platform.created', { name: created.name });
         this.reload();
       },
       error: (error: unknown) => this.fail(error),
@@ -207,17 +205,18 @@ export class PlatformComponent implements OnInit {
   private start(): void {
     this.busy.set(true);
     this.error.set(null);
-    this.info.set(null);
   }
 
   private applied(saved: PlatformStammtischDto): void {
     this.busy.set(false);
     this.editingId.set(null);
     this.items.update((list) => list.map((entry) => (entry.id === saved.id ? saved : entry)));
+    this.toast.saved();
   }
 
   private fail(error: unknown): void {
     this.busy.set(false);
+    this.toast.failed(error);
     this.error.set(apiErrorText(error));
   }
 }

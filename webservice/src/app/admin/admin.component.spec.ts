@@ -9,6 +9,7 @@ import { AuthService } from '../auth/auth.service';
 import { AdminApiService } from './admin-api.service';
 import { AdminComponent } from './admin.component';
 import { StammtischApiService, type StammtischRolesDto } from '../stammtisch/stammtisch-api.service';
+import { ToastService } from '../ui/toast.service';
 
 function role(code: string, name: string, systemRole: boolean, sortOrder: number) {
   return { id: `r-${code}`, code, name, description: null, permissions: [], systemRole, sortOrder, memberCount: 0 };
@@ -343,7 +344,7 @@ describe('AdminComponent', () => {
     expect(api.removeMember).toHaveBeenCalledWith('u-2', true);
     fixture.detectChanges();
     expect(cmp.removalTarget()).toBeNull();
-    expect(html(fixture)).toContain('Bob wurde aus der Gruppe entfernt.');
+    expect(TestBed.inject(ToastService).toasts().map((t) => t.text)).toContain('Bob wurde aus der Gruppe entfernt.');
     expect(api.listUsers).toHaveBeenCalledTimes(2);
   });
 
