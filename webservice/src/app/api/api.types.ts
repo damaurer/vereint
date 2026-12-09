@@ -100,6 +100,8 @@ export interface EventDetail {
   myRsvp?: RsvpStatus | null;
   rsvpCounts?: RsvpCounts;
   canManage?: boolean;
+  /** Darf jetzt endgültig gelöscht werden (Admin, noch nicht begonnen, keine Buchungen). */
+  canDelete?: boolean;
   /** „Statistik für dieses Event“; fehlt bei älteren Antworten (dann an). */
   statisticsEnabled?: boolean;
   /** Serie, falls das Event ein Termin einer Wiederholung ist. */

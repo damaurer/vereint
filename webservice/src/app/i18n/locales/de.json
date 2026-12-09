@@ -1552,7 +1552,8 @@
       "ledger": "Finanzen",
       "notification": "Kommunikation",
       "user": "Benutzer",
-      "kiosk": "Thekenterminal"
+      "kiosk": "Thekenterminal",
+      "event": "Event"
     },
     "auditAction": {
       "NOTIFICATION_SENT": "Mitteilung gesendet",
@@ -1574,7 +1575,8 @@
       "MOMENT_TYPE_SAVED": "Moment-Typ gespeichert",
       "MOMENT_REACTION_SAVED": "Moment-Reaktion gespeichert",
       "MOMENT_MEDIA_REMOVED": "Moment-Bild/Video entfernt",
-      "MEMBER_REMOVED": "Aus der Gruppe entfernt"
+      "MEMBER_REMOVED": "Aus der Gruppe entfernt",
+      "EVENT_DELETED": "Event gelöscht"
     },
     "auditDetail": {
       "amount": "Betrag",
@@ -1587,7 +1589,11 @@
       "boardRole": "Vorstandsrolle",
       "title": "Titel",
       "topic": "Thema",
-      "durationMinutes": "Dauer (Min.)"
+      "durationMinutes": "Dauer (Min.)",
+      "startsAt": "Beginn",
+      "status": "Status",
+      "participants": "Eingeladene",
+      "scope": "Termine"
     },
     "auditRecipient": "an {name}",
     "auditMember": "Betrifft {name}",
@@ -1892,6 +1898,21 @@
         "drinks": "Getränke & Speisen",
         "guests": "Gäste",
         "chat": "Chat"
+      },
+      "delete": {
+        "title": "Event löschen",
+        "hint": "Solange das Event noch nicht begonnen hat, kann die Administration es endgültig löschen. Danach ist es samt Einladungen, Zusagen und Event-Chat weg. Wer es nur absagen möchte, stellt oben den Status auf „Abgesagt“.",
+        "button": "Event löschen …",
+        "confirmTitle": "Event endgültig löschen?",
+        "confirmText": "„{title}“ wird mit allen Einladungen, Zu- und Absagen, Gästelinks, der Getränke- und Speisenauswahl und dem Event-Chat gelöscht. Das lässt sich nicht rückgängig machen.",
+        "scopeQuestion": "Welche Termine sollen gelöscht werden?",
+        "scope": {
+          "this": "Nur dieser Termin fällt weg, die anderen bleiben.",
+          "following": "Dieser und alle späteren Termine fallen weg; die Serie endet davor.",
+          "all": "Alle Termine, die noch nicht begonnen haben, fallen weg. Vergangene bleiben stehen."
+        },
+        "notifyHint": "Wer schon eingeladen wurde und nicht abgesagt hat, bekommt eine Mitteilung, dass das Event nicht stattfindet.",
+        "confirm": "Endgültig löschen"
       }
     },
     "picker": {

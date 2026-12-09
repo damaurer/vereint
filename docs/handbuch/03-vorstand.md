@@ -115,7 +115,7 @@ Bei einem wiederkehrenden Event steht oben der Rhythmus, und im Reiter **Stammda
 
 Eine geänderte Wiederholung (anderer Wochentag, Ende, ausgelassene Termine) gilt immer für mehrere Termine. Fallen dadurch Termine weg, löscht Vereint sie. Hat dort schon jemand zu- oder abgesagt, geschrieben, gebucht oder einen Moment gestartet, wird der Termin stattdessen abgesagt, und die Zugesagten bekommen eine Mitteilung.
 
-**Status Abgesagt** mit **Nur dieser Termin** lässt einen Abend ausfallen. Mit **Dieser und alle folgenden Termine** endet die Serie.
+**Status Abgesagt** mit **Nur dieser Termin** lässt einen Abend ausfallen. Mit **Dieser und alle folgenden Termine** endet die Serie. Ganz löschen kann ein Event nur die Administration, und nur bevor es beginnt (siehe [Ein Event löschen](04-administration.md#ein-event-löschen)).
 
 Im Reiter **Teilnehmer** lädt **Auch zu allen folgenden Terminen einladen** gleich für die ganze restliche Serie ein. Im Reiter **Getränke & Speisen** übernimmt **Getränke und Speisen in alle folgenden Termine übernehmen** die Auswahl dieses Abends. Neue Termine übernehmen sie ohnehin vom letzten Termin.
 

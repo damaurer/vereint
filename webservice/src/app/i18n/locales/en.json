@@ -1585,7 +1585,8 @@
       "ledger": "Finance",
       "notification": "Communication",
       "user": "Users",
-      "kiosk": "Bar terminal"
+      "kiosk": "Bar terminal",
+      "event": "Event"
     },
     "auditAction": {
       "NOTIFICATION_SENT": "Notification sent",
@@ -1607,7 +1608,8 @@
       "MOMENT_TYPE_SAVED": "Moment type saved",
       "MOMENT_REACTION_SAVED": "Moment reaction saved",
       "MOMENT_MEDIA_REMOVED": "Moment photo/video removed",
-      "MEMBER_REMOVED": "Removed from group"
+      "MEMBER_REMOVED": "Removed from group",
+      "EVENT_DELETED": "Event deleted"
     },
     "auditDetail": {
       "amount": "Amount",
@@ -1620,7 +1622,11 @@
       "boardRole": "Board role",
       "title": "Title",
       "topic": "Topic",
-      "durationMinutes": "Duration (min)"
+      "durationMinutes": "Duration (min)",
+      "startsAt": "Start",
+      "status": "Status",
+      "participants": "Invited",
+      "scope": "Dates"
     },
     "auditRecipient": "to {name}",
     "auditMember": "Concerns {name}",
@@ -1925,6 +1931,21 @@
         "drinks": "Drinks & food",
         "guests": "Guests",
         "chat": "Chat"
+      },
+      "delete": {
+        "title": "Delete event",
+        "hint": "As long as the event has not started, administrators can delete it for good. It is then gone together with its invitations, replies and event chat. To only call it off, set the status above to “Cancelled”.",
+        "button": "Delete event …",
+        "confirmTitle": "Delete event for good?",
+        "confirmText": "“{title}” will be deleted together with all invitations, replies, guest links, the drink and food selection and the event chat. This cannot be undone.",
+        "scopeQuestion": "Which dates should be deleted?",
+        "scope": {
+          "this": "Only this date is removed, the others stay.",
+          "following": "This and all later dates are removed; the series ends before it.",
+          "all": "All dates that have not started yet are removed. Past ones stay."
+        },
+        "notifyHint": "Everyone who was already invited and has not declined gets a notification that the event will not take place.",
+        "confirm": "Delete for good"
       }
     },
     "picker": {

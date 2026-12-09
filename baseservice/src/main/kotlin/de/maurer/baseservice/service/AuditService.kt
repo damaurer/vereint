@@ -177,6 +177,21 @@ class AuditService(
         log.info("audit action={} actor={} target={} {}", action, actor?.id, targetId, details)
     }
 
+    /** Protokolliert, wenn ein Event vor seinem Beginn endgültig gelöscht wird. */
+    fun recordEventDeleted(actor: UserEntity?, eventId: UUID, details: String) {
+        auditLogRepository.save(
+            AuditLogEntity(
+                id = UUID.randomUUID(),
+                actor = actor,
+                action = ACTION_EVENT_DELETED,
+                targetEntity = TARGET_EVENT,
+                targetId = eventId.toString(),
+                details = details
+            )
+        )
+        log.info("audit action={} actor={} target={} {}", ACTION_EVENT_DELETED, actor?.id, eventId, details)
+    }
+
     private fun render(value: Any?): String = when (value) {
         null -> "-"
         is Collection<*> -> value.map { it.toString() }.sorted().joinToString(",")
@@ -205,6 +220,8 @@ class AuditService(
         const val TARGET_MOMENT = "Moment"
         const val TARGET_KIOSK = "Kiosk"
         const val TARGET_DRINK = "Drink"
+        const val TARGET_EVENT = "Event"
+        const val ACTION_EVENT_DELETED = "EVENT_DELETED"
         const val ACTION_DRINK_STOCK_SET = "DRINK_STOCK_SET"
         const val TARGET_MOMENT_CONFIG = "MomentConfig"
         const val ACTION_MOMENT_TYPE_SAVED = "MOMENT_TYPE_SAVED"

@@ -621,6 +621,11 @@ interface ChatReactionRepository : JpaRepository<ChatReactionEntity, UUID> {
 interface NotificationRepository : JpaRepository<NotificationEntity, UUID> {
     fun findByUserIdOrderByCreatedAtDesc(userId: UUID): List<NotificationEntity>
     fun findByUserIdAndReadFalse(userId: UUID): List<NotificationEntity>
+
+    /** Mitteilungen, die auf [link] oder eine Unterseite davon zeigen (etwa ein gelöschtes Event). */
+    @Modifying
+    @Query("delete from NotificationEntity n where n.link = :link or n.link like :prefix")
+    fun deleteByLinkOrPrefix(@Param("link") link: String, @Param("prefix") prefix: String): Int
 }
 
 @Repository
@@ -899,6 +904,11 @@ interface DirectReactionRepository : JpaRepository<DirectReactionEntity, UUID> {
  */
 @Repository
 interface StatisticRecordRepository : JpaRepository<StatisticRecordEntity, UUID> {
+
+    /** Einträge eines Events, das endgültig gelöscht wird. */
+    @Modifying
+    @Query("delete from StatisticRecordEntity r where r.eventId = :eventId")
+    fun deleteByEventId(@Param("eventId") eventId: UUID): Int
 
     /** Zeilen: feature, kind, variant, Anzahl Einträge, Summe quantity. */
     @Query(

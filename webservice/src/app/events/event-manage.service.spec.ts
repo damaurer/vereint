@@ -142,4 +142,16 @@ describe('EventManageService', () => {
     expect(req.request.method).toBe('DELETE');
     req.flush(null);
   });
+
+  it('deletes an event via DELETE with the chosen dates of a series', () => {
+    service.deleteEvent(eventId).subscribe();
+    const single = http.expectOne('/api/v1/events/e%201?scope=this');
+    expect(single.request.method).toBe('DELETE');
+    single.flush({ deleted: 1 });
+
+    service.deleteEvent('e-1', 'following').subscribe();
+    const series = http.expectOne('/api/v1/events/e-1?scope=following');
+    expect(series.request.method).toBe('DELETE');
+    series.flush({ deleted: 4 });
+  });
 });
