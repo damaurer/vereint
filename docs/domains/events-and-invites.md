@@ -36,6 +36,7 @@ Statusänderungen und Stammdatenaktualisierungen laufen über `PUT /api/v1/event
 ### 2. Einladungen, Zusagen & Teilnehmer (`EventParticipantDto`)
 - **Mitglieder einladen**: Beim Anlegen (`inviteUserIds`, `inviteAllMembers`) oder später über `POST /api/v1/events/{id}/invitations` (`userIds` oder `allMembers`). Die Mitteilung geht bei Veröffentlichung raus oder zum Zeitpunkt `invitationNotifyAt`.
 - **Zusagen**: Eingeladene antworten mit `PUT /api/v1/events/{id}/rsvp` (`accepted`, `maybe`, `declined`), in der App oder direkt aus der Push-Benachrichtigung. Bei abgesagten, beendeten oder archivierten Events geht das nicht mehr. `EventDto` enthält die eigene Antwort (`myRsvp`) und die Zählung (`rsvpCounts`).
+- **Ersteller**: Beim Anlegen eines Events bzw. jedes Serientermins wird der Owner als Teilnehmer mit `accepted` eingetragen (`EventOwnerParticipation`; `invitation_sent_at` gesetzt, also keine Einladungs-Mitteilung, kein Chat-Hinweis, kein Statistik-Eintrag). `inviteMembers`/`addParticipant` überspringen bzw. lehnen den Owner ab, `DELETE .../participants/{ownerId}` antwortet `400`. Ältere Events haben keinen solchen Eintrag.
 - **Erinnerung**: `reminderHoursBefore` (1 bis 720 Stunden, `0` schaltet ab) erinnert Eingeladene vor Beginn.
 - **Teilnehmer** verwalten Veranstalter und wer `event.manage` hat:
   - `GET /api/v1/events/{id}/participants`: Teilnehmerliste (für alle, die das Event sehen).

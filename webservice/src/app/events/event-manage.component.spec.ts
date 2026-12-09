@@ -178,6 +178,25 @@ describe('EventManageComponent', () => {
     expect(serviceStub['inviteMembers']).toHaveBeenCalledWith('e-1', { userIds: ['u-3'] });
   });
 
+  it('marks the owner as creator, without remove button and not selectable for an invite', async () => {
+    serviceStub['listParticipants'] = vi.fn(() =>
+      of([{ userId: 'owner-1', displayName: 'Owner', role: 'participant', joinedAt: '2026-06-01T10:00:00Z', rsvp: 'accepted' }]),
+    );
+    serviceStub['listDirectory'] = vi.fn(() =>
+      of([
+        { id: 'owner-1', displayName: 'Owner', boardRole: null, roles: ['member'] },
+        { id: 'u-3', displayName: 'Carla', boardRole: null, roles: ['member'] },
+      ]),
+    );
+    const fixture = await createFixture();
+    const root = fixture.nativeElement as HTMLElement;
+    showTab(fixture, 'participants');
+    expect(root.querySelector('[data-testid="participant-owner"]')?.textContent).toContain('Ersteller');
+    expect(root.querySelector('.member-list .member-button-danger')).toBeNull();
+    const pickable = Array.from(root.querySelectorAll('.picker-item span')).map((el) => el.textContent?.trim());
+    expect(pickable).toEqual(['Carla']);
+  });
+
   it('invites all members at once', async () => {
     const fixture = await createFixture();
     const component = fixture.componentInstance as unknown as { inviteAll: boolean; inviteMembers(): void };

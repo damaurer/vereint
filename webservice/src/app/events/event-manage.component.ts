@@ -296,6 +296,9 @@ type ManageTab = (typeof MANAGE_TABS)[number];
                     <li class="member-list-item manage-row">
                       <span class="member-list-title">
                         {{ participant.displayName }}
+                        @if (participant.userId === head.event.ownerId) {
+                          <small class="member-muted" data-testid="participant-owner">· {{ 'events.manage.participants.owner' | t }}</small>
+                        }
                         @if (participant.role === 'coHost') {
                           <small class="member-muted">· {{ 'events.manage.participants.roleCoHost' | t }}</small>
                         }
@@ -304,6 +307,7 @@ type ManageTab = (typeof MANAGE_TABS)[number];
                         [label]="participant.rsvp ? (rsvpLabelKey(participant.rsvp) | t) : participantRoleLabel(participant.role)"
                         [tone]="participant.rsvp ? rsvpTone(participant.rsvp) : participantTone(participant.role)"
                       />
+                      @if (participant.userId !== head.event.ownerId) {
                       <button
                         type="button"
                         class="member-button member-button-danger"
@@ -313,6 +317,7 @@ type ManageTab = (typeof MANAGE_TABS)[number];
                       >
                         {{ 'events.manage.remove' | t }}
                       </button>
+                      }
                     </li>
                   }
                 </ul>
@@ -321,7 +326,7 @@ type ManageTab = (typeof MANAGE_TABS)[number];
                 <app-member-picker
                   [legend]="'events.manage.participants.inviteLegend' | t"
                   [members]="data.directory"
-                  [excludeIds]="participantIds(data.participants)"
+                  [excludeIds]="participantIds(data.participants, head.event.ownerId)"
                   [(selected)]="inviteIds"
                   [(allMembers)]="inviteAll"
                 />
@@ -783,8 +788,10 @@ export class EventManageComponent implements OnInit, OnDestroy {
     return translate(key, { count });
   }
 
-  protected participantIds(participants: EventParticipant[]): string[] {
-    return participants.map((p) => p.userId);
+  /** Schon Eingeladene und der Owner (er sagt beim Anlegen automatisch zu) stehen nicht zur Auswahl. */
+  protected participantIds(participants: EventParticipant[], ownerId?: string): string[] {
+    const ids = participants.map((p) => p.userId);
+    return ownerId ? [...ids, ownerId] : ids;
   }
 
   /** Freigegebene Getränke, die dem Event noch nicht zugewiesen sind. */

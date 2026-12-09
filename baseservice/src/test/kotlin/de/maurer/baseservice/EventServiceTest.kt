@@ -3,6 +3,7 @@ package de.maurer.baseservice
 import de.maurer.baseservice.domain.EventEntity
 import de.maurer.baseservice.domain.EventParticipantEntity
 import de.maurer.baseservice.domain.EventStatus
+import de.maurer.baseservice.domain.RsvpStatus
 import de.maurer.baseservice.domain.UserEntity
 import de.maurer.baseservice.dto.AddParticipantRequest
 import de.maurer.baseservice.dto.CreateEventRequest
@@ -18,6 +19,7 @@ import de.maurer.baseservice.repository.UserRoleRepository
 import de.maurer.baseservice.security.UserPrincipal
 import de.maurer.baseservice.security.UserRole
 import de.maurer.baseservice.service.EventInvitationService
+import de.maurer.baseservice.service.EventOwnerParticipation
 import de.maurer.baseservice.service.EventService
 import de.maurer.baseservice.service.UserService
 import de.maurer.baseservice.support.StammtischTestSupport
@@ -74,7 +76,8 @@ class EventServiceTest {
             userService,
             eventInvitationService,
             mock(de.maurer.baseservice.service.StatisticsRecorder::class.java),
-            mock(de.maurer.baseservice.service.ChatRsvpNotes::class.java)
+            mock(de.maurer.baseservice.service.ChatRsvpNotes::class.java),
+            EventOwnerParticipation(eventParticipantRepository)
         )
         `when`(eventParticipantRepository.countByEventId(any(UUID::class.java) ?: eventId)).thenReturn(0L)
         `when`(userRoleRepository.findByIdUserId(any(UUID::class.java) ?: ownerId)).thenReturn(emptyList())
@@ -114,6 +117,44 @@ class EventServiceTest {
         assertEquals(EventStatus.draft.name, dto.status)
         assertEquals(ownerId.toString(), dto.ownerId)
         verify(eventRepository).save(anyEventEntity())
+    }
+
+    @Test
+    fun `createEvent adds the creator as accepted participant without inviting them`() {
+        val owner = ownerUser()
+        val principal = UserPrincipal(subject = "sub-owner", roles = setOf(UserRole.MEMBER))
+
+        `when`(userService.getOrCreateUser(principal)).thenReturn(owner)
+        `when`(eventRepository.save(anyEventEntity())).thenAnswer { it.arguments[0] }
+        val saved = mutableListOf<EventParticipantEntity>()
+        `when`(eventParticipantRepository.save(anyParticipant())).thenAnswer { (it.arguments[0] as EventParticipantEntity).also(saved::add) }
+
+        eventService.createEvent(
+            CreateEventRequest(title = "Sommerfest", startsAt = startsAt, status = "published"),
+            principal
+        )
+
+        val own = saved.single()
+        assertEquals(ownerId, own.user?.id)
+        assertEquals(RsvpStatus.accepted, own.rsvp)
+        assertNotNull(own.rsvpAt)
+        assertNotNull(own.invitationSentAt, "gilt als eingeladen, es geht keine Einladung an den Ersteller")
+    }
+
+    @Test
+    fun `removeParticipant refuses to remove the owner`() {
+        val owner = ownerUser()
+        val event = existingEvent(owner)
+        val principal = UserPrincipal(subject = "sub-owner", roles = setOf(UserRole.MEMBER))
+
+        `when`(userService.getOrCreateUser(principal)).thenReturn(owner)
+        `when`(eventRepository.findById(eventId)).thenReturn(Optional.of(event))
+
+        val ex = assertThrows(InvalidRequestException::class.java) {
+            eventService.removeParticipant(eventId, ownerId, principal)
+        }
+        assertEquals(ErrorCode.INVALID_REQUEST, ex.errorCode)
+        verify(eventParticipantRepository, never()).delete(anyParticipant())
     }
 
     @Test

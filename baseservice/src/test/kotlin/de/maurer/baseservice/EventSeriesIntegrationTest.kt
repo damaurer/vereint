@@ -105,10 +105,43 @@ class EventSeriesIntegrationTest @Autowired constructor(
             assertTrue(eventParticipantRepository.findByEventIdAndUserId(event.id, anna.id).isPresent)
         }
         assertEquals(6, first.series!!.upcoming.size)
+        assertEquals("accepted", first.myRsvp, "wer die Serie anlegt, sagt automatisch zu")
+        val owner = userService.getOrCreateUser(board)
+        events.forEach { event ->
+            val own = eventParticipantRepository.findByEventIdAndUserId(event.id, owner.id).orElseThrow()
+            assertEquals(de.maurer.baseservice.domain.RsvpStatus.accepted, own.rsvp, "auf jedem Termin zugesagt")
+        }
 
         // Nachlegen ist idempotent.
         eventSeriesService.extendAll()
         assertEquals(EventSeriesService.MAX_AHEAD, occurrences(series.id).size)
+    }
+
+    @Test
+    fun `the creator of a single event is accepted, can change the answer and cannot be invited`() {
+        val (creatorP, creator) = person("Clara")
+        val (_, anna) = person("Anna")
+        val created = eventService.createEvent(
+            CreateEventRequest(
+                title = "Grillabend",
+                startsAt = at(nextWeekday(DayOfWeek.SATURDAY), "18:00"),
+                status = "published",
+                inviteUserIds = listOf(creator.id.toString(), anna.id.toString())
+            ),
+            creatorP
+        )
+        assertEquals("accepted", created.myRsvp)
+        assertEquals(1, created.rsvpCounts.accepted)
+        assertEquals(1, created.rsvpCounts.invited)
+        val eventId = UUID.fromString(created.id)
+        assertEquals(2, eventParticipantRepository.findByEventId(eventId).size, "der Ersteller steht nur einmal in der Liste")
+
+        // Erneut einladen ändert nichts an der eigenen Zusage.
+        eventService.inviteMembers(eventId, InviteMembersRequest(userIds = listOf(creator.id.toString())), creatorP)
+        assertEquals(2, eventParticipantRepository.findByEventId(eventId).size)
+
+        val changed = eventService.respond(eventId, RsvpRequest("declined"), creatorP)
+        assertEquals("declined", changed.myRsvp)
     }
 
     @Test

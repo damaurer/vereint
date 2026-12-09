@@ -75,7 +75,7 @@ class EventInvitationService(
     @Transactional
     fun notifyCancelled(event: EventEntity) {
         val recipients = eventParticipantRepository.findByEventId(event.id)
-            .filter { it.invitationSentAt != null && it.rsvp != RsvpStatus.declined }
+            .filter { it.invitationSentAt != null && it.rsvp != RsvpStatus.declined && it.user?.id != event.owner?.id }
             .mapNotNull { it.user }
             .filter { !it.disabled }
         if (recipients.isEmpty()) return
