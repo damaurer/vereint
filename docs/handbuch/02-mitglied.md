@@ -111,9 +111,9 @@ Unten zeigt die Vorschau die Regel in Worten und die nächsten Termine. Jeder Te
 
 <br clear="right">
 
-<img src="bilder/m-events-serie.png" alt="Eventliste mit Serien" width="300" align="right">
+<img src="bilder/m-events-serie.png" alt="Eventseite eines Serientermins" width="300" align="right">
 
-In der Eventliste steht jede Serie nur einmal, mit dem Hinweis **Wiederkehrend**: unter **Kommend** der Termin, der gerade läuft oder als Nächstes ansteht, unter **Vergangen** der zuletzt vergangene. Die Eventseite zeigt den Rhythmus (etwa „Wöchentlich am Dienstag“) und die nächsten Termine der Serie zum direkten Öffnen. Im Kalender steht jeder Termin einzeln, mit einem Wiederholungssymbol.
+In der Eventliste steht jede Serie nur einmal, mit dem Hinweis **Wiederkehrend** (siehe Bild oben bei [Einladungen und Zusagen](#einladungen-und-zusagen)): unter **Kommend** der Termin, der gerade läuft oder als Nächstes ansteht, unter **Vergangen** der zuletzt vergangene. Die Eventseite zeigt den Rhythmus mit der Zahl der Termine (etwa „Wöchentlich am Mittwoch, 8 Termine“) und unter **Nächste Termine der Serie** die folgenden Abende zum direkten Öffnen. Zu- und Absage gelten immer nur für den geöffneten Termin. Im Kalender steht jeder Termin einzeln, mit einem Wiederholungssymbol.
 
 <br clear="right">
 
@@ -187,6 +187,8 @@ Danach öffnet sich der Chat und du schreibst los. **Andere Art wählen** führt
 **Direktnachrichten** sind Gespräche zu zweit, die nur ihr beide seht. Sie gelten über alle Gruppen: Mit jeder Person gibt es genau ein Gespräch, egal in welcher Gruppe du gerade bist. Seid ihr weder befreundet noch in einer gemeinsamen Gruppe, bleibt das Gespräch lesbar, neue Nachrichten gehen aber nicht mehr.
 
 ### Melden oder blockieren
+
+<img src="bilder/m-melden.png" alt="Melden oder blockieren" width="300" align="right">
 
 Stört dich eine Nachricht, tippe bei ihr auf **+** (Reaktion) und dann auf **Melden oder blockieren**. Bei Moments steht **Melden** am Moment und an jeder Antwort.
 

@@ -17,6 +17,7 @@ const KEYCLOAK_URL = process.env.HANDBOOK_KEYCLOAK_URL ?? 'http://localhost:8082
 const KEYCLOAK_REALM = process.env.KEYCLOAK_REALM ?? 'vereint';
 
 /** Zweite Gruppe für die Seite „Gruppe wählen“; Felix leitet sie, Jonas ist Mitglied. */
+export const GROUP_NAME = 'Stammtisch Isartal';
 export const SECOND_GROUP_NAME = 'Kegelclub Alle Neune';
 /** Strichcode eines Katalog-Getränks, das bei keinem Event angeboten wird. */
 export const SCAN_CHOICE_BARCODE = '4001234500080';
@@ -136,8 +137,31 @@ export async function waitForSettled(page, timeoutMs = 15_000) {
 }
 
 /** Meldet eine Person über den Keycloak-Login der App an. */
-export async function login(browser, person, contextOptions = {}) {
+/** Zusätzliche Einrichtung jedes neuen Browser-Kontexts, z. B. Ersatzkacheln für Karten. */
+export const contextSetup = [];
+
+/**
+ * Browser-Kontext mit deutscher Sprache und Zeitzone. Der Startdialog
+ * „Vereint einrichten“ gilt als schon gesehen, sonst liegt er über jeder Seite;
+ * mit `startSetup: true` erscheint er wie beim ersten Öffnen.
+ */
+export async function newContext(browser, { startSetup = false, ...contextOptions } = {}) {
   const context = await browser.newContext({ locale: 'de-DE', timezoneId: 'Europe/Berlin', ...contextOptions });
+  for (const setup of contextSetup) await setup(browser, context);
+  if (!startSetup) {
+    await context.addInitScript(() => {
+      try {
+        localStorage.setItem('vereint.startSetup', 'v1');
+      } catch {
+        // ohne Speicher erscheint der Dialog eben
+      }
+    });
+  }
+  return context;
+}
+
+export async function login(browser, person, contextOptions = {}) {
+  const context = await newContext(browser, contextOptions);
   const page = await context.newPage();
   trackRequests(page);
   await page.goto(`${APP_URL}/`);
@@ -234,6 +258,20 @@ async function demoPhotos(context) {
 }
 
 const day = 24 * 60 * 60 * 1000;
+/** Nächster Wochentag (0 = Sonntag … 6 = Samstag) ab morgen, zur angegebenen Uhrzeit. */
+const nextWeekday = (weekday, hour, minute = 0) => {
+  const date = new Date(Date.now() + day);
+  while (date.getDay() !== weekday) date.setTime(date.getTime() + day);
+  date.setHours(hour, minute, 0, 0);
+  return date.toISOString();
+};
+
+/** Standorte der Reaktionen auf den Stammtisch-Moment (Weltkarte). */
+const RESPONSE_PLACES = {
+  jonas: { latitude: 48.1352, longitude: 11.5820 },
+  member: { latitude: 48.1374, longitude: 11.5755 },
+};
+
 const at = (offsetDays, hour, minute = 0) => {
   const date = new Date(Date.now() + offsetDays * day);
   date.setHours(hour, minute, 0, 0);
@@ -252,22 +290,23 @@ export async function seedAppData(sessions) {
     ids[key] = (await api[key].get('/users/me')).id;
   }
 
-  // Getränke- und Speisenkatalog (Vorstand schlägt vor und gibt frei).
+  // Getränke- und Speisenkatalog (Vorstand schlägt vor und gibt frei), mit Füllmenge
+  // und Kalorien für die Getränkestatistik.
   const drinkSpecs = [
-    ['Helles 0,5 l', 'Bier', '3.50', '1.10', '4001234500011'],
-    ['Weißbier 0,5 l', 'Bier', '3.80', '1.25', '4001234500028'],
-    ['Radler 0,5 l', 'Bier', '3.20', '1.00', '4001234500035'],
-    ['Apfelschorle 0,5 l', 'Alkoholfrei', '2.50', '0.70', '4001234500042'],
-    ['Spezi 0,5 l', 'Alkoholfrei', '2.50', '0.75', '4001234500059'],
-    ['Wasser 0,5 l', 'Alkoholfrei', '1.50', '0.35', '4001234500066'],
-    ['Obstler 2 cl', 'Schnaps', '2.00', '0.60', '4001234500073'],
+    ['Helles 0,5 l', 'Bier', '3.50', '1.10', '4001234500011', 500, 215],
+    ['Weißbier 0,5 l', 'Bier', '3.80', '1.25', '4001234500028', 500, 225],
+    ['Radler 0,5 l', 'Bier', '3.20', '1.00', '4001234500035', 500, 170],
+    ['Apfelschorle 0,5 l', 'Alkoholfrei', '2.50', '0.70', '4001234500042', 500, 120],
+    ['Spezi 0,5 l', 'Alkoholfrei', '2.50', '0.75', '4001234500059', 500, 210],
+    ['Wasser 0,5 l', 'Alkoholfrei', '1.50', '0.35', '4001234500066', 500, 0],
+    ['Obstler 2 cl', 'Schnaps', '2.00', '0.60', '4001234500073', 20, 45],
     // Steht im Katalog, aber auf keiner Getränkeliste: zeigt beim Scannen die Wahl
     // zwischen Bezahlen und Fremdgetränk.
-    ['Kellerbier 0,5 l', 'Bier', '3.60', '1.20', SCAN_CHOICE_BARCODE],
+    ['Kellerbier 0,5 l', 'Bier', '3.60', '1.20', SCAN_CHOICE_BARCODE, 500, 220],
   ];
   const drinks = [];
-  for (const [name, category, price, cost, barcode] of drinkSpecs) {
-    const drink = await api.board.post('/drinks', { name, category, defaultPrice: price, costPrice: cost });
+  for (const [name, category, price, cost, barcode, volumeMl, kcalPerServing] of drinkSpecs) {
+    const drink = await api.board.post('/drinks', { name, category, defaultPrice: price, costPrice: cost, nutrition: { volumeMl, kcalPerServing } });
     if (drink.status !== 'approved') await api.board.post(`/drinks/${drink.id}/approve`);
     await api.board.post(`/drinks/${drink.id}/barcodes`, { barcode });
     drinks.push(drink);
@@ -373,6 +412,32 @@ export async function seedAppData(sessions) {
     'completed',
   );
 
+  // Wiederkehrendes Event: Schafkopfrunde jeden Mittwoch, acht Termine. In der
+  // Eventliste steht nur der nächste Termin mit dem Kennzeichen „Wiederkehrend“.
+  const schafkopf = await api.board.post('/events', {
+    title: 'Schafkopfrunde',
+    description: 'Jeden Mittwoch im Nebenzimmer. Neue Spieler sind willkommen.',
+    location: 'Vereinsheim, Nebenzimmer',
+    startsAt: nextWeekday(3, 19, 30),
+    endsAt: nextWeekday(3, 22, 30),
+    status: 'published',
+    inviteAllMembers: true,
+    recurrence: { frequency: 'WEEKLY', interval: 1, weekdays: ['WE'], count: 8, inviteLeadDays: 14 },
+  });
+  for (const key of ['member', 'felix']) {
+    await api[key].put(`/events/${schafkopf.id}/rsvp`, { status: 'accepted' }).catch(() => {});
+  }
+  // Serienchat: eine Nachricht, danach sagt Mia ab und Jonas schreibt zurück.
+  try {
+    await api.felix.post(`/events/${schafkopf.id}/chat/messages`, { message: 'Ich bringe ein neues Blatt mit, das alte ist durch 😄' });
+    await api.jonas.put(`/events/${schafkopf.id}/rsvp`, { status: 'accepted' });
+    await api.mia.put(`/events/${schafkopf.id}/rsvp`, { status: 'declined' });
+    await api.mia.post(`/events/${schafkopf.id}/chat/messages`, { message: 'Diesmal bin ich leider nicht dabei, nächste Woche wieder!' });
+    await api.jonas.post(`/events/${schafkopf.id}/chat/messages`, { message: 'Schade! Dann spielen wir zu dritt mit Lena und Felix.' });
+  } catch (error) {
+    console.warn(`Serienchat: ${error.message}`);
+  }
+
   // Guthaben aufladen (Kasse).
   const topups = { member: '50.00', board: '40.00', admin: '30.00', jonas: '25.00', mia: '20.00', felix: '15.00' };
   for (const [key, amount] of Object.entries(topups)) {
@@ -415,6 +480,21 @@ export async function seedAppData(sessions) {
     }
   }
 
+  // Getränkebestand: Spezi ist ausverkauft, Wasser wird nicht gezählt.
+  const stock = { Helles: 46, Weißbier: 22, Radler: 12, Apfelschorle: 23, Spezi: 0, Obstler: 9, Kellerbier: 10 };
+  for (const [prefix, quantity] of Object.entries(stock)) {
+    const drink = drinks.find((d) => d.name.startsWith(prefix));
+    if (drink) await api.board.put(`/drinks/${drink.id}/stock`, { quantity }).catch((e) => console.warn(`Bestand: ${e.message}`));
+  }
+
+  // Kassenbuch: Anfangsbestand und ein Getränkeeinkauf.
+  try {
+    await api.board.postIdempotent('/ledger/cash/entries', { direction: 'deposit', amount: '150.00', reason: 'Anfangsbestand Bierkasse' });
+    await api.board.postIdempotent('/ledger/cash/entries', { direction: 'withdrawal', amount: '86.40', reason: 'Getränkeeinkauf Getränkemarkt' });
+  } catch (error) {
+    console.warn(`Kassenbuch: ${error.message}`);
+  }
+
   // Chat am Stammtisch und bei der Wanderung.
   const chat = [
     [stammtisch, 'board', 'Servus zusammen! Heute ab 18:30 im Vereinsheim, die Spätzle sind bestellt.'],
@@ -434,10 +514,31 @@ export async function seedAppData(sessions) {
     ['board', 'Hallo zusammen, die Getränkeliste fürs Sommerfest ist abgerechnet. Danke an alle Helfer!'],
     ['jonas', 'Weiß jemand, ob der Schlüssel fürs Vereinsheim wieder beim Wirt liegt?'],
     ['admin', 'Ja, liegt hinter der Theke.'],
-    ['mia', 'Für die Weihnachtsfeier suchen wir noch Preise für die Tombola 🎁'],
   ];
   if (clubChat) {
-    for (const [key, message] of clubMessages) await api[key].post(`/conversations/${clubChat.id}/messages`, { message });
+    const clubPost = (key, body) => api[key].post(`/conversations/${clubChat.id}/messages`, body);
+    // Eine Nachricht, die Mia der Gruppe meldet (für „Meldungen“ im Vorstand).
+    try {
+      const spam = await clubPost('felix', { message: 'Verkaufe Winterreifen, 4 Stück, kaum gefahren. Bei Interesse melden!' });
+      await api.mia.post(`/conversations/${clubChat.id}/messages/${spam.id}/report`, { reason: 'spam', note: 'Hat mit dem Verein nichts zu tun.' });
+    } catch (error) {
+      console.warn(`Meldung: ${error.message}`);
+    }
+    for (const [key, message] of clubMessages) await clubPost(key, { message });
+    // Eine Umfrage im Gruppenchat, auf die schon einige geantwortet haben.
+    try {
+      const poll = await clubPost('board', {
+        message: 'Wohin geht der Vereinsausflug im Frühjahr?',
+        poll: { options: ['Brauereiführung in Andechs', 'Kanutour auf der Isar', 'Tegernsee mit Schifffahrt'] },
+      });
+      const votes = { jonas: [0], mia: [2], felix: [0], admin: [1] };
+      for (const [key, options] of Object.entries(votes)) {
+        await api[key].post(`/conversations/${clubChat.id}/messages/${poll.id}/poll/votes`, { options });
+      }
+    } catch (error) {
+      console.warn(`Umfrage: ${error.message}`);
+    }
+    await clubPost('mia', { message: 'Für die Weihnachtsfeier suchen wir noch Preise für die Tombola 🎁' });
   }
   const direct = async (from, to, lines) => {
     const conversation = await api[from].post('/direct-conversations', { userId: ids[to] });
@@ -458,6 +559,9 @@ export async function seedAppData(sessions) {
       title: 'Prost auf den Vereinsabend!',
       topicType: 'toast',
       message: 'Alle Gläser hoch 🍻',
+      consent: true,
+      latitude: 48.1374,
+      longitude: 11.5755,
       // Lang genug, damit der Moment auch bei späteren Aufnahmen mit `--reuse` noch läuft.
       durationMinutes: 240,
     });
@@ -465,13 +569,27 @@ export async function seedAppData(sessions) {
     const [toastPhoto, viewPhoto] = await demoPhotos(sessions.member.context);
     const respond = async (key, statusText, photo) => {
       const mediaIds = photo ? [(await api[key].upload(`/moments/${moment.id}/media`, photo, 'image/jpeg')).id] : [];
-      await api[key].post(`/moments/${moment.id}/responses`, { reaction: 'TOAST', statusText, mediaIds });
+      const place = RESPONSE_PLACES[key];
+      await api[key].post(`/moments/${moment.id}/responses`, { reaction: 'TOAST', statusText, mediaIds, ...(place ? { consent: true, ...place } : {}) });
     };
     await respond('mia', 'Prost!');
     await respond('jonas', 'Gruß von der Terrasse', viewPhoto);
     await respond('member', 'Prost aus dem Vereinsheim!', toastPhoto);
   } catch (error) {
     console.warn(`Moment konnte nicht angelegt werden: ${error.message}`);
+  }
+  // Zwei abgeschlossene Moments an anderen Orten für die Weltkarte.
+  for (const [key, title, latitude, longitude] of [
+    ['jonas', 'Gipfelbier auf der Kampenwand', 47.7553, 12.3536],
+    ['mia', 'Grüße aus Südtirol', 46.4983, 11.3548],
+  ]) {
+    try {
+      const done = await api[key].post('/moments', { title, topicType: 'toast', consent: true, latitude, longitude, durationMinutes: 60 });
+      await api.member.post(`/moments/${done.id}/responses`, { reaction: 'TOAST', statusText: 'Prost!' });
+      await api[key].post(`/moments/${done.id}/complete`);
+    } catch (error) {
+      console.warn(`Moment „${title}“: ${error.message}`);
+    }
   }
 
   // Rundbrief und Infotafel vom Vorstand.
@@ -497,6 +615,9 @@ export async function seedAppData(sessions) {
   // Gast-Einladung für den Stammtisch (Link für die Gast-Anleitung).
   const invite = await api.board.post(`/events/${stammtisch.id}/invites`, { maxUses: 5, expiresInMinutes: 7 * 24 * 60, role: 'guest' });
 
+  // Name der Gruppe, wie er oben in der Kopfzeile steht.
+  await api.admin.put('/stammtisch', { name: GROUP_NAME }).catch((e) => console.warn(`Gruppenname: ${e.message}`));
+
   // Zweite Gruppe: Felix eröffnet sie, Jonas tritt per Einladungslink bei. Beide
   // sehen danach nach der Anmeldung die Seite „Gruppe wählen“. Steht am Ende,
   // weil Anfragen mit zwei Gruppen ohne Auswahl nicht mehr eindeutig sind.
@@ -515,5 +636,5 @@ export async function seedAppData(sessions) {
     console.warn(`Zweite Gruppe konnte nicht angelegt werden: ${error.message}`);
   }
 
-  return { ids, events: { stammtisch, wanderung, weihnachten }, inviteAcceptPath: invite.acceptPath, groupJoinPath };
+  return { ids, events: { stammtisch, wanderung, weihnachten, schafkopf }, inviteAcceptPath: invite.acceptPath, groupJoinPath };
 }

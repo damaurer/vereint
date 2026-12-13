@@ -10,6 +10,8 @@ Deine Vorstandsbereiche findest du am Handy unter **Mehr**, Abschnitt **Verwaltu
 
 | Ich möchte … | So geht's |
 | :--- | :--- |
+| sehen, wie viel Geld in der Kasse sein sollte | **Kasse & Finanzen** → **Kassenstand** ganz oben |
+| einen Getränkeeinkauf oder eine Spende verbuchen | **Kasse & Finanzen** → **Geld zubuchen oder abbuchen** |
 | Bargeld als Guthaben einbuchen | **Kasse & Finanzen** → Mitglied antippen → **Aufladen** |
 | Guthaben auszahlen | **Kasse & Finanzen** → Mitglied antippen → **Auszahlen** |
 | ein neues Event planen | **Events** → **Event anlegen** |
@@ -45,11 +47,37 @@ Deine Vorstandsbereiche findest du am Handy unter **Mehr**, Abschnitt **Verwaltu
 
 ## Kasse & Finanzen
 
-<img src="bilder/v-kasse.png" alt="Kasse und Finanzen" width="300" align="right">
+<img src="bilder/v-kasse.png" alt="Kassenstand der Gruppe" width="300" align="right">
 
-Hier verwaltet der Kassenwart die Bierkasse.
+Hier verwaltet der Kassenwart die Bierkasse. Die Seite gibt es nur in Gruppen mit Guthaben.
 
-**Mitglieder und Guthaben**: Oben stehen das Guthaben aller Mitglieder zusammen, die Zahl der Mitglieder und wie viele im Minus sind (rot, wenn es welche gibt). Darunter die Liste aller Mitglieder mit Guthaben und Datum der letzten Buchung; ein Minus-Guthaben ist rot. Mit **Mitglied suchen** findest du jemanden schnell über den Namen.
+**Kassenstand der Gruppe**: Ganz oben stehen drei Zahlen.
+
+- **Kassenstand**: das Geld, das in der Kasse sein sollte. Zählst du das Bargeld nach, sollte genau dieser Betrag herauskommen.
+- **Guthaben der Mitglieder**: was die Mitglieder zusammen noch an Guthaben haben. Dieses Geld liegt zwar in der Kasse, gehört aber den Mitgliedern.
+- **Gewinn**: Kassenstand minus Guthaben, also was der Gruppe wirklich gehört.
+
+**So setzt sich der Kassenstand zusammen** klappt die Rechnung auf: eingezahltes minus ausgezahltes Guthaben, Verkäufe ohne Guthaben (falls die Gruppe zeitweise ohne Guthaben lief) und die Zu- und Abbuchungen des Vorstands. Käufe mit Guthaben bewegen kein Bargeld: Sie senken nur das Guthaben des Mitglieds und erhöhen so den Gewinn.
+
+<br clear="right">
+
+<img src="bilder/v-kassenbuch.png" alt="Geld zubuchen oder abbuchen und Kassenbuch" width="300" align="right">
+
+**Geld zubuchen oder abbuchen**: Für alles, was nicht über ein Mitgliedskonto läuft.
+
+1. **Zubuchen** (etwa eine Spende oder der Anfangsbestand der Kasse) oder **Abbuchen** (etwa der Getränkeeinkauf) wählen.
+2. **Betrag** und **Grund** eintragen. Beides ist Pflicht.
+3. Auf **Zubuchen** bzw. **Abbuchen** tippen.
+
+Das **Kassenbuch** darunter zeigt alle Zu- und Abbuchungen, die neueste oben, mit Datum und wer gebucht hat. Eine Fehlbuchung wird nicht gelöscht: **Stornieren** und dann **Wirklich stornieren** bucht sie mit einer Gegenbuchung zurück; beide Zeilen bleiben stehen, die erste mit dem Hinweis **Storniert**. Jede Buchung lässt sich nur einmal stornieren. Buchungen und Stornos stehen auch in **Letzte Aktionen**.
+
+Die Einkaufspreise aus dem Getränkekatalog zählen nicht zum Kassenstand, sonst würde ein Einkauf doppelt abgezogen. Bucht den Einkauf deshalb hier ab; die Einkaufspreise braucht nur die Eventabrechnung (Wareneinsatz, Reingewinn).
+
+<br clear="right">
+
+<img src="bilder/v-kasse-mitglieder.png" alt="Mitglieder und Guthaben" width="300" align="right">
+
+**Mitglieder und Guthaben**: Darunter stehen das Guthaben aller Mitglieder zusammen, die Zahl der Mitglieder und wie viele im Minus sind (rot, wenn es welche gibt). Es folgt die Liste aller Mitglieder mit Guthaben und Datum der letzten Buchung; ein Minus-Guthaben ist rot. Mit **Mitglied suchen** findest du jemanden schnell über den Namen.
 
 <br clear="right">
 
@@ -195,7 +223,7 @@ Vereint warnt, wenn ein Name oder Strichcode schon vergeben ist. **Speichern** �
 
 ### Strich-Kategorien
 
-<img src="screens/strich-kategorien.png" alt="Strich-Kategorien" width="300" align="right">
+<img src="bilder/v-strich-kategorien.png" alt="Strich-Kategorien" width="300" align="right">
 
 Unter **Getränkekatalog → Strich-Kategorien** legst du fest, welche Spalten die Strichliste am Thekenterminal hat. Eine Strich-Kategorie fasst Getränke zusammen, die an der Theke gleich viel kosten, zum Beispiel „Bier“ für 3,00 € oder „Alkoholfrei“ für 2,00 €.
 
@@ -218,6 +246,8 @@ Getränke ohne Kategorie und Speisen stehen am Terminal in der Spalte **Sonstige
 
 ### Getränkebestand
 
+<img src="bilder/v-bestand.png" alt="Getränkebestand" width="300" align="right">
+
 Unter **Getränkekatalog → Bestand** trägst du ein, wie viele Flaschen eines Getränks noch da sind, zum Beispiel nach dem Einkauf oder dem Zählen im Kühlschrank. Zahl eingeben, **Speichern**, fertig.
 
 - Jede Buchung zieht eine Flasche ab: ein Strich am Thekenterminal oder im Kiosk-Modus, ein Kauf per Strichcode oder aus dem Katalog, eine Runde und ein Kauf mit Guthaben ohne Event.
@@ -225,6 +255,9 @@ Unter **Getränkekatalog → Bestand** trägst du ein, wie viele Flaschen eines 
 - Bei **0** ist das Getränk **ausverkauft**. Es lässt sich dann nirgends mehr buchen, bis du den Bestand wieder auffüllst. Am Terminal ist es ausgegraut, im Katalog und beim Bezahlen steht „Ausverkauft“.
 - Ein **leeres Feld** oder **Nicht zählen** heißt: Der Bestand wird für dieses Getränk nicht gezählt, es ist unbegrenzt buchbar. So ist jedes Getränk, bis du zum ersten Mal einen Bestand einträgst.
 - Fremdgetränke (nur für die Statistik) kommen nicht aus dem Vorrat der Gruppe und ändern den Bestand nicht.
+- Mit **Getränk suchen** findest du ein Getränk in einer langen Liste schnell.
+
+<br clear="right">
 
 <img src="bilder/v-getraenkedatenbank.png" alt="Getränkedatenbank" width="300" align="right">
 
@@ -286,7 +319,11 @@ Ein Thekenterminal im Kiosk-Modus lässt sich am Gerät nur mit seiner PIN verla
 
 Das Gerät verlässt den Kiosk-Modus innerhalb weniger Sekunden. Start, Fernentsperrung und PIN-Sperren stehen in **Letzte Aktionen**.
 
+<br clear="right">
+
 ## Meldungen
+
+<img src="bilder/v-meldungen.png" alt="Meldungen der Gruppe" width="300" align="right">
 
 Mitglieder können Chatnachrichten, Moments und Antworten auf Moments melden. Die Meldungen landen unter **Vorstand** → **Meldungen**; die Kachel zeigt die Zahl offener Meldungen. Sehen und bearbeiten darf sie, wer Chats moderiert oder Mitglieder verwaltet (`chat.moderate` oder `members.manage`, also Vorstand und Admin).
 
@@ -296,6 +333,8 @@ Jede Meldung zeigt, was gemeldet wurde, den Grund, die Notiz, wer gemeldet hat u
 - **Ohne Folgen schließen** lässt den Inhalt stehen.
 
 Beides steht danach in **Letzte Aktionen**. Mit **Erledigte Meldungen zeigen** siehst du auch, was schon bearbeitet wurde.
+
+<br clear="right">
 
 ## Statistik der Gruppe
 
