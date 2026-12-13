@@ -53,12 +53,15 @@ type Sort = 'count' | 'kcal';
     `
       .drink-toolbar {
         display: flex;
+        flex-wrap: wrap;
         gap: 0.5rem;
         align-items: stretch;
       }
 
+      /* Am schmalen Handy rutscht die Sortierung in die nächste Zeile statt über den Rand. */
       .drink-toolbar .stats-segmented {
-        flex: 1 1 auto;
+        flex: 1 1 14rem;
+        min-width: 0;
       }
 
       .sort-button {
