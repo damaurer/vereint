@@ -1,11 +1,8 @@
 package de.maurer.baseservice.tenancy
 
 import de.maurer.baseservice.domain.GroupKind
-import de.maurer.baseservice.repository.StammtischMemberRepository
-import de.maurer.baseservice.repository.StammtischRepository
-import de.maurer.baseservice.repository.StammtischRoleRepository
-import de.maurer.baseservice.repository.UserPermissionRepository
-import de.maurer.baseservice.repository.UserRoleRepository
+import de.maurer.baseservice.domain.StammtischRoleEntity
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
 import java.util.UUID
 
@@ -25,46 +22,85 @@ data class MembershipView(
 /**
  * Liest die Mitgliedschaften einer Person über alle Stammtische.
  *
- * Läuft ausschließlich im System-Kontext (siehe [memberships]), weil die
+ * Läuft im System-Kontext ([TenantTransactions.queryAsSystem]), weil die
  * Auswahl des Stammtischs vor dem eigentlichen Stammtisch-Kontext passiert.
- * Die Methode gibt nur Daten der Person selbst heraus.
+ * Viele Dienste fragen die Mitgliedschaften mitten in ihrer Transaktion ab;
+ * die Abfrage nutzt dann deren Datenbankverbindung mit, statt eine zweite zu
+ * belegen. Die Methode gibt nur Daten der Person selbst heraus.
  */
 @Service
-class StammtischMemberships(
-    private val stammtischRepository: StammtischRepository,
-    private val memberRepository: StammtischMemberRepository,
-    private val roleRepository: StammtischRoleRepository,
-    private val userRoleRepository: UserRoleRepository,
-    private val userPermissionRepository: UserPermissionRepository,
-    private val tenantTransactions: TenantTransactions
-) {
+class StammtischMemberships(private val tenantTransactions: TenantTransactions) {
 
-    /** Eigene Transaktion im System-Kontext, auch wenn der Aufrufer schon in einer läuft. */
-    fun memberships(userId: UUID): List<MembershipView> = tenantTransactions.readAsSystem { load(userId) }
+    fun memberships(userId: UUID): List<MembershipView> = tenantTransactions.queryAsSystem { jdbc -> load(jdbc, userId) }
 
-    private fun load(userId: UUID): List<MembershipView> {
-        val members = memberRepository.findByUserIdAndActiveTrue(userId)
+    private data class Membership(
+        val stammtischId: UUID,
+        val name: String,
+        val kind: GroupKind,
+        val imageVersion: Int?,
+        val boardRole: String?
+    )
+
+    private fun load(jdbc: JdbcTemplate, userId: UUID): List<MembershipView> {
+        val members = jdbc.query(
+            """
+            select s.id, s.name, s.kind, s.image_key, s.image_version, m.board_role
+            from stammtisch_members m
+            join stammtische s on s.id = m.stammtisch_id
+            where m.user_id = ? and m.active = true and s.archived = false
+            """.trimIndent(),
+            { rs, _ ->
+                Membership(
+                    stammtischId = rs.getObject("id", UUID::class.java),
+                    name = rs.getString("name"),
+                    kind = GroupKind.valueOf(rs.getString("kind")),
+                    imageVersion = rs.getInt("image_version").takeIf { rs.getString("image_key") != null },
+                    boardRole = rs.getString("board_role")
+                )
+            },
+            userId
+        )
         if (members.isEmpty()) return emptyList()
-        val stammtische = stammtischRepository.findAllById(members.mapNotNull { it.stammtischId })
-            .filter { !it.archived }
-            .associateBy { it.id }
-        return members.mapNotNull { member ->
-            val stammtisch = stammtische[member.stammtischId] ?: return@mapNotNull null
-            val roles = userRoleRepository.findByStammtischIdAndIdUserId(stammtisch.id, userId).map { it.id.role }.toSet()
-            val definitions = roleRepository.findByStammtischId(stammtisch.id).associate { it.code to it.permissionSet() }
-            val custom = userPermissionRepository.findByStammtischIdAndIdUserId(stammtisch.id, userId)
-                .map { it.id.permission }
+
+        val roles = groupBy(jdbc, "select stammtisch_id, role from user_roles where user_id = ?", userId)
+        val custom = groupBy(jdbc, "select stammtisch_id, permission from user_permissions where user_id = ?", userId)
+        val definitions = mutableMapOf<UUID, MutableMap<String, Set<String>>>()
+        jdbc.query(
+            """
+            select r.stammtisch_id, r.code, r.permissions
+            from stammtisch_roles r
+            join stammtisch_members m on m.stammtisch_id = r.stammtisch_id
+            where m.user_id = ? and m.active = true
+            """.trimIndent(),
+            { rs ->
+                definitions.getOrPut(rs.getObject(1, UUID::class.java)) { mutableMapOf() }[rs.getString(2)] =
+                    StammtischRoleEntity.parsePermissions(rs.getString(3))
+            },
+            userId
+        )
+
+        return members.map { member ->
+            val memberRoles = roles[member.stammtischId].orEmpty()
+            val roleDefinitions = definitions[member.stammtischId].orEmpty()
             MembershipView(
-                stammtischId = stammtisch.id,
-                stammtischName = stammtisch.name,
-                roles = roles,
-                permissions = stammtisch.kind.effectivePermissions(
-                    roles.flatMapTo(mutableSetOf()) { definitions[it].orEmpty() } + custom
+                stammtischId = member.stammtischId,
+                stammtischName = member.name,
+                roles = memberRoles,
+                permissions = member.kind.effectivePermissions(
+                    memberRoles.flatMapTo(mutableSetOf()) { roleDefinitions[it].orEmpty() } +
+                        custom[member.stammtischId].orEmpty()
                 ),
-                boardRole = member.boardRole?.name,
-                imageVersion = stammtisch.imageVersion.takeIf { stammtisch.imageKey != null },
-                kind = stammtisch.kind
+                boardRole = member.boardRole,
+                imageVersion = member.imageVersion,
+                kind = member.kind
             )
         }.sortedBy { it.stammtischName.lowercase() }
+    }
+
+    /** Zweispaltige Abfrage (Stammtisch, Wert) als Werte je Stammtisch. */
+    private fun groupBy(jdbc: JdbcTemplate, sql: String, userId: UUID): Map<UUID, Set<String>> {
+        val result = mutableMapOf<UUID, MutableSet<String>>()
+        jdbc.query(sql, { rs -> result.getOrPut(rs.getObject(1, UUID::class.java)) { mutableSetOf() }.add(rs.getString(2)) }, userId)
+        return result
     }
 }

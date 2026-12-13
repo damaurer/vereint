@@ -30,6 +30,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
 import org.springframework.data.jpa.domain.Specification
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
@@ -62,7 +63,14 @@ class UserService(
      *
      * Nebenläufige Erstanfragen derselben Person führen im Verlierer zu einer
      * `DataIntegrityViolationException`; in diesem Fall wird erneut gelesen.
+     *
+     * Öffnet selbst keine Transaktion (`SUPPORTS`): Das Anlegen läuft in einer
+     * eigenen (`REQUIRES_NEW`). Beim ersten Aufruf je Anfrage
+     * ([de.maurer.baseservice.tenancy.StammtischContextFilter]) hält die
+     * Anfrage so nie zwei Verbindungen gleichzeitig, auch wenn viele Personen
+     * sich zum ersten Mal anmelden.
      */
+    @Transactional(propagation = Propagation.SUPPORTS)
     fun getOrCreateUser(principal: UserPrincipal): UserEntity {
         if (principal.subject.isBlank()) {
             throw AccessDeniedException(Msg("error.user.subjectRequired"), ErrorCode.ACCESS_DENIED)

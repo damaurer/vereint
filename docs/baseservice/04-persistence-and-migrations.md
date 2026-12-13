@@ -61,6 +61,11 @@ Alle Entities liegen unter `de.maurer.baseservice.domain` und sind nach Fachdom�
 - Fach-Services tragen standardmäßig `@Service @Transactional`.
 - Lese-Operationen werden explizit mit `@Transactional(readOnly = true)` annotiert. Dies aktiviert Hibernate-Leseoptimierungen (Flush-Mode `MANUAL`, kein Dirty-Checking).
 - Bei geschachtelten Operationen mit Race-Condition-Gefahr (z. B. `UserProvisioningService.createUser`) wird `Propagation.REQUIRES_NEW` eingesetzt, um die innere Transaktion unabhängig von der äußeren zu isolieren.
+- **Keine zweite Verbindung mitten in einer Transaktion.** `REQUIRES_NEW` (auch `TenantTransactions.inStammtisch`, `readInStammtisch`, `asSystem`, `readAsSystem`) holt eine zweite Verbindung aus dem Pool, während die äußere Transaktion ihre noch hält. Tun das so viele Anfragen gleichzeitig, wie der Pool Verbindungen hat (Standard 10), wartet jede auf eine Verbindung, die nie frei wird: Der Fachservice hängt bis zum Pool-Timeout (30 s), der BFF meldet „Fachservice nicht erreichbar“. Deshalb:
+  - Methoden, die je Gruppe eigene Transaktionen öffnen (Chat-Liste, Kalender, persönliche Mitteilungen, Statistik), tragen selbst kein `@Transactional`.
+  - Kurze Lesezugriffe im System-Kontext, die mitten in einer Transaktion nötig sind (`StammtischMemberships`, `SharedGroups`, `TenantLookup`), laufen per SQL über `TenantTransactions.queryAsSystem` auf der Verbindung der laufenden Transaktion. Die Row-Level-Security ist dabei nur für diese Abfrage und nur in dieser Transaktion aufgehoben (`set_config(..., true)`).
+  - `UserService.getOrCreateUser` öffnet selbst keine Transaktion (`SUPPORTS`), damit das Anlegen beim ersten Login nicht verschachtelt.
+  - `TenantTransactions` meldet verschachtelte Aufrufe als Warnung im Log; in den Tests brechen sie ab (`vereint.tenancy.fail-on-nested-transactions=true`). `ConnectionPoolLoadPostgresTest` belastet einen Pool mit zwei Verbindungen parallel mit diesen Anfragen.
 
 ### 2. Optimistic Locking mit `@Version`
 Um *Lost Updates* bei gleichzeitigen Schreibzugriffen zu verhindern, besitzen alle relevanten Entities eine Versionsspalte:
