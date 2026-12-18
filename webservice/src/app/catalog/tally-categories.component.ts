@@ -152,6 +152,46 @@ interface TallyCategoriesData {
   `,
   styles: [
     `
+      /* Formularfelder und kleine Knöpfe; die globalen Styles kennen diese Klassen nicht. */
+      .form-field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+      .form-field input,
+      .form-field select,
+      .tally-price input {
+        box-sizing: border-box;
+        min-height: var(--vereint-control-height);
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--vereint-control-radius);
+        background-color: var(--color-surface-raised);
+        color: var(--color-text);
+        font: inherit;
+        font-weight: normal;
+      }
+      .btn-secondary-sm {
+        min-height: 2.25rem;
+        padding: 0.4rem 0.8rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-sm);
+        background-color: var(--color-surface-subtle);
+        color: var(--color-text);
+        font: inherit;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn-secondary-sm:hover:not(:disabled) {
+        border-color: var(--color-border-dark);
+      }
+      .btn-secondary-sm:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
       .tally-header {
         display: flex;
         flex-wrap: wrap;

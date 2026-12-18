@@ -1,6 +1,6 @@
 # Vereint – Benutzerhandbuch
 
-Dieses Handbuch erklärt Vereint aus Sicht der Menschen, die die App im Alltag ihrer Gruppe nutzen. Eine Gruppe kann ein Stammtisch, ein Verein, ein Team oder jede andere Gemeinschaft sein. Jede Rolle hat einen eigenen Leitfaden. Alle Bilder sind echte Aufnahmen der App mit Beispieldaten eines Treffens („Stammtisch Oktober“).
+Dieses Handbuch erklärt Vereint aus Sicht der Menschen, die die App im Alltag ihrer Gruppe nutzen. Eine Gruppe kann ein Stammtisch, ein Verein, ein Team oder jede andere Gemeinschaft sein. Jede Rolle hat einen eigenen Leitfaden. Alle Bilder sind echte Aufnahmen der App mit Beispieldaten der Gruppe „Stammtisch Isartal“ und ihres Treffens „Stammtisch Oktober“.
 
 ## Welcher Leitfaden ist für mich?
 
@@ -32,10 +32,11 @@ Die Rollen bauen aufeinander auf: Vorstand und Administratoren sind zugleich Mit
 - Die Seite **Plattform** (`/plattform`) ist nur für das Vereint-Team und wird hier nicht weiter beschrieben.
 - **Impressum** und **AGB** zeigen oben den Hinweis „Entwurf“, solange der Betreiber seine Angaben noch nicht eingetragen hat.
 
-## Zwei Arten von Bildern
+## Die Bilder
 
-- **`bilder/`** enthält echte Aufnahmen der laufenden App. Sie stehen in den Leitfäden 01 bis 06 und zeigen den aktuellen Stand.
-- **`screens/`** enthält die Bildschirme aus dem Design-Entwurf, gerendert aus [`docs/design/screens`](../design/screens/README.md). Sie stehen im Kapitel [Die App Bildschirm für Bildschirm](07-alle-screens.md) und zeigen das Zielbild des Designs. Bildschirme, die es im Entwurf nicht gibt, zeigt dieses Kapitel mit Bildern aus `bilder/`.
+Alle Bilder in [`bilder/`](bilder/) sind echte Aufnahmen der laufenden App mit Demo-Daten, auch im Kapitel [Die App Bildschirm für Bildschirm](07-alle-screens.md). Die Karte der Moments zeigt in den Bildern Ersatzkacheln mit Land, Wasser und Grenzen, weil die Aufnahme ohne Zugriff auf OpenStreetMap lief; in der App kommen die Kacheln von OpenStreetMap.
+
+Der Ordner [`screens/`](screens/) enthält die Bildschirme aus dem früheren Design-Entwurf ([`docs/design/screens`](../design/screens/README.md)). Das Handbuch nutzt sie nicht mehr.
 
 ## Bilder neu erzeugen
 
