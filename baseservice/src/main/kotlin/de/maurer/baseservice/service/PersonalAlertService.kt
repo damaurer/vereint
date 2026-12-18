@@ -21,7 +21,8 @@ import de.maurer.baseservice.tenancy.MembershipView
 import de.maurer.baseservice.tenancy.StammtischMemberships
 import de.maurer.baseservice.tenancy.TenantTransactions
 import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.support.TransactionTemplate
 import java.time.Duration
 import java.time.Instant
 
@@ -39,9 +40,13 @@ import java.time.Instant
  * sobald sie angenommen oder abgelehnt ist. Jeder Eintrag gehört nur dem
  * Aufrufer. Die Daten jeder Gruppe liest eine eigene Transaktion in deren
  * Kontext ([TenantTransactions]), sodass die Gruppentrennung greift.
+ *
+ * Die Methoden selbst sind deshalb nicht `@Transactional`: Die persönlichen
+ * Einträge (Direktnachrichten, Freunde) liest eine eigene kurze Transaktion,
+ * die vor den Gruppen endet. So hält keine Anfrage zwei Verbindungen
+ * gleichzeitig (siehe [TenantTransactions]).
  */
 @Service
-@Transactional(readOnly = true)
 class PersonalAlertService(
     private val friendshipRepository: FriendshipRepository,
     private val participantRepository: DirectParticipantRepository,
@@ -56,10 +61,23 @@ class PersonalAlertService(
     private val eventRepository: EventRepository,
     private val eventParticipantRepository: EventParticipantRepository,
     private val chatReceipts: ChatReceipts,
-    private val seriesChats: SeriesChats
+    private val seriesChats: SeriesChats,
+    transactionManager: PlatformTransactionManager
 ) {
 
+    private val readOnly = TransactionTemplate(transactionManager).apply { isReadOnly = true }
+    private val readWrite = TransactionTemplate(transactionManager)
+
     fun alerts(principal: UserPrincipal, now: Instant = Instant.now()): List<NotificationDto> {
+        val (caller, personal) = readOnly.execute { personalAlerts(principal, now) }!!
+        val groups = memberships.memberships(caller.id).flatMap { membership ->
+            tenantTransactions.readInStammtisch(membership.stammtischId) { groupAlerts(caller, membership) }
+        }
+        return (personal + groups).sortedByDescending { it.createdAt }
+    }
+
+    /** Direktnachrichten und Freundschaftsanfragen; gehören keiner Gruppe. */
+    private fun personalAlerts(principal: UserPrincipal, now: Instant): Pair<UserEntity, List<NotificationDto>> {
         val caller = userService.getOrCreateUser(principal)
         val direct = participantRepository.findByUserId(caller.id).mapNotNull { participant ->
             val conversation = participant.conversation ?: return@mapNotNull null
@@ -104,10 +122,7 @@ class PersonalAlertService(
                 else -> null
             }
         }
-        val groups = memberships.memberships(caller.id).flatMap { membership ->
-            tenantTransactions.readInStammtisch(membership.stammtischId) { groupAlerts(caller, membership) }
-        }
-        return (direct + friends + groups).sortedByDescending { it.createdAt }
+        return caller to (direct + friends)
     }
 
     /**
@@ -115,12 +130,14 @@ class PersonalAlertService(
      * Direktnachrichten sind damit auf diesem Gerät angekommen (Zugestellt-Haken).
      * Jede Gruppe in einer eigenen Transaktion in ihrem Kontext.
      */
-    @Transactional
     fun markDelivered(principal: UserPrincipal) {
-        val caller = userService.getOrCreateUser(principal)
-        participantRepository.findByUserId(caller.id).forEach { participant ->
-            participant.conversation?.let { chatReceipts.deliveredDirect(it, caller, participant) }
-        }
+        val caller = readWrite.execute {
+            val caller = userService.getOrCreateUser(principal)
+            participantRepository.findByUserId(caller.id).forEach { participant ->
+                participant.conversation?.let { chatReceipts.deliveredDirect(it, caller, participant) }
+            }
+            caller
+        }!!
         memberships.memberships(caller.id).forEach { membership ->
             tenantTransactions.inStammtisch(membership.stammtischId) {
                 readableChats(caller).forEach { (conversation, _) -> chatReceipts.delivered(conversation, caller) }

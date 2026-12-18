@@ -4,7 +4,6 @@ import de.maurer.baseservice.error.ErrorCode
 import de.maurer.baseservice.error.Msg
 import de.maurer.baseservice.error.ResourceNotFoundException
 import de.maurer.baseservice.support.SecureTokens
-import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
 import java.util.UUID
 
@@ -19,7 +18,6 @@ import java.util.UUID
  */
 @Component
 class TenantLookup(
-    private val jdbcTemplate: JdbcTemplate,
     private val tenantTransactions: TenantTransactions
 ) {
 
@@ -54,8 +52,8 @@ class TenantLookup(
     private fun <T> runInOrNone(stammtischId: UUID?, block: () -> T): T =
         if (stammtischId != null) TenantContext.runIn(stammtischId, block) else TenantContext.runWithoutTenant(block)
 
-    /** Eigene Verbindung im System-Kontext, auch innerhalb einer laufenden Transaktion. */
-    private fun single(sql: String, arg: Any): UUID? = tenantTransactions.readAsSystem {
-        jdbcTemplate.query(sql, { rs, _ -> rs.getObject(1, UUID::class.java) }, arg).firstOrNull()
+    /** Im System-Kontext; innerhalb einer laufenden Transaktion auf deren Verbindung. */
+    private fun single(sql: String, arg: Any): UUID? = tenantTransactions.queryAsSystem { jdbc ->
+        jdbc.query(sql, { rs, _ -> rs.getObject(1, UUID::class.java) }, arg).firstOrNull()
     }
 }

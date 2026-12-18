@@ -154,10 +154,15 @@ class StammtischRoleEntity(
     var version: Long = 0
 ) : StammtischScoped() {
 
-    fun permissionSet(): Set<String> =
-        permissions.split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+    fun permissionSet(): Set<String> = parsePermissions(permissions)
 
     fun assignPermissions(values: Collection<String>) {
         permissions = values.map { it.trim() }.filter { it.isNotEmpty() }.toSortedSet().joinToString(",")
+    }
+
+    companion object {
+        /** Liest die Spalte `permissions` (durch Komma getrennt). */
+        fun parsePermissions(value: String?): Set<String> =
+            value.orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
     }
 }
