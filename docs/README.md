@@ -8,7 +8,7 @@ Dieses Dokumentationszentrum bietet eine lückenlose, hochdetaillierte fachliche
 
 ## 📘 Benutzerhandbuch
 
-Das Handbuch für Mitglieder, Vorstand, Administration, Thekendienst und Gäste mit echten Screenshots liegt unter [`handbuch/`](handbuch/README.md). Jeden einzelnen Bildschirm erklärt [Die App Bildschirm für Bildschirm](handbuch/07-alle-screens.md), bebildert mit dem Design-Entwurf aus [`design/screens/`](design/screens/README.md).
+Das Handbuch für Mitglieder, Vorstand, Administration, Thekendienst und Gäste mit echten Screenshots liegt unter [`handbuch/`](handbuch/README.md). Jeden einzelnen Bildschirm erklärt [Die App Bildschirm für Bildschirm](handbuch/07-alle-screens.md), ebenfalls mit echten Aufnahmen der App.
 
 Kurzüberblick ohne Bildschirmfotos: [Funktionen](funktionen.md), [Rollen und Berechtigungen](rollen-und-berechtigungen.md) und [Offene Punkte](offene-punkte.md).
 

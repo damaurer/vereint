@@ -1,7 +1,7 @@
 package de.maurer.baseservice.tenancy
 
 import de.maurer.baseservice.domain.UserEntity
-import de.maurer.baseservice.repository.StammtischMemberRepository
+import de.maurer.baseservice.repository.UserRepository
 import org.springframework.stereotype.Component
 import java.util.UUID
 
@@ -22,28 +22,41 @@ data class GroupContact(val user: UserEntity, val groups: List<SharedGroup>)
 @Component
 class SharedGroups(
     private val memberships: StammtischMemberships,
-    private val memberRepository: StammtischMemberRepository,
+    private val userRepository: UserRepository,
     private val tenantTransactions: TenantTransactions
 ) {
 
-    /** Alle anderen aktiven Mitglieder der eigenen Gruppen mit aktivem Konto. */
+    /**
+     * Alle anderen aktiven Mitglieder der eigenen Gruppen mit aktivem Konto.
+     *
+     * Läuft oft mitten in der Transaktion eines Dienstes (Direktnachrichten,
+     * Freunde); [TenantTransactions.queryAsSystem] nutzt dann deren Verbindung.
+     */
     fun contactsOf(userId: UUID): List<GroupContact> {
         val own = memberships.memberships(userId).associate { it.stammtischId to it.stammtischName }
         if (own.isEmpty()) return emptyList()
-        val members = tenantTransactions.readAsSystem {
-            memberRepository.findByStammtischIdInAndActiveTrue(own.keys)
-                .mapNotNull { member -> member.user?.let { it to member.stammtischId } }
-                // Innerhalb der Transaktion laden; danach ist die Sitzung zu.
-                .onEach { (user, _) -> user.displayName }
+        val placeholders = own.keys.joinToString(",") { "?" }
+        val members = tenantTransactions.queryAsSystem { jdbc ->
+            jdbc.query(
+                "select user_id, stammtisch_id from stammtisch_members " +
+                    "where active = true and user_id <> ? and stammtisch_id in ($placeholders)",
+                { rs, _ -> rs.getObject(1, UUID::class.java) to rs.getObject(2, UUID::class.java) },
+                userId, *own.keys.toTypedArray()
+            )
         }
+        if (members.isEmpty()) return emptyList()
+        // Konten gehören keinem Stammtisch; das Repository liest sie im aktuellen Kontext.
+        val users = userRepository.findAllById(members.map { it.first }.toSet())
+            .filter { !it.disabled }
+            .associateBy { it.id }
         return members
-            .filter { (user, _) -> user.id != userId && !user.disabled }
-            .groupBy({ it.first.id }, { it })
-            .map { (_, entries) ->
+            .filter { (id, _) -> id in users }
+            .groupBy({ it.first }, { it.second })
+            .map { (id, groupIds) ->
                 GroupContact(
-                    user = entries.first().first,
-                    groups = entries.mapNotNull { (_, groupId) -> groupId?.let { id -> own[id]?.let { SharedGroup(id, it) } } }
-                        .distinctBy { it.id }
+                    user = users.getValue(id),
+                    groups = groupIds.distinct()
+                        .mapNotNull { groupId -> own[groupId]?.let { SharedGroup(groupId, it) } }
                         .sortedBy { it.name.lowercase() }
                 )
             }

@@ -1,10 +1,12 @@
 # Handbuch-Screenshots
 
 `capture.mjs` erzeugt alle Bilder in `docs/handbuch/bilder` neu. Es legt in einer
-frischen lokalen Umgebung Demo-Daten an (`seed.mjs`: Mitglieder, Getränke,
-Events mit Zusagen, Guthaben, Striche, Gruppen-, Event- und Direktchats, ein Moment
-mit zwei gezeichneten Fotos, Rundbrief und Infotafel, eine Gasteinladung, eine zweite
-Gruppe mit Einladungslink) und
+frischen lokalen Umgebung Demo-Daten an (`seed.mjs`: Gruppe „Stammtisch Isartal“,
+Mitglieder, Getränke mit Füllmenge, Kalorien und Bestand, Events mit Zusagen, eine
+wöchentliche Serie mit Serienchat, Guthaben, Kassenbuch, Striche und Runden, Gruppen-,
+Event- und Direktchats mit Umfrage und einer gemeldeten Nachricht, Moments mit
+gezeichneten Fotos und Standort, Rundbrief und Infotafel, eine Gasteinladung, eine
+zweite Gruppe mit Einladungslink) und
 fotografiert jede Ansicht als die Person, die sie im Alltag nutzt: Handy
 (390 × 844), Thekentablet quer (1180 × 820) oder Rechner (1280 × 860).
 
@@ -47,6 +49,22 @@ Neue Bilder ergänzt man als Eintrag in `SHOTS` in `capture.mjs`.
 Ist für die Playwright-Version kein eigener Browser installiert (etwa in einer
 Cloud-Umgebung), zeigt `HANDBOOK_CHROMIUM` auf ein vorhandenes Chromium, zum Beispiel
 `HANDBOOK_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`.
+
+Der Startdialog „Vereint einrichten“ gilt in allen Sitzungen des Skripts als schon
+gesehen (`newContext` in `seed.mjs`); nur das Bild `start-einrichten` zeigt ihn.
+Schlägt ein Bild fehl, nimmt das Skript die übrigen trotzdem auf und nennt am Ende die
+fehlenden; die holt man mit `--reuse` einzeln nach.
+
+### Karten ohne Zugriff auf OpenStreetMap
+
+Ist `tile.openstreetmap.org` nicht erreichbar (etwa in Cloud-Umgebungen), zeichnet
+`HANDBOOK_OFFLINE_TILES=1` die Kartenkacheln selbst: Land, Wasser und Ländergrenzen aus
+Natural Earth (`world-atlas`) in den Farben von OpenStreetMap, ohne Straßen, Orte und
+Seen ([`ersatz-kacheln.mjs`](ersatz-kacheln.mjs)). Betrifft nur `m-moments-weltkarte`.
+
+```bash
+HANDBOOK_OFFLINE_TILES=1 node capture.mjs --reuse m-moments-weltkarte
+```
 
 Die App hält eine Live-Verbindung offen (`/api/v1/live`). Deshalb warten die Skripte
 nicht auf `networkidle`, sondern mit `waitForSettled` aus `seed.mjs`, bis 500 ms lang

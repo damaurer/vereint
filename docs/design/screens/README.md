@@ -1,6 +1,6 @@
 # Design-Entwurf: alle Bildschirme
 
-Dieser Ordner enthält den Design-Entwurf von Vereint: jeden Bildschirm der App als eigene Datei, mit Beispieldaten aus der Gruppe „Meine Gruppe“ (Stammtisch Oktober). Gerenderte Bilder und eine ausführliche Beschreibung jedes Bildschirms stehen im Handbuch unter [Die App Bildschirm für Bildschirm](../../handbuch/07-alle-screens.md); die Bilder liegen in [`docs/handbuch/screens`](../../handbuch/screens).
+Dieser Ordner enthält den Design-Entwurf von Vereint: jeden Bildschirm der App als eigene Datei, mit Beispieldaten aus der Gruppe „Meine Gruppe“ (Stammtisch Oktober). Die gerenderten Bilder liegen in [`docs/handbuch/screens`](../../handbuch/screens). Das Handbuch zeigt inzwischen echte Aufnahmen der App; die ausführliche Beschreibung jedes Bildschirms steht unter [Die App Bildschirm für Bildschirm](../../handbuch/07-alle-screens.md).
 
 ## Inhalt
 

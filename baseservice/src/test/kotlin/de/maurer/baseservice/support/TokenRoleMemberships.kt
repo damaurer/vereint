@@ -1,10 +1,5 @@
 package de.maurer.baseservice.support
 
-import de.maurer.baseservice.repository.StammtischMemberRepository
-import de.maurer.baseservice.repository.StammtischRepository
-import de.maurer.baseservice.repository.StammtischRoleRepository
-import de.maurer.baseservice.repository.UserPermissionRepository
-import de.maurer.baseservice.repository.UserRoleRepository
 import de.maurer.baseservice.security.JwtClaimExtractor
 import de.maurer.baseservice.security.RolePermissionMatrix
 import de.maurer.baseservice.security.UserRole
@@ -30,21 +25,9 @@ import java.util.UUID
 @Primary
 @Profile("test")
 class TokenRoleMemberships(
-    stammtischRepository: StammtischRepository,
-    memberRepository: StammtischMemberRepository,
-    roleRepository: StammtischRoleRepository,
-    userRoleRepository: UserRoleRepository,
-    userPermissionRepository: UserPermissionRepository,
     tenantTransactions: TenantTransactions,
     private val claimExtractor: JwtClaimExtractor
-) : StammtischMemberships(
-    stammtischRepository,
-    memberRepository,
-    roleRepository,
-    userRoleRepository,
-    userPermissionRepository,
-    tenantTransactions
-) {
+) : StammtischMemberships(tenantTransactions) {
 
     override fun memberships(userId: UUID): List<MembershipView> {
         val real = super.memberships(userId)
