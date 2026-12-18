@@ -15,7 +15,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { APP_URL, PEOPLE, SCAN_CHOICE_BARCODE, SECOND_GROUP_NAME, apiFor, login, seedAppData, seedKeycloakUsers, waitForSettled } from './seed.mjs';
+import { useOfflineTiles } from './ersatz-kacheln.mjs';
+import { APP_URL, PEOPLE, SCAN_CHOICE_BARCODE, SECOND_GROUP_NAME, apiFor, contextSetup, login, newContext, seedAppData, seedKeycloakUsers, waitForSettled } from './seed.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = join(HERE, '../../docs/handbuch/bilder');
@@ -46,6 +47,40 @@ const scrollToHeading = async (page, text, offset = 72) => {
   }, offset);
   await page.waitForTimeout(300);
 };
+
+
+/** Datum in `offsetDays` Tagen als Wert für ein datetime-local-Feld. */
+const localDateTime = (offsetDays, hour) => {
+  const date = new Date(Date.now() + offsetDays * 24 * 60 * 60 * 1000);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(hour)}:00`;
+};
+
+/** Scrollt ein Element so, dass es `offset` Pixel unter dem oberen Rand steht. */
+const scrollToElement = async (locator, offset = 120) => {
+  await locator.first().evaluate((el, offset) => {
+    let scroller = el.parentElement;
+    while (scroller && !(/(auto|scroll)/.test(getComputedStyle(scroller).overflowY) && scroller.scrollHeight > scroller.clientHeight)) {
+      scroller = scroller.parentElement;
+    }
+    if (scroller && scroller.scrollHeight > scroller.clientHeight) {
+      scroller.scrollTop += el.getBoundingClientRect().top - scroller.getBoundingClientRect().top - offset;
+    } else {
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: 'instant' });
+    }
+  }, offset);
+  await locator.page().waitForTimeout(300);
+};
+
+/** Öffnet den Gruppenchat. */
+const openClubChat = async (page) => {
+  await open(page, '/chat');
+  await page.locator('button.chat-conversation[data-type="club"]').first().click();
+  await settle(page);
+};
+
+/** Chatnachricht mit diesem Text (die Sprechblase). */
+const chatMessage = (page, text) => page.locator('[data-message-id], .chat-message, li').filter({ hasText: text }).last();
 
 /** Öffnet am Terminal das laufende Event mit der Strichliste. */
 const openTerminal = async (page) => {
@@ -92,6 +127,54 @@ const SHOTS = [
       await scrollToHeading(page, 'Sprache', 72);
     },
   },
+  {
+    // Startdialog beim ersten Öffnen auf einem Gerät: eigene Sitzung ohne „schon gesehen“.
+    id: 'start-einrichten',
+    who: 'member',
+    device: PHONE,
+    run: async (_page, _data, { browser }) => {
+      const { page } = await login(browser, PEOPLE.member, { ...PHONE, startSetup: true });
+      await page.goto(`${APP_URL}/dashboard`);
+      await page.getByRole('dialog').first().waitFor();
+      await settle(page);
+      return page;
+    },
+  },
+  {
+    id: 'hilfe',
+    who: 'member',
+    device: PHONE,
+    run: async (page) => {
+      await open(page, '/hilfe');
+      await page.getByRole('searchbox', { name: 'Frage an das Handbuch' }).fill('Wie lade ich Guthaben auf?');
+      await page.waitForTimeout(1200);
+      await page.locator(':focus').evaluate((el) => el.blur());
+      await settle(page);
+    },
+  },
+  {
+    id: 'profil-konto-loeschen',
+    who: 'member',
+    device: PHONE,
+    run: async (page) => {
+      await open(page, '/profile');
+      await page.getByRole('button', { name: 'Konto löschen …' }).click();
+      await page.getByRole('dialog', { name: 'Konto endgültig löschen?' }).waitFor();
+      await page.waitForTimeout(400);
+    },
+  },
+  {
+    // Rückmeldung „Gespeichert“ unten am Bildschirm, hier nach dem Speichern eines Events.
+    id: 'gespeichert',
+    who: 'board',
+    device: PHONE,
+    run: async (page, data) => {
+      await open(page, `/events/${data.events.wanderung.id}/manage`);
+      await page.getByRole('button', { name: 'Stammdaten speichern' }).click();
+      await page.getByText('Gespeichert', { exact: false }).first().waitFor();
+      await page.waitForTimeout(300);
+    },
+  },
 
   // Mitglied
   { id: 'm-events', who: 'member', device: PHONE, run: async (page) => open(page, '/events') },
@@ -129,7 +212,7 @@ const SHOTS = [
       await page.getByRole('textbox', { name: 'Titel' }).fill('Grillabend am Vereinsheim');
       await page.getByRole('textbox', { name: 'Beschreibung' }).fill('Jeder bringt etwas für das Buffet mit, Getränke gibt es an der Theke.');
       await page.getByRole('textbox', { name: 'Ort', exact: true }).fill('Vereinsheim, Terrasse');
-      await page.getByLabel('Beginn', { exact: false }).first().fill('2026-10-24T18:00');
+      await page.getByLabel('Beginn', { exact: false }).first().fill(localDateTime(10, 18));
       await page.locator(':focus').evaluate((el) => el.blur());
       await page.waitForTimeout(300);
     },
@@ -143,6 +226,39 @@ const SHOTS = [
       await page.getByRole('checkbox', { name: 'Jonas Keller' }).check();
       await page.getByRole('checkbox', { name: 'Mia Schulz' }).check();
       await scrollToHeading(page, 'Eingeladene', 90);
+    },
+  },
+  {
+    id: 'm-event-wiederholung',
+    who: 'member',
+    device: PHONE,
+    run: async (page) => {
+      await open(page, '/events/new');
+      await page.getByRole('textbox', { name: 'Titel' }).fill('Stammtisch');
+      await page.getByLabel('Beginn', { exact: false }).first().fill(localDateTime(2, 19));
+      await page.locator(':focus').evaluate((el) => el.blur());
+      const repeat = page.getByRole('combobox', { name: 'Wiederholen' });
+      const weekly = await repeat.locator('option').evaluateAll((options) => options.find((o) => o.textContent.trim().startsWith('Wöchentlich'))?.value);
+      await repeat.selectOption(weekly);
+      await settle(page);
+      await scrollToElement(page.getByRole('group', { name: 'Wiederholung' }), 130);
+    },
+  },
+  {
+    // Eventseite eines Serientermins mit Rhythmus und den nächsten Terminen.
+    id: 'm-events-serie',
+    who: 'member',
+    device: PHONE,
+    run: async (page, data) => open(page, `/events/${data.events.schafkopf.id}`),
+  },
+  {
+    // Serienchat mit den Zu- und Absage-Zeilen.
+    id: 'm-event-chat-zusagen',
+    who: 'member',
+    device: PHONE,
+    run: async (page, data) => {
+      await open(page, `/events/${data.events.schafkopf.id}`);
+      await scrollToHeading(page, 'Event-Chat');
     },
   },
   { id: 'm-chat', who: 'member', device: PHONE, run: async (page) => open(page, '/chat') },
@@ -165,6 +281,41 @@ const SHOTS = [
       await open(page, '/chat');
       await page.getByRole('button', { name: 'Neue Nachricht' }).click();
       await settle(page);
+    },
+  },
+  {
+    id: 'm-umfrage',
+    who: 'member',
+    device: PHONE,
+    run: async (page) => {
+      await openClubChat(page);
+      await scrollToElement(page.getByText('Wohin geht der Vereinsausflug im Frühjahr?'), 24);
+    },
+  },
+  {
+    // Eigene Nachricht antippen, dann „Info“: wer gelesen hat und bei wem sie zugestellt ist.
+    id: 'm-nachrichten-info',
+    who: 'board',
+    device: PHONE,
+    run: async (page) => {
+      await openClubChat(page);
+      await page.getByText('Hallo zusammen, die Getränkeliste').click();
+      await page.getByRole('button', { name: 'Info' }).click();
+      await settle(page);
+    },
+  },
+  {
+    id: 'm-melden',
+    who: 'member',
+    device: PHONE,
+    run: async (page) => {
+      await openClubChat(page);
+      const message = page.locator('.chat-message, li, article').filter({ hasText: 'Verkaufe Winterreifen' }).last();
+      await message.scrollIntoViewIfNeeded();
+      await message.getByRole('button', { name: /Reaktion/ }).first().click();
+      await page.getByRole('button', { name: /Melden/ }).last().click();
+      await page.getByRole('radio', { name: 'Spam oder Werbung' }).check();
+      await page.waitForTimeout(300);
     },
   },
   { id: 'm-statistik', who: 'member', device: PHONE, run: async (page) => open(page, '/statistik') },
@@ -233,6 +384,23 @@ const SHOTS = [
       await page.waitForTimeout(300);
     },
   },
+  {
+    // Weltkarte aller Moments mit Standort. Ohne Zugriff auf tile.openstreetmap.org
+    // mit HANDBOOK_OFFLINE_TILES=1 aufnehmen (Ersatzkacheln, siehe ersatz-kacheln.mjs).
+    id: 'm-moments-weltkarte',
+    who: 'member',
+    device: PHONE,
+    run: async (page) => {
+      await open(page, '/moments');
+      await page.getByRole('tab', { name: 'Weltkarte' }).or(page.getByRole('button', { name: 'Weltkarte' })).first().click();
+      await settle(page);
+      await page.locator('.leaflet-container').first().waitFor();
+      // Leaflet lässt bei Retina-Skalierung haarfeine Fugen zwischen den Kacheln.
+      await page.addStyleTag({ content: '.leaflet-tile { width: 257px !important; height: 257px !important; }' });
+      await page.waitForTimeout(1500);
+      await scrollToElement(page.locator('.leaflet-container'), 140);
+    },
+  },
   { id: 'm-katalog', who: 'member', device: PHONE, run: async (page) => open(page, '/catalog') },
   {
     id: 'm-bezahlen',
@@ -285,6 +453,25 @@ const SHOTS = [
   // Vorstand
   { id: 'v-uebersicht', who: 'board', device: PHONE, run: async (page) => open(page, '/board') },
   { id: 'v-kasse', who: 'board', device: PHONE, run: async (page) => open(page, '/board/treasury') },
+  {
+    id: 'v-kassenbuch',
+    who: 'board',
+    device: PHONE,
+    run: async (page) => {
+      await open(page, '/board/treasury');
+      await page.getByRole('radio', { name: 'Abbuchen' }).check().catch(() => page.getByText('Abbuchen', { exact: true }).click());
+      await scrollToHeading(page, 'Geld zubuchen oder abbuchen', 90);
+    },
+  },
+  {
+    id: 'v-kasse-mitglieder',
+    who: 'board',
+    device: PHONE,
+    run: async (page) => {
+      await open(page, '/board/treasury');
+      await scrollToHeading(page, 'Mitglieder und Guthaben', 90);
+    },
+  },
   {
     id: 'v-abrechnung',
     who: 'board',
@@ -379,6 +566,22 @@ const SHOTS = [
     },
   },
   { id: 'v-getraenkelisten', who: 'board', device: PHONE, run: async (page) => open(page, '/sublists') },
+  { id: 'v-strich-kategorien', who: 'board', device: PHONE, run: async (page) => open(page, '/catalog/categories') },
+  { id: 'v-bestand', who: 'board', device: PHONE, run: async (page) => open(page, '/catalog/stock') },
+  { id: 'v-meldungen', who: 'board', device: PHONE, run: async (page) => open(page, '/meldungen') },
+  {
+    // Speichern eines Serientermins fragt, welche Termine sich ändern; abgebrochen wird nicht gespeichert.
+    id: 'v-serie-aendern',
+    who: 'board',
+    device: PHONE,
+    run: async (page, data) => {
+      await open(page, `/events/${data.events.schafkopf.id}/manage`);
+      await page.getByRole('textbox', { name: 'Ort' }).fill('Gasthaus Post, Stüberl');
+      await page.getByRole('button', { name: 'Stammdaten speichern' }).click();
+      await page.getByRole('dialog', { name: 'Wiederkehrendes Event ändern' }).waitFor();
+      await page.waitForTimeout(400);
+    },
+  },
   { id: 'v-kommunikation', who: 'board', device: PHONE, run: async (page) => open(page, '/board/communications') },
   {
     id: 'v-rundbrief',
@@ -417,6 +620,31 @@ const SHOTS = [
       data.registerLink = await page.getByRole('textbox', { name: 'Einladungslink' }).inputValue().catch(() => null);
     },
   },
+  {
+    // Rückfrage beim Entfernen; Felix hat noch Guthaben. Nicht bestätigt.
+    id: 'a-entfernen',
+    who: 'admin',
+    device: DESKTOP,
+    run: async (page) => {
+      await open(page, '/admin');
+      await page.getByRole('button', { name: 'Felix Braun aus der Gruppe entfernen' }).click();
+      await page.getByRole('dialog').first().waitFor();
+      await page.waitForTimeout(400);
+    },
+  },
+  {
+    // Löschen eines Serientermins vor dem Start; nicht bestätigt.
+    id: 'a-event-loeschen',
+    who: 'admin',
+    device: PHONE,
+    run: async (page, data) => {
+      await open(page, `/events/${data.events.schafkopf.id}/manage`);
+      await page.getByRole('button', { name: 'Event löschen …' }).click();
+      await page.getByRole('dialog', { name: 'Event endgültig löschen?' }).waitFor();
+      await page.waitForTimeout(400);
+    },
+  },
+  { id: 'a-plattform', who: 'admin', device: DESKTOP, run: async (page) => open(page, '/plattform') },
 
   // Thekenterminal (Tablet quer)
   { id: 't-event-waehlen', who: 'theke', device: TABLET, run: async (page) => open(page, '/tablet') },
@@ -514,11 +742,25 @@ const SHOTS = [
       await scrollToHeading(page, 'Rollen & Berechtigungen', 90);
     },
   },
+  {
+    id: 'a-gruppe-art',
+    who: 'admin',
+    device: DESKTOP,
+    run: async (page) => {
+      await open(page, '/gruppe');
+      await scrollToHeading(page, 'Art der Gruppe', 90);
+    },
+  },
   { id: 'v-getraenkedatenbank', who: 'board', device: PHONE, run: async (page) => open(page, '/catalog/library') },
   { id: 'v-moments-verwalten', who: 'board', device: PHONE, run: async (page) => open(page, '/board/moments') },
 
   { id: 'm-kalender', who: 'member', device: PHONE, run: async (page) => open(page, '/kalender') },
   { id: 'm-freunde', who: 'member', device: PHONE, run: async (page) => open(page, '/freunde') },
+  { id: 'm-getraenkestatistik', who: 'member', device: PHONE, run: async (page) => open(page, '/statistik/getraenke') },
+  { id: 'm-statistik-uebersicht', who: 'member', device: PHONE, run: async (page) => open(page, '/statistik/uebersicht') },
+  { id: 'abgemeldet', who: null, device: PHONE, run: async (page) => open(page, '/auth/logged-out') },
+  { id: 'fehler-404', who: 'member', device: PHONE, run: async (page) => open(page, '/404') },
+  { id: 'fehler-403', who: 'member', device: PHONE, run: async (page) => open(page, '/403') },
 
   // Kiosk-Modus: zuletzt, weil das Terminal danach gesperrt bleibt.
   {
@@ -564,6 +806,8 @@ async function main() {
   const only = process.argv.slice(2).filter((arg) => arg !== '--reuse');
 
   await mkdir(OUT_DIR, { recursive: true });
+  // Ohne Zugriff auf tile.openstreetmap.org: Kartenkacheln selbst zeichnen.
+  if (process.env.HANDBOOK_OFFLINE_TILES === '1') contextSetup.push(useOfflineTiles);
   await seedKeycloakUsers();
 
   // --lang: Datums- und Zeitfelder des Browsers im deutschen Format.
@@ -593,22 +837,35 @@ async function main() {
         if (who) {
           sessions.set(key, (await login(browser, PEOPLE[who], device)).page);
         } else {
-          const context = await browser.newContext({ locale: 'de-DE', timezoneId: 'Europe/Berlin', ...device });
+          const context = await newContext(browser, device);
           sessions.set(key, await context.newPage());
         }
       }
       return sessions.get(key);
     };
 
+    const failed = [];
     for (const shot of SHOTS) {
       if (only.length && !only.includes(shot.id)) continue;
       const page = shot.who
         ? await pageFor(shot.who, shot.device)
-        : await (await browser.newContext({ locale: 'de-DE', timezoneId: 'Europe/Berlin', ...shot.device })).newPage();
-      await shot.run(page, data);
-      await page.screenshot({ path: join(OUT_DIR, `${shot.id}.png`) });
-      if (shot.after) await shot.after(page, data);
-      console.log(`✓ ${shot.id}`);
+        : await (await newContext(browser, shot.device)).newPage();
+      try {
+        const returned = await shot.run(page, data, { browser });
+        const target = returned && typeof returned.screenshot === 'function' ? returned : page;
+        await target.screenshot({ path: join(OUT_DIR, `${shot.id}.png`), fullPage: shot.fullPage ?? false });
+        if (target !== page) await target.context().close();
+        console.log(`✓ ${shot.id}`);
+      } catch (error) {
+        // Weiter mit den übrigen Bildern; fehlgeschlagene lassen sich mit --reuse einzeln nachholen.
+        failed.push(shot.id);
+        console.error(`✗ ${shot.id}: ${error.message.split('\n')[0]}`);
+      }
+      if (shot.after) await shot.after(page, data).catch(() => {});
+    }
+    if (failed.length) {
+      console.error(`Nicht aufgenommen: ${failed.join(' ')}`);
+      process.exitCode = 1;
     }
   } finally {
     await browser.close();

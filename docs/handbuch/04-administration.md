@@ -66,6 +66,8 @@ Gut zu wissen:
 
 Vorstand und Admin können Personen aus der Gruppe nehmen, etwa wenn jemand nicht mehr dabei ist oder sich nicht an die Regeln hält.
 
+<img src="bilder/a-entfernen.png" alt="Rückfrage beim Entfernen aus der Gruppe" width="720">
+
 1. **Administration** öffnen und bei der Person **Entfernen** tippen.
 2. Die Rückfrage zeigt, was bleibt und was wegfällt, und wie viele Einladungen zu kommenden Events wegfallen.
 3. Hat die Person noch **Guthaben oder Schulden**, steht der Betrag rot im Dialog. Am besten zahlst du das Guthaben vorher über die **Kasse** aus oder lässt die Schulden begleichen, denn nach dem Entfernen taucht die Person in der Kasse nicht mehr auf. Willst du trotzdem entfernen, setze den Haken „Ich weiß, dass … offen sind“.
@@ -85,6 +87,8 @@ Nicht möglich ist: dich selbst entfernen (dafür gibt es **Gruppe verlassen** i
 
 Ein Event, das noch nicht begonnen hat, kannst du als Admin endgültig löschen, etwa wenn es aus Versehen oder doppelt angelegt wurde. Vorstand und Gastgeber können ein Event nur **absagen**.
 
+<img src="bilder/a-event-loeschen.png" alt="Event endgültig löschen" width="300" align="right">
+
 1. Das Event über **Verwalten** öffnen.
 2. Im Reiter **Stammdaten** ganz unten **Event löschen …** tippen.
 3. Bei einer Serie wählst du, ob **nur dieser Termin**, **dieser und alle folgenden Termine** oder **alle Termine** wegfallen, die noch nicht begonnen haben.
@@ -99,6 +103,8 @@ Was dann passiert:
 
 Nicht möglich ist das, sobald das Event begonnen hat oder **Aktiv** ist (Vereint stellt es 30 Minuten vor Beginn von selbst auf Aktiv), wenn es abgeschlossen ist oder wenn es schon Buchungen, Runden oder Moments gibt. Dann bleibt nur **Abgesagt**. Der Knopf erscheint in diesen Fällen gar nicht.
 
+<br clear="right">
+
 ## Gruppeneinstellungen
 
 <img src="bilder/a-gruppe.png" alt="Gruppeneinstellungen" width="720">
@@ -110,6 +116,8 @@ Unter **Mehr → Gruppeneinstellungen** (am Rechner links unter **Mein Konto**) 
 **Bild**: Mit **Bild hochladen** (später **Bild ändern**) wählst du ein Bild im Format PNG, JPEG oder GIF. Große Bilder verkleinert Vereint vor dem Hochladen. **Bild entfernen** nimmt es wieder weg. Das Bild sehen nur Mitglieder der Gruppe.
 
 Name und Bild ändern darf, wer das Recht `stammtisch.manage` hat. Beim Eröffnen einer Gruppe ist das die eröffnende Person.
+
+<img src="bilder/a-gruppe-art.png" alt="Art der Gruppe und Statistik in den Gruppeneinstellungen" width="720">
 
 **Art der Gruppe**: Wähle **Mit Guthaben** (alles), **Ohne Guthaben** (alles außer Guthaben, Kasse, Bezahlen und Runden; Getränke werden weiter an der Strichliste und per Scan erfasst und zählen in der Statistik) oder **Light** (nur Chat, Events und Moments) und tippe **Speichern**. Die App blendet danach die Bereiche aus, die die Gruppe nicht hat. Ohne Guthaben steht in der Leiste unten **Moments** statt **Guthaben**. Beim Wechsel wird nichts gelöscht: Guthaben, Buchungen, Katalog und Statistik bleiben gespeichert und sind wieder da, sobald du zurückwechselst. Auch das darf, wer `stammtisch.manage` hat.
 
@@ -151,6 +159,10 @@ Vereint verschickt keine E-Mails, deshalb gibt es keinen Link zum Zurücksetzen.
 
 ## Plattform-Administration
 
+<img src="bilder/a-plattform.png" alt="Plattform: Gruppen verwalten" width="720">
+
 Die Seite **Plattform** (`/plattform`) ist nur für das Vereint-Team, das die Installation betreibt. Dort werden alle Gruppen angelegt, umbenannt und archiviert. Als Admin einer Gruppe brauchst du sie nicht.
+
+**Neue Gruppe anlegen**: **Name** eintragen, optional die **E-Mail des Admins** (ein bestehendes Konto mit dieser E-Mail wird Admin der Gruppe, ohne Angabe wirst du es selbst), die **Art der Gruppe** wählen und **Anlegen** tippen. Darunter stehen unter **Alle Gruppen** alle Gruppen der Installation.
 
 Gemeldete Direktnachrichten gehören zu keiner Gruppe. Sie landen deshalb unter **Plattform** → **Meldungen zu Direktnachrichten bearbeiten** (`/plattform/meldungen`) und werden dort wie im [Leitfaden Vorstand](03-vorstand.md#meldungen) entfernt oder ohne Folgen geschlossen.

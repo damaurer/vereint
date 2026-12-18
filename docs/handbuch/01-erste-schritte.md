@@ -91,6 +91,12 @@ Das Mehr-Menü schließt du, indem du es mit dem Finger nach unten wischst, dane
 
 <br clear="right">
 
+<img src="bilder/gespeichert.png" alt="Rückmeldung nach dem Speichern" width="300" align="right">
+
+**Hat das Speichern geklappt?** Nach jedem Speichern erscheint unten kurz eine Rückmeldung: grün mit Haken, etwa „Stammdaten gespeichert.“, oder rot „Speichern fehlgeschlagen“ mit dem Grund. Die grüne verschwindet nach gut drei Sekunden von selbst, die rote nach sieben; mit dem **×** schließt du sie sofort. Bei einem Fehler bleibt alles, was du eingegeben hast, stehen, und du kannst es noch einmal versuchen.
+
+<br clear="right">
+
 ## Hilfe in der App
 
 <img src="bilder/hilfe.png" alt="Hilfe mit Suche im Handbuch" width="300" align="right">
@@ -150,11 +156,19 @@ Unter **Mehr → Profil** siehst du deine Kontodaten und deine Rollen.
 - **Darstellung**: **System** folgt der Einstellung deines Geräts, **Hell** und **Dunkel** legen das Aussehen fest.
 - **Sprache**: **Deutsch** oder **English**. Die Wahl gilt sofort für die ganze App und auch für die Anmeldeseite. Hast du nichts gewählt, nimmt Vereint die Sprache deines Browsers.
 - **Sicherheit**: **Zwei-Faktor-Anmeldung einrichten** öffnet die Kontoverwaltung. Dort hinterlegst du eine Authenticator-App (z. B. Google Authenticator); danach fragt die Anmeldung nach Passwort und einem 6-stelligen Code. Das ist freiwillig, für Vorstand und Administration aber empfohlen.
-- **Konto löschen**: Ganz unten im Profil. Vereint zeigt vorher, in welchen Gruppen deine Mitgliedschaft endet, ob du noch Guthaben hast und ob eine Gruppe archiviert wird, weil sonst niemand mehr drin ist. Bist du in einer Gruppe die letzte Person mit Verwaltungsrechten, gib diese Rechte erst an ein anderes Mitglied weiter. Zum Bestätigen tippst du **LÖSCHEN** ein. Gelöscht werden deine Nachrichten mit Fotos und Videos, Direktchats, Moments, Freundschaften, Mitteilungen, Statistikdaten und dein Login. Buchungen und das Protokoll der Gruppe bleiben für die Kasse erhalten und zeigen nur noch „Gelöschtes Konto“. Das Löschen lässt sich nicht rückgängig machen.
+- **Konto löschen**: Ganz unten im Profil (Bild unten). Vereint zeigt vorher, in welchen Gruppen deine Mitgliedschaft endet, ob du noch Guthaben hast und ob eine Gruppe archiviert wird, weil sonst niemand mehr drin ist. Bist du in einer Gruppe die letzte Person mit Verwaltungsrechten, gib diese Rechte erst an ein anderes Mitglied weiter. Zum Bestätigen tippst du **LÖSCHEN** ein. Gelöscht werden deine Nachrichten mit Fotos und Videos, Direktchats, Moments, Freundschaften, Mitteilungen, Statistikdaten und dein Login. Buchungen und das Protokoll der Gruppe bleiben für die Kasse erhalten und zeigen nur noch „Gelöschtes Konto“. Das Löschen lässt sich nicht rückgängig machen.
+
+<br clear="right">
+
+<img src="bilder/profil-konto-loeschen.png" alt="Konto endgültig löschen" width="300" align="right">
+
+Die Rückfrage **Konto endgültig löschen?** zählt auf, was gelöscht wird und was bleibt, in welchen Gruppen deine Mitgliedschaft endet und wie viel Guthaben du dort noch hast. Erst wenn du **LÖSCHEN** eingetippt hast, lässt sich **Konto endgültig löschen** antippen. **Abbrechen** ändert nichts.
 
 <br clear="right">
 
 ## Vereint einrichten (beim ersten Öffnen)
+
+<img src="bilder/start-einrichten.png" alt="Dialog Vereint einrichten" width="300" align="right">
 
 Öffnest du Vereint nach der Anmeldung zum ersten Mal auf einem Gerät, erscheint **Vereint einrichten**:
 
@@ -163,6 +177,8 @@ Unter **Mehr → Profil** siehst du deine Kontodaten und deine Rollen.
 - **Später** bzw. **Fertig** schließt den Dialog.
 
 Was du hier nicht erlaubst, fragt Vereint beim Start nicht noch einmal. Erst wenn du die Funktion benutzt, zum Beispiel den Scanner öffnest, fragt dein Handy erneut. Mitteilungen schaltest du jederzeit im Profil ein. Auf dem iPhone erscheint der Dialog nach der Installation noch einmal in der App, weil Mitteilungen erst dort gehen. Im Kiosk-Modus des Thekenterminals erscheint er nie.
+
+<br clear="right">
 
 ## Vereint als App auf dem Handy
 

@@ -4,16 +4,16 @@ Dieses Kapitel geht jeden Bildschirm von Vereint einzeln durch: was du darauf si
 
 > **Nachschlagewerk.** Alle hier beschriebenen Bildschirme sind in der App umgesetzt. Die Abläufe mit echten Bildern stehen in den Leitfäden: [Erste Schritte](01-erste-schritte.md), [Mitglied](02-mitglied.md), [Vorstand](03-vorstand.md), [Administration](04-administration.md), [Thekenterminal](05-thekenterminal.md) und [Gast](06-gast.md).
 
-**Woher die Bilder stammen.** Die meisten Bilder in diesem Kapitel stammen aus dem **Design-Entwurf** von Vereint, der alle Bildschirme mit Beispieldaten zeigt. Die Quelldateien liegen unter [`docs/design/screens`](../design/screens/README.md). Aufbau und Funktionen entsprechen der App, einzelne Beschriftungen, Abstände und Farben können aber abweichen. Bildschirme, die nach dem Entwurf dazugekommen sind (etwa die neuen Statistikseiten und die Wahl nach dem Scannen), zeigen echte Aufnahmen der App aus den Leitfäden.
+**Woher die Bilder stammen.** Alle Bilder sind echte Aufnahmen der App mit den Demo-Daten der Leitfäden (Gruppe „Stammtisch Isartal“), aufgenommen am Handy, am Rechner oder am Thekentablet, je nachdem, wo der Bildschirm im Alltag benutzt wird. Viele Bilder stehen deshalb auch in den Leitfäden.
 
 ## Inhalt
 
 - [Grundaufbau jeder Seite](#grundaufbau-jeder-seite)
 - [Einstieg und Konto](#einstieg-und-konto): Anmelden, Registrieren, Gruppe eröffnen, Einladung als Gast, Gruppe wählen, Abmelden, Fehlerseiten, Impressum
-- [Mitglied](#mitglied): Start, Mehr, Mitteilungen, Profil, Events, Chat, Moments, Kalender, Freunde, Guthaben, Buchen, Käufe, Katalog, Runde ausgeben, Statistiken (Gruppe, Getränke, Übersicht, Events, Funktionen, Event-Statistik, Meine Statistik)
-- [Vorstand](#vorstand): Vorstandsübersicht, Events verwalten, Abrechnung, Kasse, Kommunikation, Moments, Katalog, Getränkedatenbank, Getränkelisten, Strich-Kategorien, Kiosk-Geräte
+- [Mitglied](#mitglied): Start, Mehr, Hilfe, Mitteilungen, Profil, Konto löschen, Events, Wiederkehrende Events, Chat, Umfragen, Nachrichten-Info, Melden, Moments, Kalender, Freunde, Guthaben, Buchen, Käufe, Katalog, Runde ausgeben, Statistiken (Gruppe, Getränke, Übersicht, Events, Funktionen, Event-Statistik, Meine Statistik)
+- [Vorstand](#vorstand): Vorstandsübersicht, Events verwalten, Serientermin speichern, Abrechnung, Kassenstand und Kassenbuch, Kasse, Kommunikation, Moments, Katalog, Getränkedatenbank, Getränkelisten, Strich-Kategorien, Getränkebestand, Kiosk-Geräte, Meldungen
 - [Thekenterminal](#thekenterminal): Strichliste, Rückgängig, Laufende Runden, Kiosk-Modus
-- [Administration](#administration): Mitglieder und Rollen, Mitglied bearbeiten, Einladen, Gruppeneinstellungen, Rollen und Berechtigungen, Plattform
+- [Administration](#administration): Mitglieder und Rollen, Mitglied bearbeiten, Mitglied entfernen, Event löschen, Einladen, Gruppeneinstellungen, Rollen und Berechtigungen, Plattform
 - [Welcher Bildschirm wofür?](#welcher-bildschirm-wofür)
 
 ## Grundaufbau jeder Seite
@@ -36,7 +36,7 @@ Was jemand sieht, hängt von den Rollen in der offenen Gruppe ab. Bereiche ohne 
 
 ### Anmelden
 
-<img src="screens/login.png" alt="Anmeldeseite" width="300" align="right">
+<img src="bilder/login.png" alt="Anmeldeseite" width="300" align="right">
 
 Die erste Seite für alle mit Konto.
 
@@ -47,13 +47,13 @@ Die erste Seite für alle mit Konto.
 - **Noch keine Gruppe?** erklärt die zwei Wege hinein: per Einladungslink oder mit **Eigene Gruppe eröffnen**.
 - Unten: **Impressum** und **AGB**.
 
-Der Entwurf zeigt einen Link **Passwort vergessen?**. In der App gibt es ihn derzeit nicht, weil Vereint keine E-Mails verschickt; ein vergessenes Passwort setzt der Admin über den Betreiber zurück (siehe [Erste Schritte](01-erste-schritte.md#anmelden)).
+Einen Link **Passwort vergessen?** gibt es derzeit nicht, weil Vereint keine E-Mails verschickt; ein vergessenes Passwort setzt der Admin über den Betreiber zurück (siehe [Erste Schritte](01-erste-schritte.md#anmelden)).
 
 <br clear="right">
 
 ### Registrieren mit Einladungslink
 
-<img src="screens/registrieren.png" alt="Registrierung" width="300" align="right">
+<img src="bilder/g-registrieren.png" alt="Registrierung" width="300" align="right">
 
 Diese Seite öffnet sich, wenn jemand einen Einladungslink der Gruppe antippt.
 
@@ -69,7 +69,7 @@ Wer schon ein Konto hat, braucht diese Seite nicht: anmelden und den Link noch e
 
 ### Gruppe eröffnen
 
-<img src="screens/gruppe-eroeffnen.png" alt="Gruppe eröffnen" width="300" align="right">
+<img src="bilder/g-gruppe-eroeffnen.png" alt="Gruppe eröffnen" width="300" align="right">
 
 Für alle, die eine eigene Gruppe gründen wollen. Die Person wird **Admin** der neuen Gruppe.
 
@@ -83,8 +83,6 @@ Pro Person sind höchstens drei eigene Gruppen möglich.
 
 ### Einladung annehmen (Gast)
 
-<img src="screens/einladung-annehmen.png" alt="Gasteinladung annehmen" width="300" align="right">
-
 Gäste ohne Konto kommen über einen **Gastlink** zu einem einzelnen Event.
 
 - Oben stehen **Event**, **Gastgeber**, **Datum und Uhrzeit** und **Ort**.
@@ -97,7 +95,7 @@ Gäste ohne Konto kommen über einen **Gastlink** zu einem einzelnen Event.
 
 ### Gast-Ansicht eines Events
 
-<img src="screens/gast-event.png" alt="Gast im Event-Chat" width="300" align="right">
+<img src="bilder/g-event.png" alt="Gast im Event-Chat" width="300" align="right">
 
 Was ein Gast nach dem Beitritt sieht:
 
@@ -111,7 +109,7 @@ Mehr sehen Gäste nicht: kein Guthaben, keine Strichliste, keine anderen Events.
 
 ### Gruppe wählen
 
-<img src="screens/gruppe-waehlen.png" alt="Gruppe wählen" width="300" align="right">
+<img src="bilder/gruppe-waehlen.png" alt="Gruppe wählen" width="300" align="right">
 
 Erscheint nach der Anmeldung, wenn jemand in mehreren Gruppen ist, und jederzeit über den Gruppennamen oben rechts.
 
@@ -124,7 +122,7 @@ Erscheint nach der Anmeldung, wenn jemand in mehreren Gruppen ist, und jederzeit
 
 ### Abgemeldet
 
-<img src="screens/abgemeldet.png" alt="Abgemeldet" width="300" align="right">
+<img src="bilder/abgemeldet.png" alt="Abgemeldet" width="300" align="right">
 
 Bestätigt die Abmeldung über **Mehr → Abmelden**. Auf diesem Gerät ist niemand mehr angemeldet. **Wieder anmelden** führt zurück zur Anmeldeseite.
 
@@ -132,7 +130,7 @@ Bestätigt die Abmeldung über **Mehr → Abmelden**. Auf diesem Gerät ist niem
 
 ### Kein Zugriff und Nicht gefunden
 
-<img src="screens/fehler-403.png" alt="Kein Zugriff" width="300" align="right">
+<img src="bilder/fehler-403.png" alt="Kein Zugriff" width="300" align="right">
 
 **Fehler 403 – Kein Zugriff** erscheint, wenn eine Seite Rechte braucht, die die eigene Rolle in der offenen Gruppe nicht hat, zum Beispiel ein Link auf die Vorstandsseite.
 
@@ -141,15 +139,13 @@ Bestätigt die Abmeldung über **Mehr → Abmelden**. Auf diesem Gerät ist niem
 
 <br clear="right">
 
-<img src="screens/fehler-404.png" alt="Nicht gefunden" width="300" align="right">
+<img src="bilder/fehler-404.png" alt="Nicht gefunden" width="300" align="right">
 
 **Fehler 404 – Nicht gefunden** erscheint bei veralteten oder falschen Links, etwa zu einem gelöschten Event. **Zur Startseite** führt zurück.
 
 <br clear="right">
 
 ### Impressum und AGB
-
-<img src="screens/impressum.png" alt="Impressum" width="300" align="right">
 
 Erreichbar von der Anmeldeseite und ganz unten im Mehr-Menü. Oben wechseln zwei Reiter zwischen **Impressum** und **AGB**. Platzhalter in eckigen Klammern füllt der Betreiber aus; solange sie fehlen, zeigt die App einen Hinweis „Entwurf“.
 
@@ -161,7 +157,7 @@ Erreichbar von der Anmeldeseite und ganz unten im Mehr-Menü. Oben wechseln zwei
 
 ### Start
 
-<img src="screens/start.png" alt="Startseite" width="300" align="right">
+<img src="bilder/start.png" alt="Startseite" width="300" align="right">
 
 Die Startseite beantwortet die drei häufigsten Fragen: Wie viel Guthaben habe ich? Wann ist das nächste Treffen? Was ist neu?
 
@@ -174,7 +170,7 @@ Die Startseite beantwortet die drei häufigsten Fragen: Wie viel Guthaben habe i
 
 ### Mehr
 
-<img src="screens/mehr.png" alt="Menü Mehr" width="300" align="right">
+<img src="bilder/mehr.png" alt="Menü Mehr" width="300" align="right">
 
 Alles, was nicht in die untere Leiste passt, sortiert nach Bereichen:
 
@@ -187,9 +183,22 @@ Ganz unten **Abmelden**, darunter **Impressum · AGB**. Am Handy öffnet sich da
 
 <br clear="right">
 
+### Hilfe
+
+<img src="bilder/hilfe.png" alt="Hilfe mit Suche im Handbuch" width="300" align="right">
+
+Erreichbar über **Mehr → Hilfe**.
+
+- **Frage an das Handbuch**: eine Frage in eigenen Worten, etwa „Wie lade ich Guthaben auf?“. Darunter stehen die passenden Stellen des Handbuchs, die beste zuerst; **Kurz gesagt** beantwortet häufige Fragen in einem Satz.
+- **Mehr dazu im Handbuch** bzw. ein Tipp auf einen Treffer öffnet den ganzen Abschnitt mit Bildern.
+- Ohne Suche: **Häufige Fragen** und das **Handbuch** nach Kapiteln.
+- Treffer passen zur Gruppe: In einer Gruppe ohne Guthaben erscheinen keine Abschnitte zur Kasse.
+
+<br clear="right">
+
 ### Mitteilungen
 
-<img src="screens/mitteilungen.png" alt="Mitteilungen" width="300" align="right">
+<img src="bilder/m-mitteilungen.png" alt="Mitteilungen" width="300" align="right">
 
 Die Glocke sammelt alles, was die Gruppe dir mitteilt.
 
@@ -202,7 +211,7 @@ Die Glocke sammelt alles, was die Gruppe dir mitteilt.
 
 ### Profil
 
-<img src="screens/profil.png" alt="Profil" width="300" align="right">
+<img src="bilder/profil.png" alt="Profil" width="300" align="right">
 
 Kontodaten und persönliche Einstellungen.
 
@@ -216,9 +225,21 @@ Kontodaten und persönliche Einstellungen.
 
 <br clear="right">
 
+### Konto löschen
+
+<img src="bilder/profil-konto-loeschen.png" alt="Konto endgültig löschen" width="300" align="right">
+
+Ganz unten im [Profil](#profil) öffnet **Konto löschen …** die Rückfrage **Konto endgültig löschen?**.
+
+- Was gelöscht wird (Nachrichten, Direktchats, Moments, Freundschaften, Mitteilungen, Statistik, Login) und was bleibt (Buchungen, Runden und Protokoll, mit „Gelöschtes Konto“ statt des Namens).
+- In welchen Gruppen die Mitgliedschaft endet und wie viel **Guthaben** dort noch offen ist.
+- Zum Bestätigen **LÖSCHEN** eintippen; erst dann geht **Konto endgültig löschen**. **Abbrechen** ändert nichts.
+
+<br clear="right">
+
 ### Events
 
-<img src="screens/events.png" alt="Eventliste" width="300" align="right">
+<img src="bilder/m-events.png" alt="Eventliste" width="300" align="right">
 
 Alle Events der Gruppe, zu denen du eingeladen bist oder die du selbst angelegt hast.
 
@@ -234,7 +255,7 @@ Alle Events der Gruppe, zu denen du eingeladen bist oder die du selbst angelegt 
 
 ### Event
 
-<img src="screens/event.png" alt="Eventdetails" width="300" align="right">
+<img src="bilder/m-event.png" alt="Eventdetails" width="300" align="right">
 
 Alles zu einem Termin auf einer Seite.
 
@@ -252,7 +273,7 @@ Alles zu einem Termin auf einer Seite.
 
 ### Event anlegen
 
-<img src="screens/event-anlegen.png" alt="Event anlegen" width="300" align="right">
+<img src="bilder/m-event-neu.png" alt="Event anlegen" width="300" align="right">
 
 Jedes Mitglied kann ein Event anlegen und ist dann Gastgeber.
 
@@ -267,9 +288,29 @@ Danach verwaltest du das Event unter [Event verwalten](#event-verwalten).
 
 <br clear="right">
 
+### Wiederkehrendes Event
+
+<img src="bilder/m-event-wiederholung.png" alt="Wiederholung beim Anlegen" width="300" align="right">
+
+Beim [Anlegen](#event-anlegen) wird ein Event zur Serie, wenn unter **Wiederholung** ein Rhythmus gewählt ist.
+
+- **Wiederholen**: Vorlagen passend zum Beginn (täglich, werktags, wöchentlich, alle 2 Wochen, monatlich, jährlich), **Unregelmäßig: eigene Termine wählen** oder **Benutzerdefiniert …**.
+- **Ende**: **Nie**, **Nach Anzahl Terminen** oder **Am Datum**.
+- **Zusätzliche Termine** und **Termine auslassen**, jeweils mit **Hinzufügen**.
+- **Einladung verschicken**: wie viele Tage vor jedem Termin.
+- Unten die **Vorschau** mit der Regel in Worten und den nächsten Terminen.
+
+<br clear="right">
+
+<img src="bilder/m-events-serie.png" alt="Eventseite eines Serientermins" width="300" align="right">
+
+Die **Eventseite eines Serientermins** zeigt zusätzlich den Rhythmus mit der Zahl der Termine und **Nächste Termine der Serie** als Kacheln zum Öffnen. In der Eventliste steht die Serie nur einmal, mit **Wiederkehrend**. Alle Termine teilen sich einen Event-Chat.
+
+<br clear="right">
+
 ### Event-Chat
 
-<img src="screens/event-chat.png" alt="Event-Chat" width="300" align="right">
+<img src="bilder/m-event-chat.png" alt="Event-Chat" width="300" align="right">
 
 Der Chat aller Eingeladenen eines Events, etwa für Fahrgemeinschaften oder Absprachen. Bei wiederkehrenden Events teilen sich alle Termine diesen einen Chat.
 
@@ -282,7 +323,7 @@ Der Chat aller Eingeladenen eines Events, etwa für Fahrgemeinschaften oder Absp
 
 ### Chat
 
-<img src="screens/chat.png" alt="Chatübersicht" width="300" align="right">
+<img src="bilder/m-chat.png" alt="Chatübersicht" width="300" align="right">
 
 Alle Chats in einer Liste, über alle eigenen Gruppen, neueste Nachricht zuerst.
 
@@ -297,7 +338,7 @@ Alle Chats in einer Liste, über alle eigenen Gruppen, neueste Nachricht zuerst.
 
 ### Gruppenchat
 
-<img src="screens/gruppenchat.png" alt="Gruppenchat" width="300" align="right">
+<img src="bilder/m-gruppenchat.png" alt="Gruppenchat" width="300" align="right">
 
 Der Chat aller Mitglieder einer Gruppe. Oben stehen der Name der Gruppe und „Gruppenchat“.
 
@@ -314,9 +355,43 @@ Event-Chats, Moment-Chats und Direktnachrichten sehen genauso aus. Im Event-Chat
 
 <br clear="right">
 
+### Umfrage im Chat
+
+<img src="bilder/m-umfrage.png" alt="Umfrage im Gruppenchat" width="300" align="right">
+
+Das **Balken-Symbol** links neben dem Eingabefeld öffnet **Umfrage erstellen** (Frage, 2 bis 12 Antworten, **Mehrere Antworten erlauben**, **Anonym abstimmen**, **Ende (optional)**).
+
+- In der Unterhaltung steht die Frage mit **Eine Antwort wählen** bzw. **Mehrere Antworten wählen**.
+- Jede Antwort ist ein Knopf mit Balken und Zahl der Stimmen; ein Tipp stimmt ab oder nimmt die Stimme zurück.
+- Darunter **Abgestimmt: …**, bei nicht anonymen Umfragen **Stimmen ansehen** mit den Namen und für die Person, die gefragt hat, **Umfrage beenden**.
+
+<br clear="right">
+
+### Nachrichten-Info
+
+<img src="bilder/m-nachrichten-info.png" alt="Nachrichten-Info" width="300" align="right">
+
+Eigene Nachricht antippen, dann **Info**. Oben die Nachricht, darunter **Gelesen**, **Zugestellt** und **Nicht zugestellt**, jeweils mit Zahl und Namen. Ohne Uhrzeiten. Gibt es in Gruppen-, Event- und Moment-Chats.
+
+<br clear="right">
+
+### Melden oder blockieren
+
+<img src="bilder/m-melden.png" alt="Melden oder blockieren" width="300" align="right">
+
+Über **+** an einer fremden Nachricht und **Melden oder blockieren** (bei Moments über **Melden**).
+
+- Um wessen Inhalt es geht.
+- **Warum meldest du das?**: **Spam oder Werbung**, **Belästigung oder Beleidigung**, **Unangemessener Inhalt** oder **Etwas anderes**, dazu eine **Notiz (optional)**.
+- **… zusätzlich blockieren** als Haken.
+- Wohin die Meldung geht (Verwaltung der Gruppe oder bei Direktnachrichten die Betreiber).
+- **Abbrechen**, **Nur blockieren** oder **Melden**.
+
+<br clear="right">
+
 ### Neue Nachricht
 
-<img src="screens/direktnachrichten.png" alt="Neue Nachricht" width="300" align="right">
+<img src="bilder/m-direkt.png" alt="Neue Nachricht" width="300" align="right">
 
 Öffnet sich über das **+** im [Chat](#chat).
 
@@ -329,7 +404,7 @@ Event-Chats, Moment-Chats und Direktnachrichten sehen genauso aus. Im Event-Chat
 
 ### Freunde
 
-<img src="screens/freunde.png" alt="Freunde" width="300" align="right">
+<img src="bilder/m-freunde.png" alt="Freunde" width="300" align="right">
 
 Die Freundesliste gilt über alle Gruppen. Freunde bleiben, auch wenn ihr keine Gruppe mehr teilt.
 
@@ -341,7 +416,7 @@ Die Freundesliste gilt über alle Gruppen. Freunde bleiben, auch wenn ihr keine 
 
 ### Kalender
 
-<img src="screens/kalender.png" alt="Kalender" width="300" align="right">
+<img src="bilder/m-kalender.png" alt="Kalender" width="300" align="right">
 
 Alle Termine aus allen Gruppen an einem Ort.
 
@@ -353,7 +428,7 @@ Alle Termine aus allen Gruppen an einem Ort.
 
 ### Moments
 
-<img src="screens/moments.png" alt="Moments" width="300" align="right">
+<img src="bilder/m-moments.png" alt="Moments" width="300" align="right">
 
 Ein Moment ist eine kurze gemeinsame Aktion während eines Events, zum Beispiel gemeinsames Anstoßen.
 
@@ -369,7 +444,7 @@ Welche Typen und Reaktionen es gibt, legt der Vorstand fest (siehe [Moments: Typ
 
 ### Moment
 
-<img src="screens/moment-detail.png" alt="Moment mit Reaktionen" width="300" align="right">
+<img src="bilder/m-moment-reagieren.png" alt="Moment mit Reaktionen" width="300" align="right">
 
 Die Detailseite eines Moments.
 
@@ -383,7 +458,7 @@ Die Detailseite eines Moments.
 
 ### Moments: Weltkarte
 
-<img src="screens/moments-weltkarte.png" alt="Weltkarte aller Moments" width="300" align="right">
+<img src="bilder/m-moments-weltkarte.png" alt="Weltkarte aller Moments" width="300" align="right">
 
 Die Weltkarte auf der Moments-Seite.
 
@@ -397,7 +472,7 @@ Die Weltkarte auf der Moments-Seite.
 
 ### Guthaben
 
-<img src="screens/guthaben.png" alt="Guthaben" width="300" align="right">
+<img src="bilder/m-guthaben.png" alt="Guthaben" width="300" align="right">
 
 Dein Konto in der Bierkasse der Gruppe.
 
@@ -410,7 +485,7 @@ Dein Konto in der Bierkasse der Gruppe.
 
 ### Buchen
 
-<img src="screens/bezahlen.png" alt="Getränk scannen" width="300" align="right">
+<img src="bilder/m-bezahlen.png" alt="Getränk scannen" width="300" align="right">
 
 Ein Getränk selbst mit Guthaben bezahlen, etwa am Kühlschrank ohne Thekendienst. Bei einem laufenden Event mit Selbstbedienung, an dem du teilnimmst, läuft der Kauf über das Event. Statt zu scannen kannst du oben auf **Aus Katalog wählen** wechseln und das Getränk aus der Liste antippen; danach geht es gleich weiter wie nach einem Scan. Sonst wählst du nach dem Scan **Mit Guthaben bezahlen** (Katalogpreis, wahlweise ohne Statistik) oder **Nur in die Statistik (Fremdgetränk)**; Einzelheiten im [Handbuch für Mitglieder](02-mitglied.md#ohne-laufendes-event-bezahlen-oder-nur-erfassen).
 
@@ -423,7 +498,7 @@ Ein Getränk selbst mit Guthaben bezahlen, etwa am Kühlschrank ohne Thekendiens
 
 <br clear="right">
 
-<img src="screens/bezahlen-bestaetigen.png" alt="Kauf bestätigen" width="300" align="right">
+<img src="bilder/m-bezahlen-bestaetigen.png" alt="Kauf bestätigen" width="300" align="right">
 
 **Bestätigen**: Getränk, **für welches Event**, Preis, **Guthaben jetzt** und **Guthaben danach** stehen noch einmal untereinander. Erst **… bezahlen** bucht ab; **Abbrechen** bucht nichts. Laufen mehrere Events, wählst du hier das richtige.
 
@@ -440,7 +515,7 @@ Danach kannst du den Kauf 10 Minuten lang mit **Rückgängig** zurücknehmen bzw
 
 <br clear="right">
 
-<img src="screens/bezahlt.png" alt="Bezahlt" width="300" align="right">
+<img src="bilder/m-bezahlen-fertig.png" alt="Bezahlt" width="300" align="right">
 
 **Bezahlt**: Bestätigung mit Getränk, Betrag und **neuem Guthaben**.
 
@@ -452,7 +527,7 @@ Danach kannst du den Kauf 10 Minuten lang mit **Rückgängig** zurücknehmen bzw
 
 ### Käufe
 
-<img src="screens/kaeufe.png" alt="Käufe" width="300" align="right">
+<img src="bilder/m-kaeufe.png" alt="Käufe" width="300" align="right">
 
 Jeder Kauf als Beleg, egal ob über die Strichliste, per Scan oder als Speise.
 
@@ -465,7 +540,7 @@ Ein Beleg ist unveränderlich: Der Preis bleibt der von damals, auch wenn sich d
 
 ### Getränkekatalog
 
-<img src="screens/katalog.png" alt="Getränkekatalog" width="300" align="right">
+<img src="bilder/m-katalog.png" alt="Getränkekatalog" width="300" align="right">
 
 Alle Getränke und Speisen der Gruppe.
 
@@ -478,7 +553,7 @@ Alle Getränke und Speisen der Gruppe.
 
 ### Runde ausgeben
 
-<img src="screens/runde-handy.png" alt="Runde am eigenen Handy ausgeben" width="300" align="right">
+<img src="bilder/m-runde.png" alt="Runde am eigenen Handy ausgeben" width="300" align="right">
 
 Eine Runde gibt jede Person **nur am eigenen Handy** und **mit dem eigenen Guthaben** aus. Erreichbar über **Runde ausgeben** im [Event](#event).
 
@@ -495,7 +570,7 @@ Eine Runde gibt jede Person **nur am eigenen Handy** und **mit dem eigenen Gutha
 
 ### Statistik
 
-<img src="screens/statistik.png" alt="Statistik" width="300" align="right">
+<img src="bilder/m-statistik.png" alt="Statistik" width="300" align="right">
 
 Der Einstieg in die Auswertungen der Gruppe. Alle Statistiken sind **für alle Mitglieder sichtbar**.
 
@@ -510,7 +585,7 @@ Der Einstieg in die Auswertungen der Gruppe. Alle Statistiken sind **für alle M
 
 ### Getränkestatistik
 
-<img src="screens/getraenkestatistik.png" alt="Getränkestatistik" width="300" align="right">
+<img src="bilder/m-getraenkestatistik.png" alt="Getränkestatistik" width="300" align="right">
 
 Wer hat wie viel von was getrunken, über die ganze Gruppe.
 
@@ -525,7 +600,7 @@ Wer hat wie viel von was getrunken, über die ganze Gruppe.
 
 ### Statistik-Übersicht
 
-<img src="screens/statistik-uebersicht.png" alt="Statistik-Übersicht" width="720">
+<img src="bilder/m-statistik-uebersicht.png" alt="Statistik-Übersicht" width="300" align="right">
 
 Alle Kennzahlen der Gruppe auf einer Seite, gedacht für den Rechner. Sichtbar für alle Mitglieder. Oben rechts der **Zeitraum** (30 Tage, 90 Tage, Dieses Jahr).
 
@@ -606,7 +681,7 @@ Nur für dich: alles, was du ausgelöst hast, über alle deine Gruppen und Event
 
 ### Vorstandsübersicht
 
-<img src="screens/vorstand.png" alt="Vorstandsübersicht" width="300" align="right">
+<img src="bilder/v-uebersicht.png" alt="Vorstandsübersicht" width="300" align="right">
 
 Der Einstieg für den Vorstand. Welche Kacheln erscheinen, hängt von den Rechten ab.
 
@@ -622,7 +697,7 @@ Der Einstieg für den Vorstand. Welche Kacheln erscheinen, hängt von den Rechte
 
 ### Event verwalten
 
-<img src="screens/event-verwalten.png" alt="Event verwalten" width="300" align="right">
+<img src="bilder/v-event-verwalten.png" alt="Event verwalten" width="300" align="right">
 
 Für Gastgeber und Vorstand.
 
@@ -637,9 +712,19 @@ Für Gastgeber und Vorstand.
 
 <br clear="right">
 
+### Serientermin speichern
+
+<img src="bilder/v-serie-aendern.png" alt="Wiederkehrendes Event ändern" width="300" align="right">
+
+Beim Speichern eines Serientermins fragt **Wiederkehrendes Event ändern**, welche Termine sich ändern sollen: **Nur dieser Termin**, **Dieser und alle folgenden Termine** oder **Alle kommenden Termine der Serie**. **Speichern** übernimmt, **Abbrechen** verwirft nichts und lässt dich weiter bearbeiten.
+
+Darunter, nur für die Administration und nur vor Beginn: **Event löschen …** (siehe [Event löschen](#event-löschen)).
+
+<br clear="right">
+
 ### Teilnehmer und Getränke eines Events
 
-<img src="screens/event-teilnehmer.png" alt="Teilnehmer und Getränke" width="300" align="right">
+<img src="bilder/v-event-teilnehmer.png" alt="Teilnehmer und Getränke" width="300" align="right">
 
 Der zweite Teil der Eventverwaltung.
 
@@ -651,7 +736,7 @@ Der zweite Teil der Eventverwaltung.
 
 ### Eventabrechnung
 
-<img src="screens/eventabrechnung.png" alt="Eventabrechnung" width="300" align="right">
+<img src="bilder/v-abrechnung.png" alt="Eventabrechnung" width="300" align="right">
 
 Was ein Abend eingebracht hat.
 
@@ -664,9 +749,9 @@ Was ein Abend eingebracht hat.
 
 ### Kasse und Finanzen
 
-<img src="screens/kasse.png" alt="Bierkasse verwalten" width="300" align="right">
+<img src="bilder/v-kasse.png" alt="Bierkasse verwalten" width="300" align="right">
 
-Der Arbeitsplatz des Kassenwarts.
+Der Arbeitsplatz des Kassenwarts. Ganz oben steht der [Kassenstand](#kassenstand-und-kassenbuch), darunter die Mitglieder:
 
 - Kennzahlen: **Guthaben gesamt**, **Mitglieder**, **im Minus**.
 - Hinweis: Jede Buchung zählt nur einmal, auch bei doppeltem Tippen.
@@ -676,9 +761,22 @@ Der Arbeitsplatz des Kassenwarts.
 
 <br clear="right">
 
+### Kassenstand und Kassenbuch
+
+<img src="bilder/v-kassenbuch.png" alt="Geld zubuchen oder abbuchen, Kassenbuch" width="300" align="right">
+
+Oben in **Kasse & Finanzen**:
+
+- **Kassenstand** (Geld, das in der Kasse sein sollte), **Guthaben der Mitglieder** und **Gewinn** (Kassenstand minus Guthaben).
+- **So setzt sich der Kassenstand zusammen** klappt die Rechnung auf.
+- **Geld zubuchen oder abbuchen**: Richtung **Zubuchen** oder **Abbuchen**, **Betrag** und **Grund** (Pflicht), dann buchen.
+- **Kassenbuch** mit allen Zu- und Abbuchungen, neueste oben, mit Datum und wer gebucht hat. **Stornieren** bucht eine Zeile per Gegenbuchung zurück.
+
+<br clear="right">
+
 ### Mitgliedskonto buchen
 
-<img src="screens/konto-buchen.png" alt="Mitgliedskonto buchen" width="300" align="right">
+<img src="bilder/v-kasse-buchen.png" alt="Mitgliedskonto buchen" width="300" align="right">
 
 Das Konto einer Person.
 
@@ -694,7 +792,7 @@ Das Konto einer Person.
 
 ### Kommunikation
 
-<img src="screens/kommunikation.png" alt="Kommunikation" width="300" align="right">
+<img src="bilder/v-kommunikation.png" alt="Kommunikation" width="300" align="right">
 
 Der Arbeitsplatz des Schriftwarts.
 
@@ -706,7 +804,7 @@ Der Arbeitsplatz des Schriftwarts.
 
 ### Moments: Typen und Reaktionen
 
-<img src="screens/moment-konfig.png" alt="Moment-Typen und Reaktionen" width="300" align="right">
+<img src="bilder/v-moments-verwalten.png" alt="Moment-Typen und Reaktionen" width="300" align="right">
 
 Legt fest, welche Moments und Reaktionen die Gruppe nutzt.
 
@@ -718,7 +816,7 @@ Legt fest, welche Moments und Reaktionen die Gruppe nutzt.
 
 ### Katalog-Freigabe
 
-<img src="screens/katalog-freigabe.png" alt="Katalog-Freigabe" width="300" align="right">
+<img src="bilder/v-katalog-freigabe.png" alt="Katalog-Freigabe" width="300" align="right">
 
 Vorschläge der Mitglieder prüfen.
 
@@ -729,7 +827,7 @@ Vorschläge der Mitglieder prüfen.
 
 ### Getränk bearbeiten
 
-<img src="screens/getraenk-bearbeiten.png" alt="Getränk bearbeiten" width="300" align="right">
+<img src="bilder/v-getraenk-bearbeiten.png" alt="Getränk bearbeiten" width="300" align="right">
 
 Ein Getränk anlegen oder ändern.
 
@@ -745,7 +843,7 @@ Ein Getränk anlegen oder ändern.
 
 ### Getränkedatenbank
 
-<img src="screens/getraenkedatenbank.png" alt="Getränkedatenbank" width="300" align="right">
+<img src="bilder/v-getraenkedatenbank.png" alt="Getränkedatenbank" width="300" align="right">
 
 Eine gemeinsame Sammlung von Getränken **für alle Gruppen**, ohne Preise.
 
@@ -757,7 +855,7 @@ Eine gemeinsame Sammlung von Getränken **für alle Gruppen**, ohne Preise.
 
 ### Getränkelisten
 
-<img src="screens/getraenkelisten.png" alt="Getränkelisten" width="300" align="right">
+<img src="bilder/v-getraenkelisten.png" alt="Getränkelisten" width="300" align="right">
 
 Für die Vorbereitung wiederkehrender Events.
 
@@ -770,7 +868,7 @@ Für die Vorbereitung wiederkehrender Events.
 
 ### Strich-Kategorien
 
-<img src="screens/strich-kategorien.png" alt="Strich-Kategorien" width="300" align="right">
+<img src="bilder/v-strich-kategorien.png" alt="Strich-Kategorien" width="300" align="right">
 
 Der Vorstand legt die **Spalten der Strichliste** fest.
 
@@ -785,13 +883,36 @@ Mehr dazu im [Leitfaden Vorstand](03-vorstand.md#strich-kategorien).
 
 <br clear="right">
 
+### Getränkebestand
+
+<img src="bilder/v-bestand.png" alt="Getränkebestand" width="300" align="right">
+
+Über **Getränkekatalog → Bestand**.
+
+- Hinweis, wie der Bestand zählt; **Getränk suchen**.
+- Je Getränk der Stand („Noch 23 Flaschen“, **Ausverkauft** in Rot oder „Wird nicht gezählt“), das Feld **Flaschen**, **Speichern** und **Nicht zählen**.
+
+<br clear="right">
+
 ### Kiosk-Geräte
 
-<img src="screens/kiosk-geraete.png" alt="Kiosk-Geräte" width="300" align="right">
+<img src="bilder/v-kiosk-geraete.png" alt="Kiosk-Geräte" width="300" align="right">
 
 Alle Tablets, auf denen der Kiosk-Modus läuft, mit **Gerätename**, **Startzeit**, dem festgelegten **Event** und Stand **Kiosk aktiv**.
 
 **Entsperren** beendet den Kiosk-Modus ohne PIN; das Gerät verlässt ihn innerhalb weniger Sekunden. Gedacht für den Fall, dass die PIN vergessen wurde.
+
+<br clear="right">
+
+### Meldungen
+
+<img src="bilder/v-meldungen.png" alt="Meldungen der Gruppe" width="300" align="right">
+
+Über **Vorstand → Meldungen**; die Kachel zeigt die Zahl offener Meldungen.
+
+- Je Meldung: Art (Chatnachricht, Moment, Antwort), Grund, Zeitpunkt, wer gemeldet hat und von wem der Inhalt stammt, ein Auszug und die Notiz.
+- **Ohne Folgen schließen** oder **Inhalt entfernen**.
+- **Erledigte Meldungen zeigen** blendet bearbeitete ein.
 
 <br clear="right">
 
@@ -803,7 +924,7 @@ Das Thekenterminal läuft quer auf einem Tablet an der Theke, angemeldet mit dem
 
 ### Strichliste
 
-<img src="screens/theke.png" alt="Strichliste nach Kategorien" width="720">
+<img src="bilder/t-strichliste.png" alt="Strichliste nach Kategorien" width="720">
 
 Die Strichliste sieht aus wie die auf Papier: eine Zeile je Mitglied, eine Spalte je [Strich-Kategorie](#strich-kategorien).
 
@@ -822,13 +943,13 @@ Rechts die Spalte **Heute an der Theke**:
 
 ### Strich rückgängig
 
-<img src="screens/strich-rueckgaengig.png" alt="Strich rückgängig" width="720">
+<img src="bilder/t-strich-rueckgaengig.png" alt="Strich rückgängig" width="720">
 
 Nach jedem Strich erscheint unten ein Balken mit dem letzten Strich, etwa „Strich: Felix Braun · Bier (Helles 0,5 l)“, und **Rückgängig**. Der Tipp darauf nimmt den Strich sofort zurück und bucht das Geld zurück. Das geht für Striche dieses Terminals **innerhalb von 10 Minuten**; ältere Fehler korrigiert der Kassenwart.
 
 ### Laufende Runden
 
-<img src="screens/runde-ausgeben.png" alt="Laufende Runden, nur Anzeige" width="720">
+<img src="bilder/t-runde.png" alt="Laufende Runden, nur Anzeige" width="720">
 
 Die Rundenübersicht ist **nur eine Anzeige**. Am Terminal wird keine Runde ausgegeben.
 
@@ -839,7 +960,7 @@ Die Rundenübersicht ist **nur eine Anzeige**. Am Terminal wird keine Runde ausg
 
 ### Kiosk-Modus starten
 
-<img src="screens/kiosk-starten.png" alt="Kiosk-Modus starten" width="720">
+<img src="bilder/t-kiosk-start.png" alt="Kiosk-Modus starten" width="720">
 
 Im Kiosk-Modus bleibt das Tablet auf der Strichliste: Menü, Mitteilungen und Abmelden sind ausgeblendet, auch nach Neuladen. Das gewählte Event bleibt fest, bis es abgeschlossen ist; statt der Event-Auswahl steht dann **Event: …**.
 
@@ -850,9 +971,9 @@ Im Kiosk-Modus bleibt das Tablet auf der Strichliste: Menü, Mitteilungen und Ab
 
 ### Kiosk-Modus verlassen
 
-<img src="screens/kiosk-entsperren.png" alt="Kiosk-Modus verlassen" width="720">
+<img src="bilder/t-kiosk-entsperren.png" alt="Kiosk-Modus verlassen" width="720">
 
-Nach einem Tipp auf das Schloss: **Ziffernblock** mit **⌫** zum Löschen und **OK**. Die Punkte oben zeigen, wie viele Ziffern eingegeben sind. Nach mehreren falschen Eingaben ist die Eingabe eine Weile gesperrt. **×** schließt das Fenster, das Terminal bleibt gesperrt. Der Satz „In dieser Vorschau: 2468“ gehört nur zum Entwurf; die App verrät die PIN nicht.
+Nach einem Tipp auf das Schloss: **Ziffernblock** mit **⌫** zum Löschen und **OK**. Die Punkte oben zeigen, wie viele Ziffern eingegeben sind. Nach mehreren falschen Eingaben ist die Eingabe eine Weile gesperrt. **×** schließt das Fenster, das Terminal bleibt gesperrt. Die App verrät die PIN nicht.
 
 ---
 
@@ -862,7 +983,7 @@ Die Administration ist für die Arbeit am Rechner gebaut. Links steht die Seiten
 
 ### Mitglieder und Rollen
 
-<img src="screens/admin-mitglieder.png" alt="Mitglieder und Rollen" width="720">
+<img src="bilder/a-mitglieder.png" alt="Mitglieder und Rollen" width="720">
 
 - Hinweis oben: Änderungen gelten sofort für die offene Gruppe; der Server prüft jede Berechtigung.
 - **Mitglieder suchen** und Filter **Rolle** (alle, Mitglied, Vorstand, Admin, Theke).
@@ -872,7 +993,7 @@ Die Administration ist für die Arbeit am Rechner gebaut. Links steht die Seiten
 
 ### Mitglied bearbeiten
 
-<img src="screens/admin-mitglied-bearbeiten.png" alt="Mitglied bearbeiten" width="720">
+<img src="bilder/a-bearbeiten.png" alt="Mitglied bearbeiten" width="720">
 
 - Kopf mit Name, E-Mail und Mitglied seit.
 - **Rollen** zum Anhaken, jeweils mit kurzer Erklärung:
@@ -886,9 +1007,23 @@ Die Administration ist für die Arbeit am Rechner gebaut. Links steht die Seiten
 - **Speichern**.
 - **Audit-Protokoll**: alles, was dieses Mitglied betrifft, mit Bereich (Finanzen, Kommunikation, Konto), Inhalt, Person und Zeit.
 
+### Mitglied entfernen
+
+<img src="bilder/a-entfernen.png" alt="Aus der Gruppe entfernen" width="720">
+
+**Entfernen** in der Mitgliederliste öffnet die Rückfrage: was bleibt (Buchungen, Statistik, Nachrichten, Protokoll) und was wegfällt (Zugang, Rollen, Einladungen zu kommenden Events). Offenes Guthaben oder Schulden stehen rot im Dialog; dann muss der Haken „Ich weiß, dass … offen sind“ gesetzt sein. **Aus der Gruppe entfernen** oder **Abbrechen**.
+
+### Event löschen
+
+<img src="bilder/a-event-loeschen.png" alt="Event endgültig löschen" width="300" align="right">
+
+**Event löschen …** unten im Reiter **Stammdaten** eines Events, das noch nicht begonnen hat. Die Rückfrage sagt, was mitgelöscht wird; bei Serien wählst du **Nur dieser Termin**, **Dieser und alle folgenden Termine** oder **Alle kommenden Termine der Serie**. **Endgültig löschen** oder **Abbrechen**.
+
+<br clear="right">
+
 ### Mitglied einladen
 
-<img src="screens/admin-einladen.png" alt="Mitglied einladen" width="720">
+<img src="bilder/a-einladen.png" alt="Mitglied einladen" width="720">
 
 - **Für** (optional): ein Name, um den Link später wiederzuerkennen.
 - **Gültig**: **24 Stunden**, **7 Tage** oder **30 Tage**.
@@ -897,7 +1032,7 @@ Die Administration ist für die Arbeit am Rechner gebaut. Links steht die Seiten
 
 ### Gruppeneinstellungen
 
-<img src="screens/gruppeneinstellungen.png" alt="Gruppeneinstellungen" width="720">
+<img src="bilder/a-gruppe.png" alt="Gruppeneinstellungen" width="720">
 
 - Kopf mit Gruppenname, Mitgliederzahl und **Gruppe wechseln**.
 - **Name** der Gruppe ändern und **Speichern**.
@@ -909,7 +1044,7 @@ Die Administration ist für die Arbeit am Rechner gebaut. Links steht die Seiten
 
 ### Rollen und Berechtigungen
 
-<img src="screens/rollen.png" alt="Rollen und Berechtigungen" width="720">
+<img src="bilder/a-rollen.png" alt="Rollen und Berechtigungen" width="720">
 
 - Links die **Rollen** mit Personenzahl und Zahl der Berechtigungen. **System**-Rollen (Mitglied, Vorstand, Admin, Theke) sind fest; für Abweichungen legt man mit **Neue Rolle** eine eigene an.
 - Rechts die **Berechtigungen** der gewählten Rolle, gruppiert nach:
@@ -921,7 +1056,7 @@ Die Administration ist für die Arbeit am Rechner gebaut. Links steht die Seiten
 
 ### Plattform
 
-<img src="screens/plattform.png" alt="Plattform" width="720">
+<img src="bilder/a-plattform.png" alt="Plattform" width="720">
 
 Nur für das Vereint-Team, das die Installation betreibt.
 
@@ -957,3 +1092,13 @@ Nur für das Vereint-Team, das die Installation betreibt.
 | Mitglieder und Rollen verwalten | [Mitglieder und Rollen](#mitglieder-und-rollen), [Mitglied bearbeiten](#mitglied-bearbeiten), [Rollen](#rollen-und-berechtigungen) | Admin |
 | neue Mitglieder einladen | [Mitglied einladen](#mitglied-einladen) | Admin, Vorstand |
 | die Gruppe umbenennen oder exportieren | [Gruppeneinstellungen](#gruppeneinstellungen) | Admin |
+| eine Frage zur App klären | [Hilfe](#hilfe) | alle |
+| eine Umfrage stellen | [Umfrage im Chat](#umfrage-im-chat) | Mitglied |
+| eine Nachricht oder Person melden | [Melden oder blockieren](#melden-oder-blockieren) | Mitglied |
+| einen regelmäßigen Termin anlegen | [Wiederkehrendes Event](#wiederkehrendes-event) | Mitglied |
+| mein Konto löschen | [Konto löschen](#konto-löschen) | alle |
+| den Kassenstand prüfen oder einen Einkauf verbuchen | [Kassenstand und Kassenbuch](#kassenstand-und-kassenbuch) | Vorstand |
+| den Getränkevorrat eintragen | [Getränkebestand](#getränkebestand) | Vorstand |
+| gemeldete Inhalte bearbeiten | [Meldungen](#meldungen) | Vorstand, Admin |
+| jemanden aus der Gruppe nehmen | [Mitglied entfernen](#mitglied-entfernen) | Admin, Vorstand |
+| ein Event vor dem Start löschen | [Event löschen](#event-löschen) | Admin |

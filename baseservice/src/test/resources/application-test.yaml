@@ -27,6 +27,9 @@ vereint:
     # H2 kennt weder set_config noch Row Level Security; die Trennung prüft
     # hier allein Hibernate (@TenantId). PostgreSQL-Tests schalten sie ein.
     row-level-security: false
+    # Eine eigene Transaktion mitten in einer anderen belegt eine zweite
+    # Verbindung und kann den Pool unter Last blockieren. Tests brechen dabei ab.
+    fail-on-nested-transactions: true
   scheduling:
     # Einladungen/Erinnerungen rufen Tests direkt auf statt zeitgesteuert.
     enabled: false
