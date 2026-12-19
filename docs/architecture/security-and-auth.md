@@ -128,7 +128,8 @@ In `baseservice` wird jede eingehende Anfrage durch `SecurityConfig` und `JwtAut
 
 | Maßnahme | Wo |
 | :--- | :--- |
-| **Zwei-Faktor-Anmeldung (freiwillig)**: Im Profil führt „Zwei-Faktor-Anmeldung einrichten“ zur Keycloak-Kontoverwaltung (`/kc/realms/vereint/account`). Wer eine Authenticator-App hinterlegt, wird beim Login nach dem Code gefragt. | Keycloak, Profil |
+| **Zwei-Faktor-Anmeldung (freiwillig)**: Im Profil führt „Zwei-Faktor und Passkeys verwalten“ zur Keycloak-Kontoverwaltung (`/kc/realms/vereint/account`). Wer eine Authenticator-App hinterlegt, wird beim Login nach dem Code gefragt. | Keycloak, Profil |
+| **Passkeys (freiwillig)**: „Passkey einrichten“ im Profil startet über `/api/auth/passkey-setup` die Keycloak-Aktion `webauthn-register-passwordless`. Auffindbarer Schlüssel, Nutzerprüfung (Biometrie oder Geräte-PIN) Pflicht, an die Keycloak-Domain gebunden und damit phishing-resistent. Danach Anmeldung ohne Passwort; das Passwort bleibt gültig. | Keycloak-Realm (`webAuthnPolicyPasswordless*`), BFF, Profil |
 | **Passwortregeln**: 10 bis 128 Zeichen, nicht Benutzername oder E-Mail, nicht eines der letzten drei; nach 5 Fehlversuchen wachsende Sperre. | Keycloak-Realm |
 | **Kein „Passwort vergessen“**: Im Produktions-Realm aus (`resetPasswordAllowed: false`), weil Vereint keine E-Mails verschickt. Ein neues Passwort setzt die Keycloak-Verwaltung. | `keycloak/realm-export.json` |
 | **Cross-Site-Schutz**: Der BFF lehnt schreibende Anfragen ab, die nicht von der eigenen Seite kommen (`Sec-Fetch-Site` bzw. `Origin`). | webservice |
