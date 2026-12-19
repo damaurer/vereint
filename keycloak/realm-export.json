@@ -54,6 +54,10 @@
   "maxDeltaTimeSeconds": 43200,
   "failureFactor": 5,
   "passwordPolicy": "length(10) and maxLength(128) and notUsername(undefined) and notEmail(undefined) and passwordHistory(3)",
+  "webAuthnPolicyPasswordlessRpEntityName": "VEREINT",
+  "webAuthnPolicyPasswordlessPasskeysEnabled": true,
+  "webAuthnPolicyPasswordlessResidentKey": "required",
+  "webAuthnPolicyPasswordlessUserVerificationRequirement": "required",
   "eventsEnabled": true,
   "eventsExpiration": 7776000,
   "eventsListeners": [

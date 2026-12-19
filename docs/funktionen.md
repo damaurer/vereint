@@ -57,7 +57,7 @@ Thekenterminals.
 - Angemeldet bleiben: Wer Vereint mindestens einmal in 30 Tagen öffnet, bleibt
   angemeldet (spätestens nach einem Jahr ist ein neuer Login nötig). Abmelden
   im Profil beendet die Sitzung sofort.
-- Freiwillige Zwei-Faktor-Anmeldung mit einer Authenticator-App, im Profil unter *Sicherheit*.
+- Anmeldung mit Passkey (Fingerabdruck, Gesicht oder PIN des Geräts) oder freiwillige Zwei-Faktor-Anmeldung mit einer Authenticator-App, beides im Profil unter *Sicherheit*.
 - Rückmeldung beim Speichern: Nach dem Speichern erscheint unten eine kurze
   Meldung (Handy: über der Leiste), grün *Gespeichert* bzw. der passende Text
   wie *Aufladung gebucht.*, rot *Speichern fehlgeschlagen* mit dem Grund. Erfolg
