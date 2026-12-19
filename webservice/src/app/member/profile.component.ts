@@ -102,6 +102,28 @@ import { BlockedUsersComponent } from '../moderation/blocked-users.component';
         flex: none;
       }
 
+      /* Sicherheit: Hinweis und Link je Möglichkeit untereinander. Die Links
+         sind <a>, also ohne display:block inline und überlappten den Text. */
+      .profile-security,
+      .profile-security-item {
+        display: grid;
+        gap: var(--space-2);
+      }
+
+      .profile-security {
+        gap: var(--space-3);
+      }
+
+      .profile-security .member-subtitle {
+        margin-bottom: 0;
+      }
+
+      .profile-security-link {
+        display: block;
+        text-align: center;
+        text-decoration: none;
+      }
+
       .profile-toggle {
         display: flex;
         align-items: center;

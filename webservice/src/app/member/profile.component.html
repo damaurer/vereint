@@ -133,15 +133,21 @@
 
       <app-blocked-users />
 
-      <h2 class="member-subtitle">{{ 'profile.security.title' | t }}</h2>
-      <p class="member-hint">{{ 'profile.security.passkeyHint' | t }}</p>
-      <a class="member-button" [href]="passkeySetupUrl" data-testid="passkey-setup">
-        {{ 'profile.security.setupPasskey' | t }}
-      </a>
-      <p class="member-hint">{{ 'profile.security.hint' | t }}</p>
-      <a class="member-button member-button-ghost" [href]="twoFactorUrl" rel="noopener">
-        {{ 'profile.security.setupTwoFactor' | t }}
-      </a>
+      <section class="profile-security" aria-labelledby="profile-security-title">
+        <h2 class="member-subtitle" id="profile-security-title">{{ 'profile.security.title' | t }}</h2>
+        <div class="profile-security-item">
+          <p class="member-hint">{{ 'profile.security.passkeyHint' | t }}</p>
+          <a class="member-button member-button-ghost profile-security-link" [href]="passkeySetupUrl" data-testid="passkey-setup">
+            {{ 'profile.security.setupPasskey' | t }}
+          </a>
+        </div>
+        <div class="profile-security-item">
+          <p class="member-hint">{{ 'profile.security.hint' | t }}</p>
+          <a class="member-button member-button-ghost profile-security-link" [href]="twoFactorUrl" rel="noopener" data-testid="account-security">
+            {{ 'profile.security.setupTwoFactor' | t }}
+          </a>
+        </div>
+      </section>
 
       <app-account-deletion />
     }
