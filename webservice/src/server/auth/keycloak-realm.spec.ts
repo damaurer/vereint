@@ -68,6 +68,15 @@ describe('Keycloak Realm Configuration', () => {
     }
   });
 
+  it('offers passkeys with user verification', () => {
+    for (const config of [realmConfig, devRealmConfig]) {
+      expect(config.webAuthnPolicyPasswordlessPasskeysEnabled).toBe(true);
+      expect(config.webAuthnPolicyPasswordlessResidentKey).toBe('required');
+      expect(config.webAuthnPolicyPasswordlessUserVerificationRequirement).toBe('required');
+      expect(config.webAuthnPolicyPasswordlessRpEntityName).toBe(config.displayName);
+    }
+  });
+
   it('enforces a strict brute force threshold', () => {
     for (const config of [realmConfig, devRealmConfig]) {
       expect(config.bruteForceProtected).toBe(true);

@@ -237,8 +237,8 @@
     "recordingActive": "Strichlisten-Erfassung aktiv",
     "security": {
       "title": "Sicherheit",
-      "hint": "Schütze dein Konto zusätzlich mit einer Authenticator-App (z. B. Google Authenticator). Danach fragt der Login nach Passwort und einem 6-stelligen Code. Freiwillig, aber empfohlen für Vorstand und Admin.",
-      "setupTwoFactor": "Zwei-Faktor-Anmeldung einrichten"
+      "hint": "Mit einem Passkey meldest du dich ohne Passwort an, per Fingerabdruck, Gesicht oder PIN deines Geräts. Alternativ schützt eine Authenticator-App (z. B. Google Authenticator) dein Konto: Dann fragt der Login nach Passwort und einem 6-stelligen Code. Beides ist freiwillig, aber empfohlen für Vorstand und Admin.",
+      "setupTwoFactor": "Passkey oder Zwei-Faktor-Anmeldung einrichten"
     },
     "since": "seit {date}",
     "deletion": {
