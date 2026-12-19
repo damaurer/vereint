@@ -8,7 +8,7 @@
 # ab, damit der Fund nach dem nächsten Keycloak-Update wieder geprüft wird.
 CVE-2026-102554 exp:2026-12-31
 
-# keycloak: sqlite-libs 3.34.1 im offiziellen Keycloak-Image 26.8.2-3 (UBI 9).
+# keycloak: sqlite-libs 3.34.1 im offiziellen Keycloak-Image 26.8.2-3 und 26.8.3-0 (UBI 9).
 # Die Bibliothek nutzt dort nur die RPM-Paketdatenbank; Keycloak selbst
 # verwendet kein SQLite (Datenbank ist Postgres), und das Image enthaelt kein
 # `sqlite3`-Programm (fuer CVE-2026-119586 noetig). Im Micro-Image gibt es
