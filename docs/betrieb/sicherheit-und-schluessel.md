@@ -61,10 +61,16 @@ rotiert man ebenso mit `SESSION_SECRET_PREVIOUS`.
   derselben Domain (etwa `*.maurercloud.de`) können sie nicht setzen und Nutzer
   damit nicht aussperren. Ein Cookie mit kaputter Kodierung zählt als nicht
   vorhanden statt einen Fehler 500 auszulösen.
-- **Zwei-Faktor-Anmeldung freiwillig:** Im Profil führt „Zwei-Faktor-Anmeldung
-  einrichten“ zur Keycloak-Kontoverwaltung. Wer eine Authenticator-App
+- **Zwei-Faktor-Anmeldung freiwillig:** Im Profil führt „Zwei-Faktor und Passkeys
+  verwalten“ zur Keycloak-Kontoverwaltung. Wer eine Authenticator-App
   hinterlegt, wird beim Login nach dem Code gefragt. Für Vorstand und
   Administration empfohlen, Pflicht für niemanden.
+- **Passkeys freiwillig:** „Passkey einrichten“ im Profil startet die
+  Keycloak-Aktion `webauthn-register-passwordless` (WebAuthn, auffindbarer
+  Schlüssel, Nutzerprüfung per Biometrie oder Geräte-PIN Pflicht). Danach meldet
+  die Anmeldeseite ohne Passwort an. Der Passkey ist an die Domain von Keycloak
+  gebunden (Relying Party), Phishing-Seiten können ihn nicht nutzen. Das
+  Passwort bleibt bestehen; Brute-Force-Schutz und Passwortregeln gelten weiter.
 - Passwörter mit 10 bis 128 Zeichen, nicht gleich Benutzername oder E-Mail,
   nicht eines der letzten drei. Nach 5 Fehlversuchen wachsende Sperre.
 - Keine offene Selbstregistrierung in Keycloak (Konten entstehen nur über

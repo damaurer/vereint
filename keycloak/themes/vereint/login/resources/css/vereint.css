@@ -947,6 +947,13 @@ html.pf-v5-theme-dark .vereint-register .form-group #termsAccepted {
   }
 }
 
+/* --- Passkeys --------------------------------------------------- */
+/* „Mit Passkey anmelden“ steht unter dem Anmelden-Knopf, ausserhalb des
+   Formulars; ohne Abstand klebten beide Knoepfe aneinander. */
+.vereint-card #authenticateWebAuthnButton {
+  margin-top: var(--pf-v5-global--spacer--md, 1rem);
+}
+
 /* --- 12. Bewegung ----------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   .vereint-body *,

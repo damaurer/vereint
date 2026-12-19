@@ -54,6 +54,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(attachIdentity);
 app.use('/api', apiRateLimits);
 app.use('/api/auth/login', loginRateLimit);
+app.use('/api/auth/passkey-setup', loginRateLimit);
 app.use('/oauth2/authorization', loginRateLimit);
 
 /**

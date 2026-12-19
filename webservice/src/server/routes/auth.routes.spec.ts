@@ -136,6 +136,41 @@ describe('auth.routes', () => {
     });
   });
 
+  describe('GET /api/auth/passkey-setup', () => {
+    it('starts the Keycloak passkey registration and returns to the profile', async () => {
+      const response = await originalFetch(`${baseUrl}/api/auth/passkey-setup`, {
+        redirect: 'manual',
+        headers: { cookie: 'vereint.lang=en' },
+      });
+
+      expect(response.status).toBe(302);
+      const location = new URL(response.headers.get('location') ?? '');
+      expect(location.pathname).toMatch(/\/protocol\/openid-connect\/auth$/);
+      expect(location.searchParams.get('kc_action')).toBe('webauthn-register-passwordless');
+      expect(location.searchParams.get('code_challenge_method')).toBe('S256');
+      expect(location.searchParams.get('ui_locales')).toBe('en');
+      expect(location.searchParams.get('redirect_uri')).toMatch(/\/api\/auth\/callback$/);
+
+      const setCookie = response.headers.get('set-cookie') ?? '';
+      const state = JSON.parse(
+        decodeURIComponent(setCookie.split('__oidc_state=')[1].split(';')[0]),
+      ) as OidcTransactionState;
+      expect(state.returnTo).toBe('/profile');
+      expect(state.state).toBe(location.searchParams.get('state'));
+    });
+
+    it('ignores a returnTo from the query', async () => {
+      const response = await originalFetch(`${baseUrl}/api/auth/passkey-setup?returnTo=/admin`, {
+        redirect: 'manual',
+      });
+      const setCookie = response.headers.get('set-cookie') ?? '';
+      const state = JSON.parse(
+        decodeURIComponent(setCookie.split('__oidc_state=')[1].split(';')[0]),
+      ) as OidcTransactionState;
+      expect(state.returnTo).toBe('/profile');
+    });
+  });
+
   describe('GET /api/auth/account-security', () => {
     it('redirects to the two-factor page of the Keycloak account console', async () => {
       const response = await originalFetch(`${baseUrl}/api/auth/account-security`, { redirect: 'manual' });

@@ -35,6 +35,13 @@ function loginErrorRedirect(code: string): string {
 /**
  * Startet den OIDC Authorization Code Flow mit PKCE gegen Keycloak.
  */
+/**
+ * Keycloak-Aktion zum Einrichten eines Passkeys (Fingerabdruck, Gesicht oder
+ * Geräte-PIN). Sie legt einen auffindbaren WebAuthn-Schlüssel an, mit dem die
+ * Anmeldeseite ohne Passwort anmeldet.
+ */
+export const PASSKEY_SETUP_ACTION = 'webauthn-register-passwordless';
+
 async function handleLogin(req: Request, res: Response): Promise<void> {
   // Open-Redirect-Schutz: nur relative Pfade auf bekannte App-Präfixe.
   const returnTo = resolveSafeReturnTo(req.query['returnTo']);
@@ -287,12 +294,36 @@ authRoutes.post('/stammtisch', (req, res, next) => {
 });
 
 /**
- * Leitet zur Zwei-Faktor-Einrichtung in der Keycloak-Kontoverwaltung weiter.
+ * Leitet zur Anmelde-Seite der Keycloak-Kontoverwaltung weiter (Zwei-Faktor,
+ * Passkeys ansehen und entfernen).
  * Das Frontend kennt die Adresse von Keycloak nicht, sie folgt aus
  * `KEYCLOAK_ISSUER_URI`.
  */
 authRoutes.get('/account-security', (_req, res) => {
   res.redirect(302, accountSecurityUrl());
+});
+
+/**
+ * Startet die Passkey-Einrichtung als von der App angestoßene Keycloak-Aktion
+ * (`kc_action`). Keycloak verlangt dafür eine gültige Anmeldung (ist die
+ * Keycloak-Sitzung abgelaufen, fragt es zuerst das Passwort ab), führt durch
+ * die Registrierung und kehrt über den normalen Callback ins Profil zurück.
+ * Bricht das Mitglied ab, endet der Flow ebenfalls im Profil.
+ */
+async function handlePasskeySetup(req: Request, res: Response): Promise<void> {
+  const { authorizationUrl, stateString } = createAuthorizationRequest({
+    redirectUri: `${serverEnvironment.publicBaseUrl}/api/auth/callback`,
+    returnTo: '/profile',
+    uiLocales: requestLanguage(req.headers.cookie, req.headers['accept-language']),
+    kcAction: PASSKEY_SETUP_ACTION,
+  });
+
+  setOidcStateCookie(res, stateString);
+  res.redirect(302, authorizationUrl);
+}
+
+authRoutes.get('/passkey-setup', (req, res, next) => {
+  void handlePasskeySetup(req, res).catch(next);
 });
 
 authRoutes.get('/me', (req, res, next) => {

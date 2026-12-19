@@ -211,6 +211,13 @@ export class ProfileComponent implements OnInit, OnDestroy {
    * automatisch ab.
    */
   protected readonly twoFactorUrl = '/api/auth/account-security';
+  /**
+   * Passkey (Fingerabdruck, Gesicht oder Geräte-PIN) statt Passwort: der BFF
+   * startet die Einrichtung als Keycloak-Aktion und kehrt danach ins Profil
+   * zurück. Ansehen und Entfernen geht über die Kontoverwaltung
+   * (`twoFactorUrl`).
+   */
+  protected readonly passkeySetupUrl = '/api/auth/passkey-setup';
   protected readonly languages = this.i18n.languages;
   protected readonly language = this.i18n.language;
 

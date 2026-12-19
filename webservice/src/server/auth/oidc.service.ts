@@ -16,6 +16,11 @@ export interface AuthorizationRequestOptions {
   scope?: string;
   /** Sprache der Keycloak-Anmeldeseiten (`ui_locales`), z. B. `de`. */
   uiLocales?: string;
+  /**
+   * Von der App angestoßene Keycloak-Aktion (`kc_action`), z. B.
+   * `webauthn-register-passwordless` zum Einrichten eines Passkeys.
+   */
+  kcAction?: string;
 }
 
 export interface AuthorizationRequestResult {
@@ -107,6 +112,7 @@ export function createAuthorizationRequest(options?: AuthorizationRequestOptions
     nonce,
   });
   if (options?.uiLocales) params.set('ui_locales', options.uiLocales);
+  if (options?.kcAction) params.set('kc_action', options.kcAction);
 
   const authorizationUrl = `${authEndpoint}?${params.toString()}`;
 
@@ -250,7 +256,7 @@ export async function logoutFromKeycloak(refreshToken?: string, requestId?: stri
 
 /**
  * Seite der Keycloak-Kontoverwaltung, auf der Mitglieder die freiwillige
- * Zwei-Faktor-Anmeldung einrichten. Keycloak kann unter `/kc` derselben
+ * Zwei-Faktor-Anmeldung einrichten und Passkeys verwalten. Keycloak kann unter `/kc` derselben
  * Herkunft oder auf einem eigenen Host (z. B. dem Login der Plattform) laufen.
  */
 export function accountSecurityUrl(): string {
