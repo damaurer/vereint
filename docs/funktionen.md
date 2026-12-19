@@ -58,6 +58,11 @@ Thekenterminals.
   angemeldet (spätestens nach einem Jahr ist ein neuer Login nötig). Abmelden
   im Profil beendet die Sitzung sofort.
 - Freiwillige Zwei-Faktor-Anmeldung mit einer Authenticator-App, im Profil unter *Sicherheit*.
+- Anmelden mit Fingerabdruck, Gesicht oder Geräte-PIN (Passkey) statt Passwort,
+  freiwillig: *Profil → Sicherheit → Passkey einrichten*, einmal je Gerät. Die
+  Anmeldeseite schlägt den Passkey im Feld *Benutzername oder E-Mail* vor und hat
+  den Knopf *Mit Passkey anmelden*. Das Passwort bleibt gültig; Passkeys ansehen
+  und entfernen geht in der Kontoverwaltung.
 - Rückmeldung beim Speichern: Nach dem Speichern erscheint unten eine kurze
   Meldung (Handy: über der Leiste), grün *Gespeichert* bzw. der passende Text
   wie *Aufladung gebucht.*, rot *Speichern fehlgeschlagen* mit dem Grund. Erfolg

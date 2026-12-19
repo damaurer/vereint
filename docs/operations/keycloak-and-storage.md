@@ -41,7 +41,9 @@ Im Produktions-Realm gibt es außer den Service-Accounts keine Benutzer; die ers
 - Brute-Force-Schutz: nach 5 Fehlversuchen wachsende Sperre.
 - Keine Direct Access Grants, keine Wildcard-Redirects, Refresh-Token-Rotation.
 - Login- und Admin-Ereignisse werden 90 Tage gespeichert.
-- Zwei-Faktor-Anmeldung ist freiwillig: Im Profil der App führt „Zwei-Faktor-Anmeldung einrichten“ zur Keycloak-Kontoverwaltung, wo eine Authenticator-App hinterlegt wird.
+- Zwei-Faktor-Anmeldung ist freiwillig: Im Profil der App führt „Zwei-Faktor und Passkeys verwalten“ zur Keycloak-Kontoverwaltung, wo eine Authenticator-App hinterlegt wird.
+- Passkeys (Fingerabdruck, Gesicht, Geräte-PIN) sind freiwillig: Beide Realm-Exports schalten unter *Authentication → Policies → Webauthn Passwordless Policy* `Enable Passkeys` ein (`webAuthnPolicyPasswordlessPasskeysEnabled`), mit Relying-Party-Name „Vereint“, `Discoverable credential: required` und `User verification requirement: required`. Die Relying-Party-ID bleibt leer, also die Domain von Keycloak. „Passkey einrichten“ im Profil ruft `/api/auth/passkey-setup` auf; der BFF startet einen normalen Login mit `kc_action=webauthn-register-passwordless` und kehrt ins Profil zurück. Die Anmeldeseite zeigt den Passkey im Benutzernamen-Feld (Conditional UI) und den Knopf „Mit Passkey anmelden“.
+- **Bestehender Realm (Produktion)**: Keycloak importiert den Realm nur beim ersten Start. Einmal von Hand in der Admin-Konsole, Realm `vereint`: *Authentication → Policies → Webauthn Passwordless Policy*: `Relying party entity name` = `Vereint`, `Discoverable credential` = `required`, `User verification requirement` = `required`, `Avoid same authenticator registration` = an, `Enable Passkeys` = an, speichern. Unter *Authentication → Required actions* muss `Webauthn Register Passwordless` aktiviert sein (Standard). Mit LinuxServerSetup die Realm-Vorlage dort ebenso anpassen.
 
 ### 5. Login-Theme `vereint`
 - **Speicherort**: `keycloak/themes/vereint/login`, Basis `keycloak.v2` (PatternFly 5).
