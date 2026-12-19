@@ -1,6 +1,8 @@
 {
   "hinweis": "Testfragen der Hilfe-Suche. 'erwartet' nennt die Abschnitte oder Kurzantworten, von denen mindestens einer unter den ersten drei Treffern stehen soll. 'rolle' ist die Sicht, mit der gesucht wird (member, board, admin, tablet). Neue Fragen gern ergänzen, am besten so formuliert, wie Mitglieder wirklich fragen.",
   "fragen": [
+    { "frage": "kann ich mich mit fingerabdruck anmelden", "rolle": "member", "erwartet": ["start-anmelden", "start-profil-darstellung-und-sprache"] },
+    { "frage": "passkey einrichten", "rolle": "member", "erwartet": ["start-profil-darstellung-und-sprache", "start-anmelden"] },
     { "frage": "wie sage ich zu einem termin zu", "rolle": "member", "erwartet": ["mitglied-auf-einen-blick-1", "mitglied-einladungen-und-zusagen", "screens-events", "screens-event"] },
     { "frage": "ich kann heute abend doch nicht kommen", "rolle": "member", "erwartet": ["mitglied-einladungen-und-zusagen", "mitglied-auf-einen-blick-1", "screens-event", "screens-events"] },
     { "frage": "wie lade ich geld auf", "rolle": "member", "erwartet": ["mitglied-auf-einen-blick-13", "mitglied-guthaben", "screens-guthaben"] },

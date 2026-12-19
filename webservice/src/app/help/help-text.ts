@@ -270,6 +270,7 @@ const SYNONYM_GROUPS: readonly string[][] = [
   ['mitteilung', 'benachrichtigung', 'push', 'notification'],
   ['passwort', 'kennwort', 'password'],
   ['anmelden', 'einloggen', 'login', 'anmeldung'],
+  ['passkey', 'fingerabdruck', 'gesichtserkennung', 'biometrie', 'biometrisch', 'faceid'],
   ['foto', 'bild', 'photo', 'picture', 'image'],
   ['moment', 'anstossen', 'prost', 'cheers'],
   ['anlegen', 'erstellen', 'erzeugen', 'eintragen', 'planen', 'create'],
