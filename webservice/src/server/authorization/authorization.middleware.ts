@@ -35,8 +35,8 @@ export function buildLoginRedirect(requestedUrl?: string): string {
  */
 const ENTRY_PATHS = new Set(['/', '/dashboard']);
 
-function entryRedirect(req: Request, fallback: string): string {
-  return ENTRY_PATHS.has(req.path) && rememberedServer(req.headers.cookie) ? SERVER_PAGE : fallback;
+function usesOtherServer(req: Request): boolean {
+  return ENTRY_PATHS.has(req.path) && rememberedServer(req.headers.cookie) !== null;
 }
 
 interface ProblemBody {
@@ -162,7 +162,11 @@ export const authorizePages: RequestHandler = async (req, res, next) => {
         );
         return;
       }
-      res.redirect(entryRedirect(req, '/api/auth/login'));
+      if (usesOtherServer(req)) {
+        res.redirect(SERVER_PAGE);
+        return;
+      }
+      res.redirect('/api/auth/login');
       return;
     }
     next();
@@ -242,7 +246,11 @@ export const authorizePages: RequestHandler = async (req, res, next) => {
       return;
     }
 
-    res.redirect(entryRedirect(req, buildLoginRedirect(req.originalUrl ?? pathname)));
+    if (usesOtherServer(req)) {
+      res.redirect(SERVER_PAGE);
+      return;
+    }
+    res.redirect(buildLoginRedirect(req.originalUrl ?? pathname));
     return;
   }
 
