@@ -78,6 +78,11 @@ Thekenterminals.
   nicht erlaubt wird, fragt Vereint beim Start nie wieder; der Browser fragt
   erst, wenn die Funktion benutzt wird. Läuft Vereint schon installiert und ist
   alles entschieden, erscheint der Dialog nicht.
+- Native Apps für Android und iOS (`mobile/`), wenn der Betreiber sie anbietet:
+  dieselbe Oberfläche, dazu Anmeldung mit Passkey in der App, Anmeldung bleibt
+  erhalten, auch wenn iOS Website-Daten löscht, Mitteilungen des Systems mit
+  verschlüsseltem Inhalt, Barcode-Scanner des Systems, Einladungs- und
+  Chat-Links öffnen die App, und am Theken-Terminal bleibt der Bildschirm an.
 
 ## Hilfe
 

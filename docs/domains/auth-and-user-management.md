@@ -144,7 +144,7 @@ nativem SQL über alle Gruppen, auch frühere:
 - eigene Nachrichten in Gruppen-, Event- und Moment-Chats mit `chat_media`
   und Reaktionen, eigene Anheftungen, Chat-Mitgliedschaften
 - Direktchats der Person ganz (`direct_conversations` und alles darunter)
-- `friendships`, `notifications`, `push_subscriptions`, `statistic_records`,
+- `friendships`, `notifications`, `push_subscriptions`, `device_push_tokens`, `statistic_records`,
   `event_series_invitees`, `event_participants` künftiger Events
 - Profilbild (`image_assets` mit `purpose = profile`)
 - `user_roles`, `user_permissions`, `stammtisch_members.active = false`

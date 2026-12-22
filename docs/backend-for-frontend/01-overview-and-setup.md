@@ -176,6 +176,8 @@ In Produktions- oder Container-Umgebungen (Docker/Kubernetes) werden Umgebungsva
 | `SESSION_MAX_LIFESPAN_DAYS` | `365` | Nein | Absolute Höchstdauer einer Session ab dem Login, auch bei täglicher Nutzung. Nie kürzer als die Leerlaufzeit. Muss zu Keycloak `ssoSessionMaxLifespan` passen. |
 | `SESSION_COOKIE_SECURE` | In Prod: `true`, sonst `false` | Nein | Erzwingt das `Secure`-Attribut am Cookie. In Produktion **Pflicht**. Zusammen mit einer `PUBLIC_BASE_URL` mit `https://` heißen alle Cookies `__Host-…` ([Cookie-Namen](03-authentication-and-session.md#cookie-namen-mit-__host-)). |
 | `APP_STAGE` | `prod` | Nein | `qs` liefert Manifest („Vereint QS“) und Icons mit QS-Kennung aus `public/qs/` aus, damit die installierte QS-App von der Produktiv-App unterscheidbar ist. Das `:qs`-Image setzt den Wert bereits. |
+| `APP_LINK_IOS_APP_ID` | *(leer)* | Nein | `TEAMID.bundle.id` der iOS-App (mehrere kommagetrennt). Gesetzt liefert der BFF `/.well-known/apple-app-site-association` für Links in die App aus, sonst 404. |
+| `APP_LINK_ANDROID_PACKAGE`, `APP_LINK_ANDROID_SHA256` | *(leer)* | Nein | App-ID und Fingerabdrücke (kommagetrennt) des Signaturschlüssels der Android-App für `/.well-known/assetlinks.json`, sonst 404. |
 | `NG_ALLOWED_HOSTS` | *(leer)* | Nein | Zusätzliche Hosts (kommagetrennt), für die Angular SSR rendern darf; Host aus `PUBLIC_BASE_URL` ist immer erlaubt. |
 
 ---

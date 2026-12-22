@@ -12,7 +12,8 @@ Pull Requests, Fehlerberichte und Ideen sind willkommen.
    ([Branches und CI](docs/betrieb/branches-und-ci.md)).
 3. Lokal testen: `node local/vereint.mjs test` führt Backend-, Frontend- und
    E2E-Tests aus ([local/README.md](local/README.md)). Pull Requests nach
-   `develop` bekommen keine CI; geprüft wird erst nach dem Merge.
+   `develop` bekommen keine CI (außer bei Änderungen an `mobile/`); geprüft wird
+   erst nach dem Merge.
 4. Ändert sich eine Funktion oder der Betrieb, die passende Datei unter `docs/`
    im selben Pull Request anpassen.
 

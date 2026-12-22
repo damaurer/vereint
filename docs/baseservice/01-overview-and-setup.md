@@ -159,6 +159,9 @@ Alle Konfigurationswerte in `application.yaml` können über Umgebungsvariablen 
 | `VAPID_PUBLIC_KEY` | `vereint.push.public-key` | String | *leer* | Öffentlicher Base64-VAPID-Schlüssel für den Client. |
 | `VAPID_PRIVATE_KEY` | `vereint.push.private-key` | String | *leer* | Privater Base64-VAPID-Schlüssel (Geheimnis). |
 | `VAPID_TTL_SECONDS` | `vereint.push.ttl-seconds` | Long | `2419200` | Time-to-Live für Push-Nachrichten (Standard: 28 Tage). |
+| `FCM_ENABLED` | `vereint.push.fcm.enabled` | Boolean | `false` | Schaltet Mitteilungen an die nativen Apps über Firebase frei. |
+| `FCM_PROJECT_ID` | `vereint.push.fcm.project-id` | String | *leer* | Projekt-ID in Firebase; leer = aus dem Dienstkonto. |
+| `FCM_SERVICE_ACCOUNT` | `vereint.push.fcm.service-account` | String | *leer* | JSON-Schlüssel des Dienstkontos, im Original oder Base64 (Geheimnis). Ungültige Werte brechen den Start ab. |
 | `DATA_ENCRYPTION_ENABLED` | `vereint.encryption.enabled` | Boolean | `false` | Anwendungsverschlüsselung für Chat, Benachrichtigungen und Dateien (AES-256-GCM). In Produktion Pflicht: mit Kontext `prod` startet der Service ohne `true` nicht; mit `true` und ohne Schlüssel ebenfalls nicht. |
 | `DATA_ENCRYPTION_ALLOW_PLAINTEXT` | `vereint.encryption.allow-plaintext` | Boolean | `false` | Erlaubt bewusst einen Produktionsstart ohne Verschlüsselung (Klartext in DB und Dateien). |
 | `DATA_ENCRYPTION_KEY` | `vereint.encryption.key` | String | *leer* | 32 Byte, Base64 (Geheimnis). |

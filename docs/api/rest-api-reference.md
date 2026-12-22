@@ -231,6 +231,8 @@ Fachlich: [Einladungslinks](../domains/member-invites.md).
 | `GET` | `/api/v1/notifications/vapid-public-key` | Öffentlicher VAPID-Schlüssel | Angemeldet |
 | `GET` / `POST` | `/api/v1/notifications/subscriptions` | Eigene Web-Push-Abos lesen bzw. anlegen | Angemeldet |
 | `DELETE` | `/api/v1/notifications/subscriptions/{subscriptionId}` | Web-Push-Abo entfernen | Angemeldet |
+| `POST` | `/api/v1/notifications/devices` | Gerät mit nativer App für Mitteilungen anmelden oder auffrischen (`platform` `android`/`ios`, `token`, `p256dh`, `auth`, `appVersion`) | Angemeldet |
+| `POST` | `/api/v1/notifications/devices/remove` | Eigenes Gerät abmelden (`token` im Rumpf) | Angemeldet |
 | `POST` | `/api/v1/notifications` | Mitteilung an ein Mitglied senden (`SendNotificationRequest`) | `notifications.broadcast` |
 | `POST` | `/api/v1/notifications/broadcast` | Mitteilung an alle Mitglieder der Gruppe (`BroadcastNotificationRequest`) | `notifications.broadcast` |
 

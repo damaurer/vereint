@@ -197,6 +197,18 @@ Beim Aufruf von `/api/auth/logout`:
 
 ---
 
+## 📱 Sitzung in der nativen App
+
+Die Apps (`mobile/`, User-Agent `VereintApp/<Version>`) nutzen dieselben Cookies
+und dieselbe Sitzungsdauer. iOS verwirft Cookies von WebViews gelegentlich;
+deshalb legt die iOS-App die Session-Cookies zusätzlich in den Schlüsselbund und
+schreibt sie beim Start zurück, wenn sie fehlen. Damit das eine beendete Sitzung
+nicht wiederbelebt, setzt `clearSessionCookie` für diese User-Agents das Cookie
+`vereint.signed-out=1` (ohne vertraulichen Inhalt): Steht es da, löscht die App
+ihre Sicherung. Die nächste Anmeldung entfernt es wieder.
+
+---
+
 ## 🛡️ Open-Redirect-Schutz (`redirect.ts`)
 
 Rücksprungziele (`returnTo`, `returnUrl`) werden vor jedem Redirect strikt validiert:

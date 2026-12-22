@@ -84,6 +84,7 @@ sequenceDiagram
 ### 1. Schnittstelle `PushSender` & Konfiguration (`PushConfig.kt`)
 - **`VapidPushSender`**: Aktiviert, wenn `vereint.push.enabled=true` (`VAPID_ENABLED=true`). Authentifiziert sich beim Push-Dienst mit einem ES256-signierten VAPID-Token.
 - **`NoOpPushSender`**: Fallback bei `VAPID_ENABLED=false`. Benachrichtigungen werden weiterhin in der Tabelle `notifications` persistiert, der externe HTTP-Versand wird jedoch stumm übersprungen.
+- **`FcmPushSender`** (`DevicePushSender`): Versand an die nativen Apps (`mobile/`) über Firebase Cloud Messaging, unabhängig schaltbar mit `FCM_ENABLED=true`. Geräte stehen in `device_push_tokens` und werden bei `UNREGISTERED` entfernt. Der Inhalt ist wie beim Web Push nach RFC 8291 für das Gerät verschlüsselt (Feld `enc`); Google und Apple sehen nur „Neue Mitteilung“. Das Zugriffstoken holt der Service mit dem Schlüssel des Dienstkontos (`FCM_SERVICE_ACCOUNT`).
 - **Subscription-Bereinigung**: Meldet ein Push-Gateway HTTP `404` oder `410 Gone`, markiert der `PushSender` das Ergebnis mit `gone = true`, und der `NotificationService` bereinigt den Eintrag automatisch aus der Datenbank.
 
 ---
@@ -110,6 +111,7 @@ Für Einladungslinks und das Eröffnen einer Gruppe legt der `baseservice` Konte
 | :--- | :---: | :--- | :--- |
 | **`S3_ENABLED`** | `false` | Verwendet S3 für Bilder und Moment-Medien, wenn `STORAGE_BACKEND` leer ist | `InMemoryObjectStorage` (In-Memory Data URIs) |
 | **`VAPID_ENABLED`** | `false` | Sendet echte Web-Push-Nachrichten via VAPID | `NoOpPushSender` (Persistenz ohne Versand) |
+| **`FCM_ENABLED`** | `false` | Sendet Mitteilungen an die nativen Apps über Firebase | Native Apps bekommen keine Mitteilungen |
 | **`EV_LIQUIBASE_ENABLED`** | `true` | Führt Schema-Migrationen beim Start aus | Migrationen deaktiviert (z. B. für externe Tools) |
 | **`DATA_ENCRYPTION_ENABLED`** | `false` | Verschlüsselt Chat, Benachrichtigungen und Dateien | Klartext (nur lokal); mit Kontext `prod` startet der Service nicht, außer `DATA_ENCRYPTION_ALLOW_PLAINTEXT=true` |
 | **`REGISTRATION_ENABLED`** | `false` | Kontoanlage über Keycloak | Registrierung antwortet mit `503` |

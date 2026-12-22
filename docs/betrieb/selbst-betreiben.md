@@ -51,6 +51,7 @@ Ein komplettes, lauffähiges Beispiel aller Dienste ist
 | `REGISTRATION_ENABLED=true`, `KEYCLOAK_ADMIN_BASE_URL`, `KEYCLOAK_REGISTRATION_CLIENT_SECRET` | Konten über Einladungslinks anlegen |
 | `SIGNUP_ENABLED`, `SIGNUP_MAX_OWNED` | Eigene Gruppen eröffnen, Standard aus (`false`). Erst mit `true` einschalten, wenn Impressum, AGB und Datenschutzerklärung fertig sind; Einladungslinks funktionieren auch ohne |
 | `VAPID_ENABLED`, `VAPID_SUBJECT`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Web Push (optional) |
+| `FCM_ENABLED`, `FCM_PROJECT_ID`, `FCM_SERVICE_ACCOUNT` | Mitteilungen an die nativen Apps über Firebase (optional, siehe [mobile/README.md](../../mobile/README.md)) |
 
 **webservice**
 
@@ -58,6 +59,7 @@ Ein komplettes, lauffähiges Beispiel aller Dienste ist
 | :--- | :--- |
 | `PUBLIC_BASE_URL` | Öffentliche Adresse der App |
 | `SPRING_API_BASE_URL` | Interne Adresse des baseservice |
+| `APP_LINK_IOS_APP_ID`, `APP_LINK_ANDROID_PACKAGE`, `APP_LINK_ANDROID_SHA256` | Links in die nativen Apps öffnen (optional, siehe [mobile/README.md](../../mobile/README.md)) |
 | `KEYCLOAK_ISSUER_URI`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_CLIENT_SECRET` | Login über den Client `vereint-web` |
 | `SESSION_SECRET`, optional `SESSION_SECRET_PREVIOUS`, `SESSION_COOKIE_SECURE=true` | Sitzungs-Cookie |
 | `APP_STAGE` | `prod` (Standard) oder `qs`: QS zeigt als installierte App eigenes Icon und den Namen „Vereint QS“. Im `:qs`-Image schon gesetzt |
