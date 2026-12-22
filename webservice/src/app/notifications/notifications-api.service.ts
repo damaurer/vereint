@@ -39,6 +39,15 @@ export interface RegisterPushSubscriptionRequest {
   userAgent?: string | null;
 }
 
+/** Gerät der nativen App; Schlüssel wie beim Web Push (RFC 8291). */
+export interface RegisterPushDeviceRequest {
+  platform: 'ios' | 'android';
+  token: string;
+  p256dh: string;
+  auth: string;
+  appVersion?: string | null;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -76,6 +85,14 @@ export class NotificationsApiService {
 
   registerSubscription(request: RegisterPushSubscriptionRequest): Observable<PushSubscriptionItem> {
     return this.api.post<PushSubscriptionItem>('/notifications/subscriptions', request);
+  }
+
+  registerDevice(request: RegisterPushDeviceRequest): Observable<void> {
+    return this.api.post<void>('/notifications/devices', request);
+  }
+
+  removeDevice(token: string): Observable<void> {
+    return this.api.post<void>('/notifications/devices/remove', { token });
   }
 
   deleteSubscription(subscriptionId: string): Observable<void> {

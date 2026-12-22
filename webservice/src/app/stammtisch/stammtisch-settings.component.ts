@@ -11,6 +11,7 @@ import { GroupAvatarComponent } from './group-avatar.component';
 import { GroupKindPickerComponent } from './group-kind-picker.component';
 import { featuresOfKind } from './group-kind';
 import type { GroupFeature, GroupKind } from '../auth/auth.types';
+import { isNativeApp } from '../pwa/platform';
 import { GroupImageError, GroupImagePreparer, type PreparedGroupImage } from './group-image';
 import {
   STAMMTISCH_EXPORT_URL,
@@ -148,11 +149,15 @@ export function groupPermissions(permissions: readonly string[]): PermissionGrou
             <section class="st-section" aria-labelledby="st-export-title">
               <h2 class="member-subtitle" id="st-export-title">{{ 'stammtisch.export.title' | t }}</h2>
               <p class="member-hint">{{ 'stammtisch.export.hint' | t }}</p>
-              <div class="st-actions" style="margin-top: 0.5rem">
-                <a class="member-button member-button-ghost" [href]="exportUrl" download>
-                  {{ 'stammtisch.export.button' | t }}
-                </a>
-              </div>
+              @if (native) {
+                <p class="member-hint">{{ 'stammtisch.export.native' | t }}</p>
+              } @else {
+                <div class="st-actions" style="margin-top: 0.5rem">
+                  <a class="member-button member-button-ghost" [href]="exportUrl" download>
+                    {{ 'stammtisch.export.button' | t }}
+                  </a>
+                </div>
+              }
             </section>
 
             <section class="st-section" aria-labelledby="st-kind-title" data-testid="group-kind-section">
@@ -309,6 +314,8 @@ export class StammtischSettingsComponent implements OnInit {
   private readonly imagePreparer = inject(GroupImagePreparer);
 
   protected readonly exportUrl = STAMMTISCH_EXPORT_URL;
+  /** Die WebView der nativen App lädt keine Dateien herunter. */
+  protected readonly native = isNativeApp();
 
   protected readonly loading = signal(true);
   protected readonly loadError = signal<string | null>(null);

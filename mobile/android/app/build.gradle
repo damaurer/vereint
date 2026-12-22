@@ -1,0 +1,68 @@
+apply plugin: 'com.android.application'
+
+// Adressen, App-ID und Firebase-Werte kommen aus der Umgebung (scripts/configure.mjs).
+def vereint = new Properties()
+def vereintFile = rootProject.file('vereint.properties')
+if (!vereintFile.exists()) {
+    throw new GradleException('android/vereint.properties fehlt. Zuerst in mobile/ "npm run sync" ausführen, siehe mobile/README.md.')
+}
+vereintFile.withReader('UTF-8') { vereint.load(it) }
+
+def keystorePath = System.getenv('VEREINT_KEYSTORE_FILE')
+
+android {
+    namespace = 'de.maurer.vereint.app'
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId = vereint.appId
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode = vereint.versionCode.toInteger()
+        versionName = vereint.versionName
+        manifestPlaceholders = [appHost: vereint.appHost]
+        resValue 'string', 'app_name', vereint.appName
+        buildConfigField 'String', 'AUTH_HOST', "\"${vereint.authHost}\""
+        buildConfigField 'String', 'FIREBASE_PROJECT_ID', "\"${vereint.firebaseProjectId}\""
+        buildConfigField 'String', 'FIREBASE_SENDER_ID', "\"${vereint.firebaseSenderId}\""
+        buildConfigField 'String', 'FIREBASE_API_KEY', "\"${vereint.firebaseApiKey}\""
+        buildConfigField 'String', 'FIREBASE_APP_ID', "\"${vereint.firebaseAppId}\""
+    }
+    buildFeatures {
+        buildConfig = true
+        resValues = true
+    }
+    signingConfigs {
+        if (keystorePath) {
+            release {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv('VEREINT_KEYSTORE_PASSWORD')
+                keyAlias = System.getenv('VEREINT_KEY_ALIAS')
+                keyPassword = System.getenv('VEREINT_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Ohne Schlüssel entsteht ein unsigniertes Paket (z. B. zum Prüfen in der CI).
+            signingConfig = keystorePath ? signingConfigs.release : null
+        }
+    }
+    lint {
+        // Aktualisierungen meldet Dependabot.
+        disable 'GradleDependency', 'NewerVersionAvailable', 'AndroidGradlePluginVersion'
+    }
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:$rootProject.ext.androidxAppCompatVersion"
+    implementation "androidx.core:core-splashscreen:$rootProject.ext.coreSplashScreenVersion"
+    implementation "androidx.webkit:webkit:$rootProject.ext.androidxWebkitVersion"
+    implementation 'com.google.firebase:firebase-messaging:26.0.3'
+    implementation 'com.google.android.gms:play-services-code-scanner:16.1.0'
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$rootProject.ext.junitVersion"
+}
+
+apply from: 'capacitor.build.gradle'

@@ -1,8 +1,10 @@
 package de.maurer.baseservice
 
 import de.maurer.baseservice.domain.NotificationEntity
+import de.maurer.baseservice.domain.DevicePushTokenEntity
 import de.maurer.baseservice.domain.PushSubscriptionEntity
 import de.maurer.baseservice.domain.UserEntity
+import de.maurer.baseservice.dto.RegisterPushDeviceRequest
 import de.maurer.baseservice.dto.RegisterPushSubscriptionRequest
 import de.maurer.baseservice.dto.SendNotificationRequest
 import de.maurer.baseservice.error.AccessDeniedException
@@ -12,6 +14,7 @@ import de.maurer.baseservice.push.PushDispatcher
 import de.maurer.baseservice.push.PushMessage
 import de.maurer.baseservice.push.PushSender
 import de.maurer.baseservice.push.PushTarget
+import de.maurer.baseservice.repository.DevicePushTokenRepository
 import de.maurer.baseservice.repository.EventParticipantRepository
 import de.maurer.baseservice.repository.NotificationRepository
 import de.maurer.baseservice.repository.PushSubscriptionRepository
@@ -47,6 +50,9 @@ class NotificationServiceTest {
     private lateinit var pushSubscriptionRepository: PushSubscriptionRepository
 
     @Mock
+    private lateinit var devicePushTokenRepository: DevicePushTokenRepository
+
+    @Mock
     private lateinit var userRepository: UserRepository
 
     @Mock
@@ -77,6 +83,7 @@ class NotificationServiceTest {
         service = NotificationService(
             notificationRepository,
             pushSubscriptionRepository,
+            devicePushTokenRepository,
             StammtischTestSupport.members(userRepository),
             StammtischTestSupport.access(userRoleRepository),
             userService,
@@ -163,6 +170,37 @@ class NotificationServiceTest {
 
         assertEquals("https://push.example/abc", dto.endpoint)
         assertEquals("Firefox", dto.userAgent)
+    }
+
+    @Test
+    fun `registerDevice moves a known token to the caller`() {
+        val principal = UserPrincipal(subject = "sub-caller", roles = setOf(UserRole.MEMBER))
+        val existing = DevicePushTokenEntity(token = "t", platform = "ios", p256dh = "old", auth = "old", user = other())
+        `when`(userService.getOrCreateUser(principal)).thenReturn(caller())
+        `when`(devicePushTokenRepository.findByToken("t")).thenReturn(Optional.of(existing))
+
+        service.registerDevice(RegisterPushDeviceRequest("ios", "t", "new", "new-auth", "1.2.0"), principal)
+
+        verify(devicePushTokenRepository).save(existing)
+        assertEquals(callerId, existing.user?.id)
+        assertEquals("new", existing.p256dh)
+        assertEquals("1.2.0", existing.appVersion)
+    }
+
+    @Test
+    fun `removeDevice only removes own devices`() {
+        val principal = UserPrincipal(subject = "sub-caller", roles = setOf(UserRole.MEMBER))
+        val own = DevicePushTokenEntity(token = "own", user = caller())
+        val foreign = DevicePushTokenEntity(token = "foreign", user = other())
+        `when`(userService.getOrCreateUser(principal)).thenReturn(caller())
+        `when`(devicePushTokenRepository.findByToken("own")).thenReturn(Optional.of(own))
+        `when`(devicePushTokenRepository.findByToken("foreign")).thenReturn(Optional.of(foreign))
+
+        service.removeDevice("own", principal)
+        service.removeDevice("foreign", principal)
+
+        verify(devicePushTokenRepository).delete(own)
+        verify(devicePushTokenRepository, never()).delete(foreign)
     }
 
     @Test

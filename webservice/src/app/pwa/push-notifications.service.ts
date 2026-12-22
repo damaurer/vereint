@@ -3,14 +3,16 @@ import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { translate } from '../i18n/i18n.service';
 import { NotificationsApiService } from '../notifications/notifications-api.service';
-import { isIosDevice, isStandalone } from './platform';
+import { NATIVE_PLUGINS } from '../native/native-plugins.token';
+import type { NativePushRegistration } from '../native/native-plugins';
+import { isIosDevice, isNativeApp, isStandalone, nativeAppVersion, nativePlatform } from './platform';
 
 /**
  * Push-Zustand dieses Geräts.
  *
- * - `unsupported`: Browser kann kein Web Push.
+ * - `unsupported`: Browser kann kein Web Push bzw. die App hat keinen Push-Dienst.
  * - `needs-install`: iPhone/iPad; Push geht erst in der installierten App.
- * - `blocked`: Mitteilungen wurden im Browser abgelehnt.
+ * - `blocked`: Mitteilungen wurden im Browser bzw. für die App abgelehnt.
  * - `off` / `on`: Opt-in möglich bzw. aktiv.
  */
 export type PushState = 'unknown' | 'unsupported' | 'needs-install' | 'blocked' | 'off' | 'on';
@@ -41,6 +43,7 @@ function sameKey(current: ArrayBuffer | null | undefined, expected: Uint8Array):
 export class PushNotificationsService {
   private readonly api = inject(NotificationsApiService);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly nativePlugins = inject(NATIVE_PLUGINS);
 
   readonly state = signal<PushState>('unknown');
   readonly busy = signal(false);
@@ -59,6 +62,10 @@ export class PushNotificationsService {
     this.busy.set(true);
     this.message.set(null);
     try {
+      if (isNativeApp()) {
+        await this.enableNative();
+        return;
+      }
       const permission = await Notification.requestPermission();
       if (permission !== 'granted') {
         this.state.set(permission === 'denied' ? 'blocked' : 'off');
@@ -95,6 +102,10 @@ export class PushNotificationsService {
     this.busy.set(true);
     this.message.set(null);
     try {
+      if (isNativeApp()) {
+        await this.disableNative();
+        return;
+      }
       const registration = await this.registration();
       const subscription = await registration?.pushManager.getSubscription();
       if (subscription) {
@@ -116,6 +127,10 @@ export class PushNotificationsService {
 
   private async detect(syncWithServer: boolean): Promise<void> {
     if (!isPlatformBrowser(this.platformId)) return;
+    if (isNativeApp()) {
+      await this.detectNative();
+      return;
+    }
 
     const supported =
       'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -143,6 +158,66 @@ export class PushNotificationsService {
         // Abgleich ist optional; der nächste Start versucht es erneut.
       }
     }
+  }
+
+  /** Neues Token vom Push-Dienst oder neue Anmeldung: Gerät erneut am Server melden. */
+  async refreshNative(): Promise<void> {
+    if (this.state() !== 'on') return;
+    try {
+      const { VereintPush } = await this.nativePlugins();
+      const { registration } = await VereintPush.register();
+      if (registration) await this.registerDevice(registration);
+    } catch {
+      // Abgleich ist optional; der nächste Start versucht es erneut.
+    }
+  }
+
+  private async detectNative(): Promise<void> {
+    try {
+      const { VereintPush } = await this.nativePlugins();
+      const status = await VereintPush.status();
+      if (!status.available) this.state.set('unsupported');
+      else if (status.permission === 'denied') this.state.set('blocked');
+      else this.state.set(status.enabled && status.permission === 'granted' ? 'on' : 'off');
+    } catch {
+      this.state.set('unsupported');
+      return;
+    }
+    await this.refreshNative();
+  }
+
+  private async enableNative(): Promise<void> {
+    const { VereintPush } = await this.nativePlugins();
+    const { permission, registration } = await VereintPush.register();
+    if (permission !== 'granted' || !registration) {
+      this.state.set(permission === 'denied' ? 'blocked' : 'off');
+      this.message.set(translate('pwa.push.message.permissionDenied'));
+      return;
+    }
+    await this.registerDevice(registration);
+    this.state.set('on');
+    this.message.set(translate('pwa.push.message.enabled'));
+  }
+
+  private async disableNative(): Promise<void> {
+    const { VereintPush } = await this.nativePlugins();
+    const { token } = await VereintPush.currentToken();
+    if (token) await firstValueFrom(this.api.removeDevice(token));
+    await VereintPush.unregister();
+    this.state.set('off');
+    this.message.set(translate('pwa.push.message.disabled'));
+  }
+
+  private async registerDevice(registration: NativePushRegistration): Promise<void> {
+    await firstValueFrom(
+      this.api.registerDevice({
+        platform: nativePlatform(),
+        token: registration.token,
+        p256dh: registration.p256dh,
+        auth: registration.auth,
+        appVersion: nativeAppVersion(),
+      }),
+    );
   }
 
   /** Meldet das Abonnement erneut an und tauscht es bei geändertem Serverschlüssel. */

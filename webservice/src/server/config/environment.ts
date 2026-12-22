@@ -44,6 +44,23 @@ export interface ServerEnvironment {
    * bleiben (siehe `stage-assets.middleware.ts`). Standard: `prod`.
    */
   readonly appStage: AppStage;
+  /** Verknüpfung mit der nativen App (`APP_LINK_*`); leer heißt: keine App. */
+  readonly appLinks: AppLinks;
+}
+
+export interface AppLinks {
+  /** `<Team-ID>.<Bundle-ID>` der iOS-App. */
+  readonly iosAppIds: readonly string[];
+  readonly androidPackage: string;
+  /** SHA-256-Fingerabdrücke der Android-Signierzertifikate (`AB:CD:…`). */
+  readonly androidCertFingerprints: readonly string[];
+}
+
+function readList(value: string | undefined): string[] {
+  return (value ?? '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
 }
 
 export type AppStage = 'prod' | 'qs';
@@ -143,6 +160,11 @@ export function resolveServerEnvironment(env: Record<string, string | undefined>
     keycloakRequestTimeoutMs: readNumber(env['KEYCLOAK_REQUEST_TIMEOUT_MS'], DEFAULT_KEYCLOAK_REQUEST_TIMEOUT_MS),
     keycloakRequestRetries: readOptionalNumber(env['KEYCLOAK_REQUEST_RETRIES'], DEFAULT_KEYCLOAK_REQUEST_RETRIES),
     appStage: resolveAppStage(env['APP_STAGE']),
+    appLinks: {
+      iosAppIds: readList(env['APP_LINK_IOS_APP_ID']),
+      androidPackage: env['APP_LINK_ANDROID_PACKAGE']?.trim() ?? '',
+      androidCertFingerprints: readList(env['APP_LINK_ANDROID_SHA256']).map((item) => item.toUpperCase()),
+    },
   };
 }
 

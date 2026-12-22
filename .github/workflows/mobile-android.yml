@@ -1,0 +1,117 @@
+name: mobile Android
+
+# Baut die Android-App aus `mobile/`. Laeuft, anders als die uebrigen Workflows,
+# auch bei Pull Requests nach develop: Lokal braucht der Build Android Studio
+# mit SDK, und ein Fehler fiele sonst erst nach dem Merge auf. Die Pruefung
+# nutzt nur Beispielwerte und keine Secrets.
+#
+# Von Hand (Run workflow) mit einer Version entsteht zusaetzlich das signierte
+# Paket fuer den Play Store. Werte und Schluessel liegen im Environment
+# `mobile-release`, siehe mobile/README.md.
+on:
+  push:
+    branches: [develop, qs, main]
+    paths: &paths
+      - 'mobile/**'
+      - '!mobile/ios/**'
+      - '.github/workflows/mobile-android.yml'
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version fuer den Play Store, z. B. 1.2.0
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-android-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Android pruefen
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VEREINT_APP_URL: https://app.example.org
+      VEREINT_AUTH_HOST: auth.example.org
+      VEREINT_APP_ID: org.example.vereint
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm test
+      - run: npm run sync
+      # assembleRelease prueft auch das Verkleinern mit R8, das nur dort laeuft.
+      - name: Tests, Lint und Build
+        working-directory: mobile/android
+        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug assembleRelease
+
+  release:
+    name: Paket fuer den Play Store
+    if: github.event_name == 'workflow_dispatch'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: mobile-release
+    env:
+      VEREINT_APP_URL: ${{ vars.VEREINT_APP_URL }}
+      VEREINT_AUTH_HOST: ${{ vars.VEREINT_AUTH_HOST }}
+      VEREINT_APP_ID: ${{ vars.VEREINT_APP_ID }}
+      VEREINT_APP_VERSION: ${{ inputs.version }}
+      VEREINT_BUILD_NUMBER: ${{ github.run_number }}
+      VEREINT_FIREBASE_PROJECT_ID: ${{ vars.VEREINT_FIREBASE_PROJECT_ID }}
+      VEREINT_FIREBASE_SENDER_ID: ${{ vars.VEREINT_FIREBASE_SENDER_ID }}
+      VEREINT_FIREBASE_API_KEY: ${{ vars.VEREINT_FIREBASE_ANDROID_API_KEY }}
+      VEREINT_FIREBASE_APP_ID: ${{ vars.VEREINT_FIREBASE_ANDROID_APP_ID }}
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run sync
+      - name: Signiertes Paket bauen
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          VEREINT_KEYSTORE_FILE: ${{ runner.temp }}/upload.jks
+          VEREINT_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          VEREINT_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          VEREINT_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_BASE64" || { echo '::error::ANDROID_KEYSTORE_BASE64 fehlt im Environment mobile-release'; exit 1; }
+          trap 'rm -f "$VEREINT_KEYSTORE_FILE"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$VEREINT_KEYSTORE_FILE"
+          cd android && ./gradlew --no-daemon bundleRelease
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vereint-android-${{ inputs.version }}
+          path: mobile/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 14

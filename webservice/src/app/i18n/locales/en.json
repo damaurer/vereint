@@ -2543,7 +2543,9 @@
         "blocked": "Blocked in your browser. Allow notifications in the site settings.",
         "needsInstall": "On iPhone and iPad this only works after adding the app to your home screen.",
         "unsupported": "This browser does not support notifications.",
-        "checking": "Checking …"
+        "checking": "Checking …",
+        "blockedNative": "Turned off for Vereint. Allow notifications in your device settings.",
+        "unsupportedNative": "This version of the app cannot receive notifications on this device."
       },
       "message": {
         "permissionDenied": "Vereint can't send notifications without your permission.",
@@ -2585,7 +2587,14 @@
       "later": "After installing",
       "note": "Whatever you don't allow now, Vereint won't ask again at startup. The browser only asks again when you use that feature. You can change everything later in your profile or in the browser settings.",
       "skip": "Later",
-      "done": "Done"
+      "done": "Done",
+      "deniedNative": "Not allowed",
+      "noteNative": "Whatever you don't allow now, Vereint won't ask again at startup. You can change everything later in your profile or in your device settings.",
+      "passkey": {
+        "title": "Sign in with your face or finger",
+        "why": "You stay signed in to the app. If you ever need to sign in again, a passkey lets you do it with a glance or a fingerprint.",
+        "button": "Set up"
+      }
     }
   },
   "scan": {
@@ -2596,7 +2605,10 @@
       "label": "Camera view for scanning",
       "starting": "Starting camera …",
       "denied": "The app is not allowed to use the camera. Allow camera access in your browser settings or type the number below.",
-      "unavailable": "No camera is available here. Type the number under the barcode below."
+      "unavailable": "No camera is available here. Type the number under the barcode below.",
+      "deniedNative": "Vereint is not allowed to use the camera. Allow it in your device settings or type the number below.",
+      "cancelled": "Scanning cancelled.",
+      "again": "Scan again"
     },
     "manual": {
       "label": "Or type the number under the barcode",
@@ -2840,7 +2852,8 @@
     "export": {
       "title": "Data export",
       "hint": "All data of this group as a JSON file.",
-      "button": "Export data"
+      "button": "Export data",
+      "native": "Download the export in your browser: sign in there with the same account and open this page."
     },
     "kind": {
       "label": "Kind of group",
@@ -2883,7 +2896,8 @@
       "decline": "Do not accept and sign out",
       "deleteHint": "If you do not want to accept, sign out. We delete your account on request: just send an email to {email} (terms § 10 (3)).",
       "failed": "Your consent could not be saved. Please try again."
-    }
+    },
+    "privacy": "Privacy"
   },
   "rounds": {
     "title": "Buy a round",

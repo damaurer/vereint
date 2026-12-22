@@ -2,6 +2,7 @@ package de.maurer.baseservice.push
 
 import de.maurer.baseservice.live.LiveEvent
 import de.maurer.baseservice.live.LiveUpdateHub
+import de.maurer.baseservice.repository.DevicePushTokenRepository
 import de.maurer.baseservice.repository.PushSubscriptionRepository
 import de.maurer.baseservice.tenancy.TenantContext
 import jakarta.annotation.PreDestroy
@@ -16,17 +17,19 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 /**
- * Stellt Web-Push-Nachrichten im Hintergrund zu (TICKET-020).
+ * Stellt Push-Nachrichten an Browser und native Apps im Hintergrund zu (TICKET-020).
  *
  * Der Versand startet erst nach dem Commit der auslösenden Transaktion. So hält
  * ein langsamer Push-Dienst keine Datenbanktransaktion offen, und der Service
  * Worker findet die Benachrichtigung bereits vor, wenn er sie nach dem Push
- * nachlädt. Dauerhaft ungültige Abonnements (`404`/`410`) werden entfernt.
+ * nachlädt. Dauerhaft ungültige Abonnements und Geräte werden entfernt.
  */
 @Component
 class PushDispatcher internal constructor(
     private val pushSubscriptionRepository: PushSubscriptionRepository,
     private val pushSender: PushSender,
+    private val devicePushTokenRepository: DevicePushTokenRepository,
+    private val devicePushSender: DevicePushSender,
     private val liveUpdateHub: LiveUpdateHub?,
     private val executor: ExecutorService
 ) {
@@ -35,10 +38,14 @@ class PushDispatcher internal constructor(
     constructor(
         pushSubscriptionRepository: PushSubscriptionRepository,
         pushSender: PushSender,
+        devicePushTokenRepository: DevicePushTokenRepository,
+        devicePushSender: DevicePushSender,
         liveUpdateHub: LiveUpdateHub
     ) : this(
         pushSubscriptionRepository,
         pushSender,
+        devicePushTokenRepository,
+        devicePushSender,
         liveUpdateHub,
         Executors.newFixedThreadPool(2) { runnable ->
             Thread(runnable, "push-dispatch").apply { isDaemon = true }
@@ -48,7 +55,7 @@ class PushDispatcher internal constructor(
     private val log = LoggerFactory.getLogger(PushDispatcher::class.java)
 
     /**
-     * Plant die Zustellung von [message] an alle Abonnements der [userIds]. Mit
+     * Plant die Zustellung von [message] an alle Abonnements und Geräte der [userIds]. Mit
      * [live] bekommen offene Geräte zusätzlich sofort ein Live-Signal
      * `notification`, damit Zähler und Listen nicht auf die nächste Abfrage warten.
      */
@@ -102,6 +109,31 @@ class PushDispatcher internal constructor(
                 else -> log.warn(
                     "push not delivered subscription={} status={} error={}",
                     subscription.id,
+                    result.statusCode,
+                    result.error
+                )
+            }
+        }
+        return delivered + deliverToDevices(userId, message)
+    }
+
+    private fun deliverToDevices(userId: UUID, message: PushMessage): Int {
+        if (!devicePushSender.isEnabled()) return 0
+        var delivered = 0
+        devicePushTokenRepository.findByUserId(userId).forEach { device ->
+            val result = devicePushSender.send(
+                DevicePushTarget(device.id.toString(), device.token, device.p256dh, device.auth),
+                message
+            )
+            when {
+                result.success -> delivered++
+                result.gone -> {
+                    devicePushTokenRepository.delete(device)
+                    log.info("removed gone push device={} user={}", device.id, userId)
+                }
+                else -> log.warn(
+                    "push not delivered device={} status={} error={}",
+                    device.id,
                     result.statusCode,
                     result.error
                 )

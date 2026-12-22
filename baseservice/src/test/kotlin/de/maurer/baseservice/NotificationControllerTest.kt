@@ -189,6 +189,30 @@ class NotificationControllerTest {
     }
 
     @Test
+    fun `POST devices validates the platform`() {
+        fun register(platform: String) = mockMvc.perform(
+            post("/api/v1/notifications/devices")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"platform\":\"$platform\",\"token\":\"t\",\"p256dh\":\"a\",\"auth\":\"b\"}")
+                .with(jwt().jwt { it.subject("sub-caller") })
+        )
+        register("ios").andExpect(status().isNoContent)
+        register("windows").andExpect(status().isBadRequest)
+    }
+
+    @Test
+    fun `POST devices remove needs a token`() {
+        fun remove(body: String) = mockMvc.perform(
+            post("/api/v1/notifications/devices/remove")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body)
+                .with(jwt().jwt { it.subject("sub-caller") })
+        )
+        remove("{\"token\":\"t\"}").andExpect(status().isNoContent)
+        remove("{}").andExpect(status().isBadRequest)
+    }
+
+    @Test
     fun `DELETE subscription returns 204`() {
         doNothing().`when`(notificationService).deleteSubscription(anyUuid(), anyPrincipal())
 

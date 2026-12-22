@@ -1,12 +1,14 @@
 package de.maurer.baseservice.service
 
 import de.maurer.baseservice.domain.NotificationEntity
+import de.maurer.baseservice.domain.DevicePushTokenEntity
 import de.maurer.baseservice.domain.PushSubscriptionEntity
 import de.maurer.baseservice.domain.UserEntity
 import de.maurer.baseservice.dto.BroadcastNotificationRequest
 import de.maurer.baseservice.dto.BroadcastResultDto
 import de.maurer.baseservice.dto.NotificationDto
 import de.maurer.baseservice.dto.PushSubscriptionDto
+import de.maurer.baseservice.dto.RegisterPushDeviceRequest
 import de.maurer.baseservice.dto.RegisterPushSubscriptionRequest
 import de.maurer.baseservice.dto.SendNotificationRequest
 import de.maurer.baseservice.dto.UnreadCountDto
@@ -21,6 +23,7 @@ import de.maurer.baseservice.push.PushMessage
 import de.maurer.baseservice.push.PushSender
 import de.maurer.baseservice.repository.EventParticipantRepository
 import de.maurer.baseservice.repository.NotificationRepository
+import de.maurer.baseservice.repository.DevicePushTokenRepository
 import de.maurer.baseservice.repository.PushSubscriptionRepository
 import de.maurer.baseservice.security.Permission
 import de.maurer.baseservice.security.UserPrincipal
@@ -48,6 +51,7 @@ import java.util.UUID
 class NotificationService(
     private val notificationRepository: NotificationRepository,
     private val pushSubscriptionRepository: PushSubscriptionRepository,
+    private val devicePushTokenRepository: DevicePushTokenRepository,
     private val members: StammtischMembers,
     private val access: StammtischAccess,
     private val userService: UserService,
@@ -147,6 +151,31 @@ class NotificationService(
             )
         }
         pushSubscriptionRepository.delete(subscription)
+    }
+
+    /**
+     * Meldet ein Gerät mit nativer App an oder frischt es auf. Meldet sich am
+     * selben Gerät eine andere Person an, geht das Token auf sie über, damit die
+     * vorige Person dort keine Mitteilungen mehr bekommt.
+     */
+    fun registerDevice(request: RegisterPushDeviceRequest, principal: UserPrincipal) {
+        val caller = userService.getOrCreateUser(principal)
+        val token = require(request.token, "token")
+        val device = devicePushTokenRepository.findByToken(token).orElseGet { DevicePushTokenEntity(token = token) }
+        device.user = caller
+        device.platform = require(request.platform, "platform")
+        device.p256dh = require(request.p256dh, "p256dh")
+        device.auth = require(request.auth, "auth")
+        device.appVersion = request.appVersion?.trim()?.ifBlank { null }
+        devicePushTokenRepository.save(device)
+    }
+
+    /** Entfernt ein eigenes Gerät; unbekannte und fremde Token bleiben ohne Fehler unberührt. */
+    fun removeDevice(token: String, principal: UserPrincipal) {
+        val caller = userService.getOrCreateUser(principal)
+        devicePushTokenRepository.findByToken(token.trim())
+            .filter { it.user?.id == caller.id }
+            .ifPresent { devicePushTokenRepository.delete(it) }
     }
 
     @Transactional(readOnly = true)

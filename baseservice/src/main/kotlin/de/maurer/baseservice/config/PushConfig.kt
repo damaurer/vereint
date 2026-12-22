@@ -1,6 +1,10 @@
 package de.maurer.baseservice.config
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import de.maurer.baseservice.push.DevicePushSender
+import de.maurer.baseservice.push.FcmProperties
+import de.maurer.baseservice.push.FcmPushSender
+import de.maurer.baseservice.push.NoOpDevicePushSender
 import de.maurer.baseservice.push.NoOpPushSender
 import de.maurer.baseservice.push.PushProperties
 import de.maurer.baseservice.push.PushSender
@@ -18,10 +22,11 @@ import org.springframework.context.annotation.Configuration
  * Bei `vereint.push.enabled=true` und vollständig konfigurierten VAPID-Schlüsseln
  * wird der echte [VapidPushSender] verwendet; andernfalls (Tests, lokale Läufe
  * ohne VAPID) greift der [NoOpPushSender], der Benachrichtigungen speichert, aber
- * nicht zustellt.
+ * nicht zustellt. Native Apps erreicht der [FcmPushSender], unabhängig davon
+ * schaltbar mit `vereint.push.fcm.enabled=true`.
  */
 @Configuration
-@EnableConfigurationProperties(PushProperties::class)
+@EnableConfigurationProperties(PushProperties::class, FcmProperties::class)
 class PushConfig {
 
     @Bean
@@ -41,4 +46,8 @@ class PushConfig {
     @ConditionalOnMissingBean(PushSender::class)
     fun noOpPushSender(properties: PushProperties): PushSender =
         NoOpPushSender(properties.publicKey)
+
+    @Bean
+    fun devicePushSender(fcm: FcmProperties, push: PushProperties, objectMapper: ObjectMapper): DevicePushSender =
+        if (fcm.enabled) FcmPushSender(fcm, objectMapper, push.ttlSeconds) else NoOpDevicePushSender
 }

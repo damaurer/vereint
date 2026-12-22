@@ -219,6 +219,7 @@ class AccountDeletionService(
         update("delete from user_blocks where blocker_id = :u or blocked_id = :u", p)
         update("delete from notifications where user_id = :u", p)
         update("delete from push_subscriptions where user_id = :u", p)
+        update("delete from device_push_tokens where user_id = :u", p)
         update("delete from statistic_records where actor_user_id = :u", p)
         update("delete from event_series_invitees where user_id = :u", p)
         update(

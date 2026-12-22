@@ -1,6 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { Subject } from 'rxjs';
+import { isNativeApp } from '../pwa/platform';
 import { translate } from '../i18n/i18n.service';
 import { AuthMeResponse, AuthSessionUser } from './auth.types';
 import { clearChatOutbox } from '../chat/chat-outbox-storage';
@@ -117,6 +118,10 @@ export class AuthService {
 
   /** Beendet die Session serverseitig inklusive Keycloak-Backchannel-Logout. */
   async signOut(): Promise<void> {
+    if (isNativeApp()) {
+      const { removeNativePushDevice } = await import('../native/push-device');
+      await removeNativePushDevice();
+    }
     await fetch('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
     this.clearClientState();
     // Ungesendete Chat-Nachrichten bleiben nicht auf einem geteilten Gerät liegen.

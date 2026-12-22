@@ -2510,7 +2510,9 @@
         "blocked": "Im Browser blockiert. Erlaube Mitteilungen in den Website-Einstellungen.",
         "needsInstall": "Auf iPhone und iPad erst nach der Installation auf dem Home-Bildschirm möglich.",
         "unsupported": "Dieser Browser unterstützt keine Mitteilungen.",
-        "checking": "Wird geprüft …"
+        "checking": "Wird geprüft …",
+        "blockedNative": "Für Vereint ausgeschaltet. Erlaube Mitteilungen in den Einstellungen deines Geräts.",
+        "unsupportedNative": "Diese App-Version kann auf diesem Gerät keine Mitteilungen empfangen."
       },
       "message": {
         "permissionDenied": "Ohne deine Erlaubnis kann Vereint keine Mitteilungen schicken.",
@@ -2552,7 +2554,14 @@
       "later": "Nach der Installation",
       "note": "Was du jetzt nicht erlaubst, fragt Vereint beim Start nicht noch einmal. Erst wenn du die Funktion benutzt, fragt der Browser erneut. Ändern kannst du alles später im Profil oder in den Einstellungen des Browsers.",
       "skip": "Später",
-      "done": "Fertig"
+      "done": "Fertig",
+      "deniedNative": "Abgelehnt",
+      "noteNative": "Was du jetzt nicht erlaubst, fragt Vereint beim Start nicht noch einmal. Ändern kannst du alles später im Profil oder in den Einstellungen deines Geräts.",
+      "passkey": {
+        "title": "Mit Gesicht oder Finger anmelden",
+        "why": "Du bleibst in der App angemeldet. Falls du dich doch einmal neu anmelden musst, reicht mit einem Passkey ein Blick oder Fingerabdruck.",
+        "button": "Einrichten"
+      }
     }
   },
   "scan": {
@@ -2563,7 +2572,10 @@
       "label": "Kamerabild zum Scannen",
       "starting": "Kamera wird gestartet …",
       "denied": "Die App darf die Kamera nicht benutzen. Erlaube den Kamerazugriff in den Browser-Einstellungen oder tippe die Nummer unten ein.",
-      "unavailable": "Hier ist keine Kamera verfügbar. Tippe die Nummer unter dem Strichcode unten ein."
+      "unavailable": "Hier ist keine Kamera verfügbar. Tippe die Nummer unter dem Strichcode unten ein.",
+      "deniedNative": "Vereint darf die Kamera nicht benutzen. Erlaube sie in den Einstellungen deines Geräts oder tippe die Nummer unten ein.",
+      "cancelled": "Scannen abgebrochen.",
+      "again": "Erneut scannen"
     },
     "manual": {
       "label": "Oder Nummer unter dem Strichcode eintippen",
@@ -2807,7 +2819,8 @@
     "export": {
       "title": "Datenexport",
       "hint": "Alle Daten dieser Gruppe als JSON-Datei.",
-      "button": "Daten exportieren"
+      "button": "Daten exportieren",
+      "native": "Den Export lädst du im Browser herunter: Melde dich dort mit demselben Konto an und öffne diese Seite."
     },
     "kind": {
       "label": "Art der Gruppe",
@@ -2850,7 +2863,8 @@
       "decline": "Nicht zustimmen und abmelden",
       "deleteHint": "Wenn du nicht zustimmen möchtest, melde dich ab. Dein Konto löschen wir auf Wunsch: Schreib dazu eine E-Mail an {email} (AGB § 10 Abs. 3).",
       "failed": "Die Zustimmung konnte nicht gespeichert werden. Bitte versuche es noch einmal."
-    }
+    },
+    "privacy": "Datenschutz"
   },
   "rounds": {
     "title": "Runde ausgeben",

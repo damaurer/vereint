@@ -1,6 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
-import { isIosDevice, isStandalone } from './platform';
+import { isIosDevice, isNativeApp, isStandalone } from './platform';
 
 /** Nicht standardisiertes Ereignis von Chrome, Edge und Samsung Internet. */
 interface BeforeInstallPromptEvent extends Event {
@@ -39,7 +39,7 @@ export class InstallPromptService {
   init(): void {
     if (this.started || !isPlatformBrowser(this.platformId)) return;
     this.started = true;
-    this.installed.set(isStandalone());
+    this.installed.set(isNativeApp() || isStandalone());
     this.ios.set(isIosDevice());
 
     window.addEventListener('beforeinstallprompt', (event) => {

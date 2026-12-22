@@ -1,6 +1,7 @@
 package de.maurer.baseservice.dto
 
 import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
 import java.time.Instant
 
@@ -70,6 +71,38 @@ data class RegisterPushSubscriptionRequest(
 
     @field:Size(max = 512, message = "userAgent {validation.size.max}")
     val userAgent: String? = null
+)
+
+/**
+ * Meldet ein Gerät mit nativer App für Mitteilungen an. Die Schlüssel erzeugt die
+ * App; der private Teil bleibt auf dem Gerät. Das Gerät gehört dem Aufrufer.
+ */
+data class RegisterPushDeviceRequest(
+    @field:NotBlank(message = "platform {validation.notBlank}")
+    @field:Pattern(regexp = "android|ios", message = "platform {validation.pushPlatform}")
+    val platform: String? = null,
+
+    @field:NotBlank(message = "token {validation.notBlank}")
+    @field:Size(max = 512, message = "token {validation.size.max}")
+    val token: String? = null,
+
+    @field:NotBlank(message = "p256dh {validation.notBlank}")
+    @field:Size(max = 255, message = "p256dh {validation.size.max}")
+    val p256dh: String? = null,
+
+    @field:NotBlank(message = "auth {validation.notBlank}")
+    @field:Size(max = 255, message = "auth {validation.size.max}")
+    val auth: String? = null,
+
+    @field:Size(max = 32, message = "appVersion {validation.size.max}")
+    val appVersion: String? = null
+)
+
+/** Meldet ein eigenes Gerät ab, beim Ausschalten der Mitteilungen und beim Abmelden. */
+data class RemovePushDeviceRequest(
+    @field:NotBlank(message = "token {validation.notBlank}")
+    @field:Size(max = 512, message = "token {validation.size.max}")
+    val token: String? = null
 )
 
 /**
