@@ -84,8 +84,9 @@ sequenceDiagram
 ### 1. Schnittstelle `PushSender` & Konfiguration (`PushConfig.kt`)
 - **`VapidPushSender`**: Aktiviert, wenn `vereint.push.enabled=true` (`VAPID_ENABLED=true`). Authentifiziert sich beim Push-Dienst mit einem ES256-signierten VAPID-Token.
 - **`NoOpPushSender`**: Fallback bei `VAPID_ENABLED=false`. Benachrichtigungen werden weiterhin in der Tabelle `notifications` persistiert, der externe HTTP-Versand wird jedoch stumm übersprungen.
-- **`FcmPushSender`** (`DevicePushSender`): Versand an die nativen Apps (`mobile/`) über Firebase Cloud Messaging, unabhängig schaltbar mit `FCM_ENABLED=true`. Geräte stehen in `device_push_tokens` und werden bei `UNREGISTERED` entfernt. Der Inhalt ist wie beim Web Push nach RFC 8291 für das Gerät verschlüsselt (Feld `enc`); Google und Apple sehen nur „Neue Mitteilung“. Das Zugriffstoken holt der Service mit dem Schlüssel des Dienstkontos (`FCM_SERVICE_ACCOUNT`).
-- **`RelayPushSender`** (`DevicePushSender`): für Server ohne eigenes Firebase. Google und Apple nehmen Mitteilungen für eine App nur von deren Herausgeber an; der Server schickt sie deshalb mit `PUSH_RELAY_URL` an dessen `POST /api/v1/push-relay` (`PushRelayController`, dort `PUSH_RELAY_ENABLED=true`). Verschlüsselt wird vorher, die Weiterleitung sieht nur Kennung der Installation, Größe und Zeitpunkt und speichert nichts. `410` heißt: Gerät gibt es nicht mehr. Grenzen im webservice: 3000 je Absender und 60 je Gerät pro Minute.
+- **`FcmPushSender`** (`DevicePushSender`): Versand an die iOS-App (`mobile/`) über Firebase Cloud Messaging, unabhängig schaltbar mit `FCM_ENABLED=true`. Das kann nur der Herausgeber der App, weil Apple von anderen nichts annimmt; `GET /api/v1/notifications/devices/service` sagt der App deshalb, ob und über welches Firebase-Projekt der Server sie erreicht. Geräte stehen in `device_push_tokens` und werden bei `UNREGISTERED` entfernt. Der Inhalt ist wie beim Web Push nach RFC 8291 für das Gerät verschlüsselt (Feld `enc`); Google und Apple sehen nur „Neue Mitteilung“. Das Zugriffstoken holt der Service mit dem Schlüssel des Dienstkontos (`FCM_SERVICE_ACCOUNT`).
+- **Android-App**: braucht keinen eigenen Sender. Sie abonniert über [UnifiedPush](https://unifiedpush.org) mit dem VAPID-Schlüssel des Servers und steht wie ein Browser in `push_subscriptions`.
+- **`RelayPushSender`** (`DevicePushSender`): für Server ohne eigenes Firebase. Apple nimmt Mitteilungen für eine App nur von deren Herausgeber an; der Server schickt sie deshalb mit `PUSH_RELAY_URL` an dessen `POST /api/v1/push-relay` (`PushRelayController`, dort `PUSH_RELAY_ENABLED=true`). Verschlüsselt wird vorher, die Weiterleitung sieht nur Kennung der Installation, Größe und Zeitpunkt und speichert nichts. `410` heißt: Gerät gibt es nicht mehr. Grenzen im webservice: 3000 je Absender und 60 je Gerät pro Minute.
 - **Subscription-Bereinigung**: Meldet ein Push-Gateway HTTP `404` oder `410 Gone`, markiert der `PushSender` das Ergebnis mit `gone = true`, und der `NotificationService` bereinigt den Eintrag automatisch aus der Datenbank.
 
 ---
@@ -111,8 +112,8 @@ Für Einladungslinks und das Eröffnen einer Gruppe legt der `baseservice` Konte
 | Toggle (Umgebungsvariable) | Default | Bei `true` | Bei `false` (Fallback) |
 | :--- | :---: | :--- | :--- |
 | **`S3_ENABLED`** | `false` | Verwendet S3 für Bilder und Moment-Medien, wenn `STORAGE_BACKEND` leer ist | `InMemoryObjectStorage` (In-Memory Data URIs) |
-| **`VAPID_ENABLED`** | `false` | Sendet echte Web-Push-Nachrichten via VAPID | `NoOpPushSender` (Persistenz ohne Versand) |
-| **`FCM_ENABLED`** | `false` | Sendet Mitteilungen an die nativen Apps über Firebase | Native Apps bekommen keine Mitteilungen |
+| **`VAPID_ENABLED`** | `false` | Sendet echte Web-Push-Nachrichten via VAPID, auch an die Android-App | `NoOpPushSender` (Persistenz ohne Versand) |
+| **`FCM_ENABLED`** | `false` | Sendet Mitteilungen an die iOS-App über Firebase | Die iOS-App bekommt keine Mitteilungen |
 | **`PUSH_RELAY_ENABLED`** | `false` | Leitet verschlüsselte Mitteilungen anderer Server an Firebase weiter | Endpunkt gibt es nicht (`404`) |
 | **`EV_LIQUIBASE_ENABLED`** | `true` | Führt Schema-Migrationen beim Start aus | Migrationen deaktiviert (z. B. für externe Tools) |
 | **`DATA_ENCRYPTION_ENABLED`** | `false` | Verschlüsselt Chat, Benachrichtigungen und Dateien | Klartext (nur lokal); mit Kontext `prod` startet der Service nicht, außer `DATA_ENCRYPTION_ALLOW_PLAINTEXT=true` |

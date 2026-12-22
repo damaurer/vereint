@@ -231,7 +231,8 @@ Fachlich: [Einladungslinks](../domains/member-invites.md).
 | `GET` | `/api/v1/notifications/vapid-public-key` | Öffentlicher VAPID-Schlüssel | Angemeldet |
 | `GET` / `POST` | `/api/v1/notifications/subscriptions` | Eigene Web-Push-Abos lesen bzw. anlegen | Angemeldet |
 | `DELETE` | `/api/v1/notifications/subscriptions/{subscriptionId}` | Web-Push-Abo entfernen | Angemeldet |
-| `POST` | `/api/v1/notifications/devices` | Gerät mit nativer App für Mitteilungen anmelden oder auffrischen (`platform` `android`/`ios`, `token`, `p256dh`, `auth`, `appVersion`) | Angemeldet |
+| `GET` | `/api/v1/notifications/devices/service` | Ob der Server die iOS-App erreicht (`enabled`) und über welches Firebase-Projekt (`projectId`; `null` bei Weiterleitung) | Angemeldet |
+| `POST` | `/api/v1/notifications/devices` | Gerät mit der iOS-App für Mitteilungen anmelden oder auffrischen (`platform` `ios`, `token`, `p256dh`, `auth`, `appVersion`) | Angemeldet |
 | `POST` | `/api/v1/push-relay` | Verschlüsselte Mitteilung eines anderen Servers an ein Gerät weiterreichen (`fid`, `enc`, `topic`, `ttlSeconds`); nur mit `PUSH_RELAY_ENABLED`. `202` angenommen, `410` Gerät gibt es nicht mehr, `502` Firebase lehnt ab | Öffentlich |
 | `POST` | `/api/v1/notifications/devices/remove` | Eigenes Gerät abmelden (`token` im Rumpf) | Angemeldet |
 | `POST` | `/api/v1/notifications` | Mitteilung an ein Mitglied senden (`SendNotificationRequest`) | `notifications.broadcast` |

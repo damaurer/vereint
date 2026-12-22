@@ -87,7 +87,8 @@ Thekenterminals.
   App prüft und merkt sie sich. Danach dieselbe Oberfläche, dazu Anmeldung mit
   Passkey in der App (iOS nur beim Server des Herausgebers), Anmeldung bleibt
   erhalten, auch wenn iOS Website-Daten löscht, Mitteilungen des Systems mit
-  verschlüsseltem Inhalt, Barcode-Scanner des Systems, Einladungs- und
+  verschlüsseltem Inhalt (Android von jedem Server, iOS nur vom Server des
+  Herausgebers, sonst über die PWA), Barcode-Scanner des Systems, Einladungs- und
   Chat-Links dieses Servers öffnen die App, und am Theken-Terminal bleibt der Bildschirm an.
 
 ## Hilfe

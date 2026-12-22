@@ -57,7 +57,7 @@ Das Kommunikationsmodul in **Vereint** ermöglicht den Austausch zwischen Mitgli
     - `POST /read-all`, `POST /{notificationId}/read`: als gelesen markieren
     - `GET /vapid-public-key`: öffentlicher VAPID-Schlüssel (`VapidPublicKeyDto`)
     - `GET|POST /subscriptions`, `DELETE /subscriptions/{subscriptionId}`: eigene Web-Push-Abos (`RegisterPushSubscriptionRequest`)
-    - `POST /devices`, `POST /devices/remove`: Geräte mit nativer App (`RegisterPushDeviceRequest`)
+    - `POST /devices`, `POST /devices/remove`: Geräte mit der iOS-App (`RegisterPushDeviceRequest`)
     - `POST /`: Mitteilung an ein Mitglied (`SendNotificationRequest`); `POST /broadcast`: an mehrere oder alle (`BroadcastNotificationRequest`)
 - **Services**:
   - `ChatService`: Event-Chat, Gast-Chat und Zugriffsprüfung (Veranstalter, Eingeladene, `chat.moderate`, `event.manage`).
@@ -73,7 +73,7 @@ Das Kommunikationsmodul in **Vereint** ermöglicht den Austausch zwischen Mitgli
   - `PushDispatcher`: Stellt nach dem Commit im Hintergrund zu und entfernt ungültige Abos (`404`/`410`). Offene Geräte bekommen zusätzlich sofort ein Live-Signal `notification`.
   - `VapidPushSender`: Erzeugt RFC-8292-konforme VAPID-Header und sendet Titel, Text, Ziel und Gruppe als nach RFC 8291 verschlüsselte Nutzlast (`WebPushEncryption`), mit `Urgency: high` und `Topic` je Gespräch. Der Service Worker zeigt den Push sofort an, ohne nachzuladen.
   - `NoOpPushSender`: Fallback ohne konfigurierte VAPID-Keys.
-  - `FcmPushSender`: dieselbe verschlüsselte Nutzlast an die nativen Apps über Firebase ([mobile/README.md](../../mobile/README.md)).
+  - `FcmPushSender`: dieselbe verschlüsselte Nutzlast an die iOS-App über Firebase ([mobile/README.md](../../mobile/README.md)).
   - `RelayPushSender`: dasselbe für Server ohne eigenes Firebase, über den Server des App-Herausgebers.
 - **Entitäten**: `ConversationEntity`, `ConversationMemberEntity`, `ChatMessageEntity`, `NotificationEntity`, `PushSubscriptionEntity`, `DevicePushTokenEntity`.
 

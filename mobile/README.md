@@ -10,7 +10,7 @@ die Stores braucht es nur, wenn sich etwas in diesem Ordner ändert.
 | Server wählen und merken | `ServerStore.kt`, `VereintServerPlugin.kt` | `ServerStore.swift`, `VereintServerPlugin.swift` |
 | Angemeldet bleiben | Cookies werden beim Verlassen sofort gespeichert (`MainActivity.kt`) | Session-Cookies liegen zusätzlich im Schlüsselbund (`SessionVault.swift`) |
 | Anmeldung bei Keycloak samt Passkeys | in der App, ohne Zugriff auf die Plugins (`AuthHostPlugin`) | ebenso |
-| Mitteilungen | `PushMessagingService.kt` entschlüsselt und zeigt an | Erweiterung `NotificationService` entschlüsselt |
+| Mitteilungen | [UnifiedPush](https://unifiedpush.org): `PushDevice.kt`, `VereintPushService.kt` | Firebase: `PushCenter.swift`, Erweiterung `NotificationService` entschlüsselt |
 | Barcode scannen | Scanner der Google-Play-Dienste | VisionKit; ohne Unterstützung scannt die Seite selbst |
 | Links in die App | `AndroidManifest.xml` | `App.entitlements` |
 
@@ -35,12 +35,14 @@ Anmeldeseite, auf der Offline-Seite oder mit einem Link zu einem anderen Server.
 - Ein Server braucht dafür nichts einzurichten, nur eine Version mit
   `/api/server-info`.
 
-Zwei Dinge legen Apple und Google beim Bauen fest. Sie gelten nur für den Server
+Einiges legen Apple und Google beim Bauen fest. Das gilt nur für den Server
 aus `VEREINT_APP_URL` und `VEREINT_AUTH_HOST`:
 
 | | Server aus dem Build | Alle anderen Server |
 | :--- | :--- | :--- |
 | Einladungslink antippen | öffnet die App | öffnet den Browser; in der App lässt er sich einfügen |
+| Mitteilungen auf iOS | ja, mit Firebase | nein, dort die PWA nehmen |
+| Mitteilungen auf Android | ja | ja |
 | Passkeys auf iOS | ja | nein, Anmeldung mit Passwort |
 | Passkeys auf Android | ja, mit `assetlinks.json` | ja, mit `assetlinks.json` |
 
@@ -67,7 +69,7 @@ open ios/App/App.xcodeproj
 | `VEREINT_APP_URL`, `VEREINT_AUTH_HOST` | nein | Eigener Server des Herausgebers, beide oder keine: Vorschlag in der Auswahl, Links und Passkeys (siehe oben). Nur `https://` und Host bzw. nur Host |
 | `VEREINT_APP_NAME` | nein | Name unter dem Icon, Standard `Vereint` |
 | `VEREINT_APP_VERSION`, `VEREINT_BUILD_NUMBER` | nein | Version (`1.2.0`) und fortlaufende Nummer |
-| `VEREINT_FIREBASE_PROJECT_ID`, `…_SENDER_ID`, `…_API_KEY`, `…_APP_ID` | nein | Firebase, alle vier oder keine. Ohne sie bietet die App keine Mitteilungen an |
+| `VEREINT_FIREBASE_PROJECT_ID`, `…_SENDER_ID`, `…_API_KEY`, `…_APP_ID` | nein | Firebase für iOS, alle vier oder keine. Ohne sie bietet die iOS-App keine Mitteilungen an |
 
 `npm run sync` schreibt daraus Dateien, die in `.gitignore` stehen. Im Repo
 stehen keine Adressen.
@@ -103,17 +105,22 @@ stehen keine Adressen.
 
    Der Fingerabdruck ist der des **App-Signaturschlüssels** aus der Play
    Console, nicht der des Upload-Schlüssels.
-3. **Mitteilungen:** Google und Apple nehmen sie nur vom Herausgeber der App an.
+3. **Mitteilungen auf Android:** nur `VAPID_*` am baseservice, wie für Browser und
+   PWA ([Anleitung](../docs/betrieb/selbst-betreiben.md#domain-und-mitteilungen)).
+   Das geht mit jedem Server. Zugestellt wird über eine App wie ntfy, falls
+   installiert, sonst über die Google-Play-Dienste. Ein Firebase-Projekt ist nicht
+   nötig.
+4. **Mitteilungen auf iOS** kann nur der Herausgeber der App schicken: In Firebase
+   ein Projekt mit einer iOS-App anlegen, den APNs-Schlüssel (`.p8`) hinterlegen
+   und am baseservice `FCM_ENABLED=true`, `FCM_PROJECT_ID` und
+   `FCM_SERVICE_ACCOUNT` setzen (Dienstkonto mit der Rolle „Firebase Cloud
+   Messaging API-Administrator“). Auf anderen Servern sagt die App, dass
+   Mitteilungen dort über die PWA kommen. Bietet der Herausgeber eine
+   Weiterleitung an (`PUSH_RELAY_ENABLED=true`, Standard aus), setzen sie
+   stattdessen `PUSH_RELAY_URL` auf seine Adresse.
 
-   *Alle anderen Server* setzen am baseservice `PUSH_RELAY_URL` auf die Adresse des
-   Herausgebers. Er reicht die Mitteilungen weiter und sieht nur verschlüsselten
-   Inhalt, die Kennung der Installation und den Zeitpunkt.
-
-   *Der Herausgeber* legt in Firebase ein Projekt mit einer Android- und einer
-   iOS-App an, hinterlegt für iOS den APNs-Schlüssel (`.p8`) und setzt am
-   baseservice `FCM_ENABLED=true`, `FCM_PROJECT_ID` und `FCM_SERVICE_ACCOUNT` (Dienstkonto mit der Rolle „Firebase Cloud Messaging API-Administrator“).
-   Firebase und Apple sehen nur verschlüsselten Inhalt und eine Kennung der
-   Installation; das gehört in die Datenschutzerklärung.
+Google, Apple oder ntfy sehen nur verschlüsselten Inhalt und eine Kennung des
+Geräts; das gehört in die Datenschutzerklärung.
 
 ## Veröffentlichen
 
@@ -128,7 +135,7 @@ Freigabe und nur für `main`:
 | Art | Namen |
 | :--- | :--- |
 | Variablen | `VEREINT_APP_URL`, `VEREINT_AUTH_HOST`, `VEREINT_APP_ID`, `APPLE_TEAM_ID` |
-| Variablen für Mitteilungen | `VEREINT_FIREBASE_PROJECT_ID`, `VEREINT_FIREBASE_SENDER_ID`, `VEREINT_FIREBASE_ANDROID_API_KEY`, `VEREINT_FIREBASE_ANDROID_APP_ID`, `VEREINT_FIREBASE_IOS_API_KEY`, `VEREINT_FIREBASE_IOS_APP_ID` |
+| Variablen für Mitteilungen (iOS) | `VEREINT_FIREBASE_PROJECT_ID`, `VEREINT_FIREBASE_SENDER_ID`, `VEREINT_FIREBASE_IOS_API_KEY`, `VEREINT_FIREBASE_IOS_APP_ID` |
 | Secrets Android | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` |
 | Secrets iOS | `ASC_API_KEY` (Inhalt der `.p8`), `ASC_API_KEY_ID`, `ASC_API_ISSUER_ID` |
 
@@ -142,6 +149,7 @@ base64 -w0 upload.jks
 ## Vor der ersten Veröffentlichung auf echten Geräten prüfen
 
 - Server eingeben, bestätigen, App beenden und öffnen: Der Server ist gemerkt.
+- Android: Mitteilungen einmal nur mit Google-Play-Diensten und einmal mit ntfy.
 - Zu einem zweiten Server wechseln: Keine Mitteilungen vom ersten mehr.
 - Einladungslink in die Auswahl einfügen: Die Registrierung öffnet sich.
 - Anmelden mit Passwort und Passkey, App beenden, am nächsten Tag öffnen.
