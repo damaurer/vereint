@@ -52,6 +52,8 @@ Ein komplettes, lauffähiges Beispiel aller Dienste ist
 | `SIGNUP_ENABLED`, `SIGNUP_MAX_OWNED` | Eigene Gruppen eröffnen, Standard aus (`false`). Erst mit `true` einschalten, wenn Impressum, AGB und Datenschutzerklärung fertig sind; Einladungslinks funktionieren auch ohne |
 | `VAPID_ENABLED`, `VAPID_SUBJECT`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Web Push (optional) |
 | `FCM_ENABLED`, `FCM_PROJECT_ID`, `FCM_SERVICE_ACCOUNT` | Mitteilungen an die nativen Apps über Firebase (optional, siehe [mobile/README.md](../../mobile/README.md)) |
+| `PUSH_RELAY_URL` | Statt eines eigenen Firebase: Server des App-Herausgebers, der Mitteilungen an die Apps verschlüsselt weiterreicht (optional) |
+| `PUSH_RELAY_ENABLED` | Nur beim Herausgeber der App: Mitteilungen anderer Server weiterreichen, Standard aus |
 
 **webservice**
 
@@ -59,7 +61,7 @@ Ein komplettes, lauffähiges Beispiel aller Dienste ist
 | :--- | :--- |
 | `PUBLIC_BASE_URL` | Öffentliche Adresse der App |
 | `SPRING_API_BASE_URL` | Interne Adresse des baseservice |
-| `APP_LINK_IOS_APP_ID`, `APP_LINK_ANDROID_PACKAGE`, `APP_LINK_ANDROID_SHA256` | Links in die nativen Apps öffnen (optional, siehe [mobile/README.md](../../mobile/README.md)) |
+| `APP_LINK_IOS_APP_ID`, `APP_LINK_ANDROID_PACKAGE`, `APP_LINK_ANDROID_SHA256` | Links in die nativen Apps öffnen, nur für den Server, dessen Host beim Bauen in der App steht (optional, siehe [mobile/README.md](../../mobile/README.md)) |
 | `KEYCLOAK_ISSUER_URI`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_CLIENT_SECRET` | Login über den Client `vereint-web` |
 | `SESSION_SECRET`, optional `SESSION_SECRET_PREVIOUS`, `SESSION_COOKIE_SECURE=true` | Sitzungs-Cookie |
 | `APP_STAGE` | `prod` (Standard) oder `qs`: QS zeigt als installierte App eigenes Icon und den Namen „Vereint QS“. Im `:qs`-Image schon gesetzt |

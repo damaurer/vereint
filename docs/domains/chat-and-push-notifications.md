@@ -74,6 +74,7 @@ Das Kommunikationsmodul in **Vereint** ermöglicht den Austausch zwischen Mitgli
   - `VapidPushSender`: Erzeugt RFC-8292-konforme VAPID-Header und sendet Titel, Text, Ziel und Gruppe als nach RFC 8291 verschlüsselte Nutzlast (`WebPushEncryption`), mit `Urgency: high` und `Topic` je Gespräch. Der Service Worker zeigt den Push sofort an, ohne nachzuladen.
   - `NoOpPushSender`: Fallback ohne konfigurierte VAPID-Keys.
   - `FcmPushSender`: dieselbe verschlüsselte Nutzlast an die nativen Apps über Firebase ([mobile/README.md](../../mobile/README.md)).
+  - `RelayPushSender`: dasselbe für Server ohne eigenes Firebase, über den Server des App-Herausgebers.
 - **Entitäten**: `ConversationEntity`, `ConversationMemberEntity`, `ChatMessageEntity`, `NotificationEntity`, `PushSubscriptionEntity`, `DevicePushTokenEntity`.
 
 ### 3. Live-Verbindung (Server-Sent Events)

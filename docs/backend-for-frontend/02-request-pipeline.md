@@ -90,6 +90,8 @@ In `webservice/src/server.ts` ist die Pipeline wie folgt aufgebaut:
 
 ### 8. Rate-Limits (`security/request-guards.ts`)
 - **`apiRateLimits`** unter `/api`: übrige API 600 je Sitzung und Minute; öffentliche Token-Pfade (`/api/v1/member-invites/preview`, `/api/v1/member-invites/register`, `/api/v1/signup`, `/api/v1/invites/accept`, `/api/v1/auth/access/guest`, `/api/invites`) zusätzlich 30 je IP in 15 Minuten; Gast-Chat 60 je IP und Minute.
+- **`/api/v1/push-relay`** hat eigene Grenzen: 3000 je IP und 60 je Gerät pro Minute, weil andere Server gebündelt senden.
+- **`GET /api/server-info`** (`native/server-info.ts`): öffentliche Auskunft für jede Herkunft, an der die nativen Apps einen Vereint-Server erkennen: `product`, `apiVersion` und der Host der Anmeldung (`authHost`).
 - **`loginRateLimit`** unter `/api/auth/login` und `/oauth2/authorization`: 120 je IP in 5 Minuten.
 - Die Zähler liegen im Speicher des Prozesses.
 

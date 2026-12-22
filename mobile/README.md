@@ -1,12 +1,13 @@
 # Native Apps für Android und iOS
 
 Eine schlanke Hülle mit [Capacitor](https://capacitorjs.com): Sie lädt die
-Web-App von deiner Installation und ergänzt, was ein Browser nicht kann. Neue
+Web-App des gewählten Servers und ergänzt, was ein Browser nicht kann. Neue
 Funktionen der Web-App sind damit sofort in beiden Apps. Eine neue Version für
 die Stores braucht es nur, wenn sich etwas in diesem Ordner ändert.
 
 | Thema | Android | iOS |
 | :--- | :--- | :--- |
+| Server wählen und merken | `ServerStore.kt`, `VereintServerPlugin.kt` | `ServerStore.swift`, `VereintServerPlugin.swift` |
 | Angemeldet bleiben | Cookies werden beim Verlassen sofort gespeichert (`MainActivity.kt`) | Session-Cookies liegen zusätzlich im Schlüsselbund (`SessionVault.swift`) |
 | Anmeldung bei Keycloak samt Passkeys | in der App, ohne Zugriff auf die Plugins (`AuthHostPlugin`) | ebenso |
 | Mitteilungen | `PushMessagingService.kt` entschlüsselt und zeigt an | Erweiterung `NotificationService` entschlüsselt |
@@ -19,6 +20,30 @@ Die Gegenseite in der Web-App liegt in `webservice/src/app/native/`. Ältere
 App-Versionen laden dieselbe Web-App; neue Plugin-Aufrufe müssen deshalb damit
 rechnen, dass es sie auf dem Gerät noch nicht gibt.
 
+## Server wählen
+
+Eine App reicht für alle Server. Beim ersten Start fragt sie nach der Adresse
+(`www/index.html`), auch ein ganzer Einladungslink geht. Sie prüft die Adresse
+über `GET /api/server-info`, zeigt Server und Anmelde-Host zur Bestätigung und
+merkt sich beides. Wechseln kann man über *Anderen Server verwenden* auf der
+Anmeldeseite, auf der Offline-Seite oder mit einem Link zu einem anderen Server.
+
+- Es gilt immer HTTPS mit gültigem Zertifikat. Verbinden kann nur die Seite in der
+  App selbst; die Web-App eines Servers kann die Auswahl nur öffnen.
+- Beim Wechsel löscht die App Anmeldung, Website-Daten und die Kennung für
+  Mitteilungen. Der alte Server erreicht das Gerät dann nicht mehr.
+- Ein Server braucht dafür nichts einzurichten, nur eine Version mit
+  `/api/server-info`.
+
+Zwei Dinge legen Apple und Google beim Bauen fest. Sie gelten nur für den Server
+aus `VEREINT_APP_URL` und `VEREINT_AUTH_HOST`:
+
+| | Server aus dem Build | Alle anderen Server |
+| :--- | :--- | :--- |
+| Einladungslink antippen | öffnet die App | öffnet den Browser; in der App lässt er sich einfügen |
+| Passkeys auf iOS | ja | nein, Anmeldung mit Passwort |
+| Passkeys auf Android | ja, mit `assetlinks.json` | ja, mit `assetlinks.json` |
+
 ## Bauen
 
 Nötig sind Node.js 24, für Android JDK 21 und Android Studio, für iOS ein Mac
@@ -27,9 +52,9 @@ mit Xcode 26.2 oder neuer.
 ```bash
 cd mobile
 npm ci
-export VEREINT_APP_URL=https://app.example.org
-export VEREINT_AUTH_HOST=auth.example.org
 export VEREINT_APP_ID=org.example.vereint
+export VEREINT_APP_URL=https://app.example.org     # optional
+export VEREINT_AUTH_HOST=auth.example.org          # optional
 npm run sync
 
 (cd android && ./gradlew assembleDebug)   # oder den Ordner in Android Studio öffnen
@@ -38,9 +63,8 @@ open ios/App/App.xcodeproj
 
 | Variable | Pflicht | Bedeutung |
 | :--- | :---: | :--- |
-| `VEREINT_APP_URL` | ja | Adresse der Web-App (`PUBLIC_BASE_URL`), nur `https://` und Host |
-| `VEREINT_AUTH_HOST` | ja | Host von Keycloak |
 | `VEREINT_APP_ID` | ja | App-ID in beiden Stores. Lässt sich nach der ersten Veröffentlichung nicht mehr ändern |
+| `VEREINT_APP_URL`, `VEREINT_AUTH_HOST` | nein | Eigener Server des Herausgebers, beide oder keine: Vorschlag in der Auswahl, Links und Passkeys (siehe oben). Nur `https://` und Host bzw. nur Host |
 | `VEREINT_APP_NAME` | nein | Name unter dem Icon, Standard `Vereint` |
 | `VEREINT_APP_VERSION`, `VEREINT_BUILD_NUMBER` | nein | Version (`1.2.0`) und fortlaufende Nummer |
 | `VEREINT_FIREBASE_PROJECT_ID`, `…_SENDER_ID`, `…_API_KEY`, `…_APP_ID` | nein | Firebase, alle vier oder keine. Ohne sie bietet die App keine Mitteilungen an |
@@ -50,12 +74,13 @@ stehen keine Adressen.
 
 ## Auf dem Server einrichten
 
-1. **Links in die App:** am webservice `APP_LINK_IOS_APP_ID`,
+1. **Links in die App** (nur Server aus dem Build): am webservice `APP_LINK_IOS_APP_ID`,
    `APP_LINK_ANDROID_PACKAGE` und `APP_LINK_ANDROID_SHA256` setzen. Er liefert
    dann beide Dateien unter `/.well-known/` aus.
 2. **Passkeys:** auf dem Keycloak-Host zwei Dateien ohne Umleitung und mit
    `Content-Type: application/json` ausliefern. Ohne sie geht in der App nur
-   die Anmeldung mit Passwort.
+   die Anmeldung mit Passwort. Bei allen anderen Servern wirkt nur die Datei
+   für Android.
 
    `/.well-known/apple-app-site-association`:
 
@@ -78,10 +103,15 @@ stehen keine Adressen.
 
    Der Fingerabdruck ist der des **App-Signaturschlüssels** aus der Play
    Console, nicht der des Upload-Schlüssels.
-3. **Mitteilungen:** in Firebase ein Projekt mit einer Android- und einer
-   iOS-App anlegen, für iOS den APNs-Schlüssel (`.p8`) hinterlegen. Am
-   baseservice `FCM_ENABLED=true`, `FCM_PROJECT_ID` und `FCM_SERVICE_ACCOUNT`
-   setzen (Dienstkonto mit der Rolle „Firebase Cloud Messaging API-Administrator“).
+3. **Mitteilungen:** Google und Apple nehmen sie nur vom Herausgeber der App an.
+
+   *Alle anderen Server* setzen am baseservice `PUSH_RELAY_URL` auf die Adresse des
+   Herausgebers. Er reicht die Mitteilungen weiter und sieht nur verschlüsselten
+   Inhalt, die Kennung der Installation und den Zeitpunkt.
+
+   *Der Herausgeber* legt in Firebase ein Projekt mit einer Android- und einer
+   iOS-App an, hinterlegt für iOS den APNs-Schlüssel (`.p8`) und setzt am
+   baseservice `FCM_ENABLED=true`, `FCM_PROJECT_ID` und `FCM_SERVICE_ACCOUNT` (Dienstkonto mit der Rolle „Firebase Cloud Messaging API-Administrator“).
    Firebase und Apple sehen nur verschlüsselten Inhalt und eine Kennung der
    Installation; das gehört in die Datenschutzerklärung.
 
@@ -111,6 +141,9 @@ base64 -w0 upload.jks
 
 ## Vor der ersten Veröffentlichung auf echten Geräten prüfen
 
+- Server eingeben, bestätigen, App beenden und öffnen: Der Server ist gemerkt.
+- Zu einem zweiten Server wechseln: Keine Mitteilungen vom ersten mehr.
+- Einladungslink in die Auswahl einfügen: Die Registrierung öffnet sich.
 - Anmelden mit Passwort und Passkey, App beenden, am nächsten Tag öffnen.
 - Abmelden, App beenden, öffnen: Die Anmeldeseite erscheint.
 - Mitteilung bei geschlossener App, Tipp öffnet den richtigen Chat, auch in

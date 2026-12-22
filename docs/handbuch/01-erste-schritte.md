@@ -53,7 +53,7 @@ Nach der Anmeldung landest du auf der Startseite. Bist du in mehreren Gruppen, w
 
 **Neue Fassung der AGB**: Hast du der aktuellen Fassung der AGB noch nicht zugestimmt (etwa weil dein Konto vom Admin angelegt wurde oder die AGB geändert wurden), zeigt Vereint nach der Anmeldung zuerst die Seite **Bitte stimme den AGB zu**. Dort liest du mit **AGB lesen** den vollen Text und tippst **Zustimmen**; danach geht es weiter wie gewohnt. Bis dahin sind nur Abmelden, Impressum und AGB erreichbar. Mit **Nicht zustimmen und abmelden** meldest du dich ab; löschen kannst du dein Konto danach selbst unter **Profil → Konto löschen** oder per E-Mail an den Betreiber, die Adresse steht auf der Seite.
 
-Unter der Anmeldung steht außerdem „Noch keine Gruppe? **Eigene Gruppe eröffnen**“ (siehe [Eine eigene Gruppe eröffnen](#eine-eigene-gruppe-eröffnen)). Ganz unten führen **Impressum** und **AGB** zu den Rechtstexten.
+Unter der Anmeldung steht außerdem „Noch keine Gruppe? **Eigene Gruppe eröffnen**“ (siehe [Eine eigene Gruppe eröffnen](#eine-eigene-gruppe-eröffnen)). Läuft deine Gruppe auf einem anderen Vereint-Server, tippe auf **Anderen Server verwenden** und gib dessen Adresse ein. Ganz unten führen **Impressum** und **AGB** zu den Rechtstexten.
 
 <br clear="right">
 

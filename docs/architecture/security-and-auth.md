@@ -101,6 +101,7 @@ In `baseservice` wird jede eingehende Anfrage durch `SecurityConfig` und `JwtAut
    - `/api/v1/member-invites/preview`, `/api/v1/member-invites/register` (Registrierung per Einladungslink)
    - `/api/v1/events/*/chat/guest/**` (Gast-Chat via temporärem Gasttoken im Header)
    - `/api/v1/signup` (Konto anlegen und Gruppe eröffnen)
+   - `/api/v1/push-relay` (verschlüsselte Mitteilungen anderer Server, nur mit `PUSH_RELAY_ENABLED`)
    - `/v3/api-docs/**`, `/swagger-ui/**` (OpenAPI Dokumentation, nur mit `API_DOCS_ENABLED=true`, in Produktion aus)
 2. **Admin-Endpunkte**:
    - Alle übrigen `/actuator/**`-Endpunkte erfordern `ROLE_ADMIN`.

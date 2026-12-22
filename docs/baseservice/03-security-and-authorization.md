@@ -40,6 +40,7 @@ Folgende Pfade sind ohne Bearer-Token öffentlich erreichbar:
 - **Registrierung per Einladungslink**: `/api/v1/member-invites/preview`, `/api/v1/member-invites/register` (das Token im Body ist das Geheimnis)
 - **Gast-Chat**: `/api/v1/events/*/chat/guest/**` (die Autorisierung erfolgt über den kryptografischen `X-Guest-Token`-Header)
 - **Gruppe eröffnen**: `/api/v1/signup` (Konto anlegen und erste Gruppe eröffnen)
+- **Weiterleitung von Mitteilungen**: `/api/v1/push-relay` (nur mit `PUSH_RELAY_ENABLED=true` vorhanden; Inhalt ist für das Gerät verschlüsselt, die Kennung der Installation ist das Geheimnis)
 - **API-Dokumentation**: `/v3/api-docs/**`, `/swagger-ui/**`, `/swagger-ui.html` (nur erreichbar, wenn `API_DOCS_ENABLED=true`; in Produktion aus)
 
 Alle übrigen Actuator-Endpunkte (`/actuator/**`) erfordern zwingend die Rolle `ADMIN`. Alle Fach-Endpunkte (`/api/v1/**`) erfordern standardmäßig ein gültiges JWT.
