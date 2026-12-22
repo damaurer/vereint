@@ -1,3 +1,4 @@
+import { nativePlatform } from '../pwa/platform';
 import { VereintPush } from './native-plugins';
 
 /**
@@ -11,11 +12,19 @@ export async function removeNativePushDevice(): Promise<void> {
   try {
     const { token } = await VereintPush.currentToken();
     if (!token) return;
+    const signal = AbortSignal.timeout(3_000);
+    if (nativePlatform() === 'android') {
+      const response = await fetch('/api/v1/notifications/subscriptions', { signal });
+      const subscriptions = (await response.json()) as { id: string; endpoint: string }[];
+      const match = subscriptions.find((item) => item.endpoint === token);
+      if (match) await fetch(`/api/v1/notifications/subscriptions/${match.id}`, { method: 'DELETE', signal });
+      return;
+    }
     await fetch('/api/v1/notifications/devices/remove', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token }),
-      signal: AbortSignal.timeout(3_000),
+      signal,
     });
   } catch {
     // Siehe oben.

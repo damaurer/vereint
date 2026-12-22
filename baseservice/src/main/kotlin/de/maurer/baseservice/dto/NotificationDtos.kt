@@ -79,7 +79,7 @@ data class RegisterPushSubscriptionRequest(
  */
 data class RegisterPushDeviceRequest(
     @field:NotBlank(message = "platform {validation.notBlank}")
-    @field:Pattern(regexp = "android|ios", message = "platform {validation.pushPlatform}")
+    @field:Pattern(regexp = "ios", message = "platform {validation.pushPlatform}")
     val platform: String? = null,
 
     @field:NotBlank(message = "token {validation.notBlank}")
@@ -143,6 +143,16 @@ data class BroadcastNotificationRequest(
 
 data class BroadcastResultDto(
     val sent: Int
+)
+
+/**
+ * Ob dieser Server die iOS-App erreicht. Apple stellt nur zu, was der Herausgeber der
+ * App schickt; die App vergleicht deshalb [projectId] mit dem Firebase-Projekt, mit
+ * dem sie gebaut ist. Ohne [projectId] läuft der Versand über den Herausgeber.
+ */
+data class DevicePushServiceDto(
+    val enabled: Boolean,
+    val projectId: String?
 )
 
 /** Öffentlicher VAPID-Schlüssel, den der Browser zum Abonnieren benötigt. */

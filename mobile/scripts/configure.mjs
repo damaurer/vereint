@@ -63,7 +63,7 @@ export function readConfig(env) {
   const build = get('VEREINT_BUILD_NUMBER') || '1';
   check(/^[1-9]\d{0,8}$/.test(build), 'VEREINT_BUILD_NUMBER muss eine positive ganze Zahl sein');
 
-  // Ohne Firebase lässt sich die App bauen, sie bietet dann keine Mitteilungen an.
+  // Nur für iOS. Ohne Firebase lässt sich die App bauen, sie bietet dann keine Mitteilungen an.
   const [projectId, senderId, apiKey, firebaseAppId] = FIREBASE.map(get);
   const given = FIREBASE.filter((key) => get(key));
   check(
@@ -109,10 +109,6 @@ export function filesFor(config) {
     versionName: config.version,
     versionCode: config.build,
     linkHost: config.linkHost,
-    firebaseProjectId: firebase.projectId,
-    firebaseSenderId: firebase.senderId,
-    firebaseApiKey: firebase.apiKey,
-    firebaseAppId: firebase.appId,
   };
   const xcconfig = {
     VEREINT_APP_ID: config.appId,
@@ -139,7 +135,6 @@ export function filesFor(config) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  // iOS und Android haben in Firebase eigene App-IDs und Schlüssel; der Build setzt die passenden.
   try {
     for (const [path, content] of Object.entries(filesFor(readConfig(process.env)))) {
       writeFileSync(new URL(`../${path}`, import.meta.url), content);

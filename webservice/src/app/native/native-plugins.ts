@@ -12,12 +12,15 @@ import { type PluginListenerHandle, registerPlugin } from '@capacitor/core';
 export interface NativePushStatus {
   /** `false`, wenn die App ohne Push-Dienst gebaut wurde oder ein Google-Dienst fehlt. */
   available: boolean;
+  /** iOS: Firebase-Projekt, mit dem die App gebaut ist. Nur ein Server mit demselben Projekt erreicht sie direkt. */
+  projectId?: string;
   permission: 'granted' | 'denied' | 'prompt';
   /** Hat die Person Mitteilungen auf diesem Gerät eingeschaltet? */
   enabled: boolean;
 }
 
 export interface NativePushRegistration {
+  /** Android: Adresse beim Push-Dienst wie im Browser. iOS: Kennung der Installation bei Firebase. */
   token: string;
   /** Öffentlicher Geräteschlüssel und Geheimnis nach RFC 8291, base64url. */
   p256dh: string;
@@ -26,8 +29,11 @@ export interface NativePushRegistration {
 
 export interface VereintPushPlugin {
   status(): Promise<NativePushStatus>;
-  /** Fragt bei Bedarf die Erlaubnis ab; ohne Erlaubnis fehlt `registration`. */
-  register(): Promise<{ permission: 'granted' | 'denied'; registration?: NativePushRegistration }>;
+  /**
+   * Fragt bei Bedarf die Erlaubnis ab; ohne Erlaubnis fehlt `registration`. Android
+   * braucht den öffentlichen VAPID-Schlüssel des Servers, iOS beachtet ihn nicht.
+   */
+  register(options: { vapidKey: string }): Promise<{ permission: 'granted' | 'denied'; registration?: NativePushRegistration }>;
   /** Liefert das aktuelle Token, um es am Server abzumelden, ohne Push auszuschalten. */
   currentToken(): Promise<{ token?: string }>;
   /** Schaltet Push auf dem Gerät aus und verwirft Token und Schlüssel. */

@@ -9,6 +9,7 @@ import de.maurer.baseservice.dto.RegisterPushSubscriptionRequest
 import de.maurer.baseservice.dto.RemovePushDeviceRequest
 import de.maurer.baseservice.dto.SendNotificationRequest
 import de.maurer.baseservice.dto.UnreadCountDto
+import de.maurer.baseservice.dto.DevicePushServiceDto
 import de.maurer.baseservice.dto.VapidPublicKeyDto
 import de.maurer.baseservice.security.AuthContext
 import de.maurer.baseservice.service.NotificationService
@@ -103,8 +104,15 @@ class NotificationController(
         return ResponseEntity.noContent().build()
     }
 
+    @GetMapping("/devices/service")
+    @Operation(summary = "Push-Dienst für die iOS-App abrufen", description = "Sagt, ob und mit welchem Firebase-Projekt dieser Server die iOS-App erreicht")
+    fun devicePushService(): ResponseEntity<DevicePushServiceDto> {
+        authContext.getRequiredPrincipal()
+        return ResponseEntity.ok(notificationService.devicePushService())
+    }
+
     @PostMapping("/devices")
-    @Operation(summary = "Gerät mit nativer App anmelden", description = "Meldet das Gerät des Aufrufers für Mitteilungen der Android- oder iOS-App an oder frischt es auf")
+    @Operation(summary = "Gerät mit nativer App anmelden", description = "Meldet das Gerät des Aufrufers für Mitteilungen der iOS-App an oder frischt es auf")
     fun registerDevice(@Valid @RequestBody request: RegisterPushDeviceRequest): ResponseEntity<Void> {
         val principal = authContext.getRequiredPrincipal()
         notificationService.registerDevice(request, principal)

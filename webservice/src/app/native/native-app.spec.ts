@@ -15,7 +15,9 @@ import { NativeAppService } from './native-app.service';
 import { NATIVE_PLUGINS } from './native-plugins.token';
 
 const USER_AGENT = 'Mozilla/5.0 (Linux; Android 16; wv) Chrome/143.0.0.0 Mobile VereintApp/1.0.0';
-const registration = { token: 'fcm-1', p256dh: 'p-key', auth: 'a-key' };
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) Mobile VereintApp/1.0.0';
+const ENDPOINT = 'https://push.example.org/1';
+const keys = { p256dh: 'p-key', auth: 'a-key' };
 
 const settle = async () => {
   for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve));
@@ -30,16 +32,24 @@ describe('native app', () => {
   beforeEach(() => {
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(USER_AGENT);
     push = {
-      status: vi.fn(async () => ({ available: true, permission: 'prompt', enabled: false })),
-      register: vi.fn(async () => ({ permission: 'granted', registration })),
-      currentToken: vi.fn(async () => ({ token: 'fcm-1' })),
+      status: vi.fn(async () => ({ available: true, projectId: 'demo', permission: 'prompt', enabled: false })),
+      register: vi.fn(async () => ({ permission: 'granted', registration: { token: ENDPOINT, ...keys } })),
+      currentToken: vi.fn(async () => ({ token: ENDPOINT })),
       unregister: vi.fn(async () => undefined),
     };
     device = {
       scannerAvailable: vi.fn(async () => ({ available: true })),
       scan: vi.fn(async () => ({ code: '4006381333931' })),
     };
-    api = { registerDevice: vi.fn(() => of(undefined)), removeDevice: vi.fn(() => of(undefined)) };
+    api = {
+      vapidPublicKey: vi.fn(() => of({ enabled: true, publicKey: 'vapid' })),
+      registerSubscription: vi.fn(() => of({})),
+      listSubscriptions: vi.fn(() => of([{ id: 's-1', endpoint: ENDPOINT }])),
+      deleteSubscription: vi.fn(() => of(undefined)),
+      devicePushService: vi.fn(() => of({ enabled: true, projectId: 'demo' })),
+      registerDevice: vi.fn(() => of(undefined)),
+      removeDevice: vi.fn(() => of(undefined)),
+    };
     TestBed.configureTestingModule({
       providers: [
         { provide: PLATFORM_ID, useValue: 'browser' },
@@ -66,28 +76,63 @@ describe('native app', () => {
   });
 
   describe('push', () => {
-    it('registers the device with its keys and turns off again', async () => {
+    const iphone = () => {
+      vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(IPHONE);
+      push['status'].mockResolvedValue({ available: true, projectId: 'demo', permission: 'granted', enabled: true });
+      push['register'].mockResolvedValue({ permission: 'granted', registration: { token: 'fid-1', ...keys } });
+      push['currentToken'].mockResolvedValue({ token: 'fid-1' });
+    };
+
+    it('subscribes Android with the key of the server like a browser and turns off again', async () => {
       const service = TestBed.inject(PushNotificationsService);
       await service.sync();
       expect(service.state()).toBe('off');
-      expect(api['registerDevice']).not.toHaveBeenCalled();
+      expect(api['registerSubscription']).not.toHaveBeenCalled();
 
       await service.enable();
       expect(service.state()).toBe('on');
-      expect(api['registerDevice']).toHaveBeenCalledWith({ platform: 'android', ...registration, appVersion: '1.0.0' });
+      expect(push['register']).toHaveBeenCalledWith({ vapidKey: 'vapid' });
+      expect(api['registerSubscription']).toHaveBeenCalledWith({ endpoint: ENDPOINT, ...keys, userAgent: USER_AGENT });
 
       await service.disable();
-      expect(api['removeDevice']).toHaveBeenCalledWith('fcm-1');
+      expect(api['deleteSubscription']).toHaveBeenCalledWith('s-1');
       expect(push['unregister']).toHaveBeenCalled();
       expect(service.state()).toBe('off');
     });
 
-    it('reports the device again at every start while push is on', async () => {
-      push['status'].mockResolvedValue({ available: true, permission: 'granted', enabled: true });
+    it('registers an iPhone at every start while push is on and turns off again', async () => {
+      iphone();
       const service = TestBed.inject(PushNotificationsService);
       await service.sync();
       expect(service.state()).toBe('on');
-      expect(api['registerDevice']).toHaveBeenCalledOnce();
+      expect(api['registerDevice']).toHaveBeenCalledExactlyOnceWith({
+        platform: 'ios',
+        token: 'fid-1',
+        ...keys,
+        appVersion: '1.0.0',
+      });
+      await service.disable();
+      expect(api['removeDevice']).toHaveBeenCalledWith('fid-1');
+    });
+
+    it.each([
+      [{ enabled: false, projectId: null }, 'server-unsupported'],
+      [{ enabled: true, projectId: 'other' }, 'server-unsupported'],
+      [{ enabled: true, projectId: null }, 'on'],
+    ])('checks whether the server reaches the iPhone app: %o', async (answer, state) => {
+      iphone();
+      api['devicePushService'].mockReturnValue(of(answer));
+      const service = TestBed.inject(PushNotificationsService);
+      await service.sync();
+      expect(service.state()).toBe(state);
+      expect(api['registerDevice']).toHaveBeenCalledTimes(state === 'on' ? 1 : 0);
+    });
+
+    it('explains a server without its own key on Android', async () => {
+      api['vapidPublicKey'].mockReturnValue(of({ enabled: false, publicKey: '' }));
+      const service = TestBed.inject(PushNotificationsService);
+      await service.sync();
+      expect(service.state()).toBe('server-unsupported');
     });
 
     it('shows missing support and denied permission', async () => {
@@ -99,7 +144,7 @@ describe('native app', () => {
       push['register'].mockResolvedValue({ permission: 'denied' });
       await service.enable();
       expect(service.state()).toBe('blocked');
-      expect(api['registerDevice']).not.toHaveBeenCalled();
+      expect(api['registerSubscription']).not.toHaveBeenCalled();
     });
 
     it('survives an app version without the plugin', async () => {

@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, input } from '@angular/core';
 import { TranslatePipe } from '../i18n';
 import { InstallPromptService } from './install-prompt.service';
-import { isNativeApp } from './platform';
+import { isIosDevice, isNativeApp } from './platform';
 import { PushNotificationsService } from './push-notifications.service';
 
 /**
@@ -127,6 +127,7 @@ export class PwaSettingsComponent implements OnInit {
 
   protected readonly installMode = this.installer.mode;
   protected readonly native = isNativeApp();
+  private readonly ios = isIosDevice();
 
   ngOnInit(): void {
     void this.push.sync();
@@ -147,6 +148,8 @@ export class PwaSettingsComponent implements OnInit {
         return this.native ? 'pwa.push.hint.blockedNative' : 'pwa.push.hint.blocked';
       case 'needs-install':
         return 'pwa.push.hint.needsInstall';
+      case 'server-unsupported':
+        return this.ios ? 'pwa.push.hint.serverUnsupportedIos' : 'pwa.push.hint.serverUnsupported';
       case 'unsupported':
         return this.native ? 'pwa.push.hint.unsupportedNative' : 'pwa.push.hint.unsupported';
       default:

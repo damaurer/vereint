@@ -56,7 +56,7 @@ class VereintServerPlugin : Plugin() {
 
     /** Auf dem neuen Server soll nichts vom alten übrig sein, auch keine Mitteilungen. */
     private fun forget(done: () -> Unit) {
-        PushDevice.leaveServer(context)
+        PushDevice.disable(context)
         WebStorage.getInstance().deleteAllData()
         bridge.webView.clearCache(true)
         CookieManager.getInstance().removeAllCookies { done() }

@@ -9,33 +9,40 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import com.google.firebase.messaging.FirebaseMessagingService
-import com.google.firebase.messaging.RemoteMessage
 import org.json.JSONObject
+import org.unifiedpush.android.connector.FailedReason
+import org.unifiedpush.android.connector.PushService
+import org.unifiedpush.android.connector.data.PushEndpoint
+import org.unifiedpush.android.connector.data.PushMessage
 import java.util.UUID
 
-/** Entschlüsselt eingehende Mitteilungen und zeigt sie an, auch wenn die App nicht läuft. */
-class PushMessagingService : FirebaseMessagingService() {
+/** Zeigt eingehende Mitteilungen an, auch wenn die App nicht läuft. */
+class VereintPushService : PushService() {
 
-    override fun onMessageReceived(message: RemoteMessage) {
+    override fun onMessage(message: PushMessage, instance: String) {
         if (!PushDevice.isEnabled(this)) return
-        val encrypted = message.data["enc"] ?: return
-        val content = try {
-            PushDevice.decrypt(this, encrypted)
-        } catch (error: Exception) {
-            // Etwa nach einem Schlüsselwechsel: lieber ein neutraler Hinweis als gar keiner.
-            Log.w("VereintPush", "message not readable: ${error.javaClass.simpleName}")
+        // Nicht lesbar, etwa nach einem Schlüsselwechsel: lieber ein neutraler Hinweis als gar keiner.
+        val content = runCatching {
+            check(message.decrypted) { "not decrypted" }
+            JSONObject(String(message.content, Charsets.UTF_8))
+        }.getOrElse {
+            Log.w("VereintPush", "message not readable: ${it.javaClass.simpleName}")
             JSONObject()
         }
         show(content)
     }
 
-    /**
-     * Kommt nach jeder Anmeldung bei Firebase, auch mit unveränderter Kennung. Eine
-     * neue meldet die Web-App gleich, falls sie läuft; sonst beim nächsten Start.
-     */
-    override fun onRegistered(installationId: String) {
-        if (PushDevice.isEnabled(this) && PushDevice.rememberId(this, installationId)) VereintPushPlugin.instance?.registrationChanged()
+    override fun onNewEndpoint(endpoint: PushEndpoint, instance: String) =
+        PushDevice.onEndpoint(applicationContext, endpoint)
+
+    override fun onRegistrationFailed(reason: FailedReason, instance: String) {
+        Log.w("VereintPush", "registration failed: $reason")
+        PushDevice.onRegistrationFailed()
+    }
+
+    /** Der Zustelldienst ist weg. Die Web-App meldet das Gerät beim nächsten Start neu an. */
+    override fun onUnregistered(instance: String) {
+        VereintPushPlugin.instance?.registrationChanged()
     }
 
     // Ohne Erlaubnis verwirft Android die Mitteilung stillschweigend; mehr ist nicht zu tun.

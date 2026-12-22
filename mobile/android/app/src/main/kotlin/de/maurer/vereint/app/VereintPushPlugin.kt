@@ -12,12 +12,6 @@ import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 import com.getcapacitor.annotation.Permission
 import com.getcapacitor.annotation.PermissionCallback
-import com.google.android.gms.common.ConnectionResult
-import com.google.android.gms.common.GoogleApiAvailability
-import com.google.android.gms.tasks.Task
-import com.google.firebase.FirebaseApp
-import com.google.firebase.installations.FirebaseInstallations
-import com.google.firebase.messaging.FirebaseMessaging
 
 /** Mitteilungen auf diesem Gerät ein- und ausschalten. Gegenstück: `native-plugins.ts` im webservice. */
 @CapacitorPlugin(
@@ -39,7 +33,7 @@ class VereintPushPlugin : Plugin() {
     fun status(call: PluginCall) {
         call.resolve(
             JSObject()
-                .put("available", isAvailable())
+                .put("available", PushDevice.isAvailable(context))
                 .put("permission", permission())
                 .put("enabled", PushDevice.isEnabled(context))
         )
@@ -47,7 +41,7 @@ class VereintPushPlugin : Plugin() {
 
     @PluginMethod
     fun register(call: PluginCall) {
-        if (!isAvailable()) {
+        if (!PushDevice.isAvailable(context)) {
             call.reject("push not available", "unavailable")
             return
         }
@@ -63,46 +57,32 @@ class VereintPushPlugin : Plugin() {
             call.resolve(JSObject().put("permission", "denied"))
             return
         }
-        val messaging = FirebaseMessaging.getInstance()
-        messaging.register()
-            .onSuccessTask { installationId() }
-            .addOnSuccessListener { token ->
-                messaging.isAutoInitEnabled = true
-                PushDevice.enable(context)
-                PushDevice.rememberId(context, token)
-                val (p256dh, auth) = PushDevice.publicKeys(context)
-                call.resolve(
-                    JSObject()
-                        .put("permission", "granted")
-                        .put("registration", JSObject().put("token", token).put("p256dh", p256dh).put("auth", auth))
-                )
+        PushDevice.register(activity, call.getString("vapidKey").orEmpty()) { endpoint ->
+            val keys = endpoint?.pubKeySet
+            if (keys == null) {
+                call.reject("registration failed")
+                return@register
             }
-            .addOnFailureListener { call.reject("registration failed", it) }
+            call.resolve(
+                JSObject()
+                    .put("permission", "granted")
+                    .put(
+                        "registration",
+                        JSObject().put("token", endpoint.url).put("p256dh", keys.pubKey).put("auth", keys.auth)
+                    )
+            )
+        }
     }
 
     @PluginMethod
     fun currentToken(call: PluginCall) {
-        if (!isAvailable() || !PushDevice.isEnabled(context)) {
-            call.resolve()
-            return
-        }
-        installationId()
-            .addOnSuccessListener { call.resolve(JSObject().put("token", it)) }
-            .addOnFailureListener { call.reject("no token", it) }
+        call.resolve(JSObject().put("token", PushDevice.endpoint(context)))
     }
 
     @PluginMethod
     fun unregister(call: PluginCall) {
         PushDevice.disable(context)
-        NotificationManagerCompat.from(context).cancelAll()
-        if (!isAvailable()) {
-            call.resolve()
-            return
-        }
-        val messaging = FirebaseMessaging.getInstance()
-        messaging.isAutoInitEnabled = false
-        // Der Schalter ist schon aus; ob Google die Abmeldung jetzt oder später erfährt, ist egal.
-        messaging.unregister().addOnCompleteListener { call.resolve() }
+        call.resolve()
     }
 
     fun registrationChanged() {
@@ -121,12 +101,6 @@ class VereintPushPlugin : Plugin() {
         intent.getStringExtra(EXTRA_GROUP)?.takeIf { it.isNotEmpty() }?.let { data.put("stammtischId", it) }
         notifyListeners("opened", data, true)
     }
-
-    private fun installationId(): Task<String> = FirebaseInstallations.getInstance().id
-
-    private fun isAvailable(): Boolean =
-        FirebaseApp.getApps(context).isNotEmpty() &&
-            GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context) == ConnectionResult.SUCCESS
 
     private fun permission(): String {
         val switchedOn = NotificationManagerCompat.from(context).areNotificationsEnabled()

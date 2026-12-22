@@ -6,6 +6,7 @@ import de.maurer.baseservice.dto.PushSubscriptionDto
 import de.maurer.baseservice.dto.RegisterPushSubscriptionRequest
 import de.maurer.baseservice.dto.SendNotificationRequest
 import de.maurer.baseservice.dto.UnreadCountDto
+import de.maurer.baseservice.dto.DevicePushServiceDto
 import de.maurer.baseservice.dto.VapidPublicKeyDto
 import de.maurer.baseservice.security.UserPrincipal
 import de.maurer.baseservice.service.NotificationService
@@ -186,6 +187,17 @@ class NotificationControllerTest {
         )
             .andExpect(status().isBadRequest)
             .andExpect(jsonPath("$.code").value("validation_failed"))
+    }
+
+    @Test
+    fun `GET devices service names the firebase project`() {
+        `when`(notificationService.devicePushService()).thenReturn(DevicePushServiceDto(enabled = true, projectId = "demo"))
+
+        mockMvc.perform(
+            get("/api/v1/notifications/devices/service").with(jwt().jwt { it.subject("sub-caller") })
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.projectId").value("demo"))
     }
 
     @Test

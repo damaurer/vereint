@@ -2563,7 +2563,9 @@
         "unsupported": "This browser does not support notifications.",
         "checking": "Checking …",
         "blockedNative": "Turned off for Vereint. Allow notifications in your device settings.",
-        "unsupportedNative": "This version of the app cannot receive notifications on this device."
+        "unsupportedNative": "This version of the app cannot receive notifications on this device.",
+        "serverUnsupported": "This server has not set up notifications.",
+        "serverUnsupportedIos": "On iPhone, this server can only send notifications to the web app. To get them, open it in Safari and add Vereint to your home screen."
       },
       "message": {
         "permissionDenied": "Vereint can't send notifications without your permission.",

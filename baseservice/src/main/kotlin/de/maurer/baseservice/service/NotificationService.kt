@@ -12,12 +12,14 @@ import de.maurer.baseservice.dto.RegisterPushDeviceRequest
 import de.maurer.baseservice.dto.RegisterPushSubscriptionRequest
 import de.maurer.baseservice.dto.SendNotificationRequest
 import de.maurer.baseservice.dto.UnreadCountDto
+import de.maurer.baseservice.dto.DevicePushServiceDto
 import de.maurer.baseservice.dto.VapidPublicKeyDto
 import de.maurer.baseservice.error.AccessDeniedException
 import de.maurer.baseservice.error.ErrorCode
 import de.maurer.baseservice.error.InvalidRequestException
 import de.maurer.baseservice.error.Msg
 import de.maurer.baseservice.error.ResourceNotFoundException
+import de.maurer.baseservice.push.DevicePushSender
 import de.maurer.baseservice.push.PushDispatcher
 import de.maurer.baseservice.push.PushMessage
 import de.maurer.baseservice.push.PushSender
@@ -56,6 +58,7 @@ class NotificationService(
     private val access: StammtischAccess,
     private val userService: UserService,
     private val pushSender: PushSender,
+    private val devicePushSender: DevicePushSender,
     private val pushDispatcher: PushDispatcher,
     private val auditService: AuditService,
     private val eventParticipantRepository: EventParticipantRepository
@@ -181,6 +184,10 @@ class NotificationService(
     @Transactional(readOnly = true)
     fun vapidPublicKey(): VapidPublicKeyDto =
         VapidPublicKeyDto(enabled = pushSender.isEnabled(), publicKey = pushSender.publicKey())
+
+    @Transactional(readOnly = true)
+    fun devicePushService(): DevicePushServiceDto = 
+        DevicePushServiceDto(enabled = devicePushSender.isEnabled(), projectId = devicePushSender.projectId)
 
     // --- Versand (Vorstand/Administration) ---
 

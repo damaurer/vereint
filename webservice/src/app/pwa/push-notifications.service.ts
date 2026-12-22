@@ -4,18 +4,25 @@ import { firstValueFrom } from 'rxjs';
 import { translate } from '../i18n/i18n.service';
 import { NotificationsApiService } from '../notifications/notifications-api.service';
 import { NATIVE_PLUGINS } from '../native/native-plugins.token';
-import type { NativePushRegistration } from '../native/native-plugins';
 import { isIosDevice, isNativeApp, isStandalone, nativeAppVersion, nativePlatform } from './platform';
 
 /**
  * Push-Zustand dieses Geräts.
  *
  * - `unsupported`: Browser kann kein Web Push bzw. die App hat keinen Push-Dienst.
+ * - `server-unsupported`: Der Server kann an diese native App nicht senden.
  * - `needs-install`: iPhone/iPad; Push geht erst in der installierten App.
  * - `blocked`: Mitteilungen wurden im Browser bzw. für die App abgelehnt.
  * - `off` / `on`: Opt-in möglich bzw. aktiv.
  */
-export type PushState = 'unknown' | 'unsupported' | 'needs-install' | 'blocked' | 'off' | 'on';
+export type PushState =
+  | 'unknown'
+  | 'unsupported'
+  | 'server-unsupported'
+  | 'needs-install'
+  | 'blocked'
+  | 'off'
+  | 'on';
 
 export function base64UrlToBytes(value: string): Uint8Array<ArrayBuffer> {
   const padded = value + '='.repeat((4 - (value.length % 4)) % 4);
@@ -109,9 +116,7 @@ export class PushNotificationsService {
       const registration = await this.registration();
       const subscription = await registration?.pushManager.getSubscription();
       if (subscription) {
-        const serverSide = await firstValueFrom(this.api.listSubscriptions());
-        const match = serverSide.find((item) => item.endpoint === subscription.endpoint);
-        if (match) await firstValueFrom(this.api.deleteSubscription(match.id));
+        await this.removeSubscription(subscription.endpoint);
         await subscription.unsubscribe();
       }
       this.state.set('off');
@@ -164,9 +169,7 @@ export class PushNotificationsService {
   async refreshNative(): Promise<void> {
     if (this.state() !== 'on') return;
     try {
-      const { VereintPush } = await this.nativePlugins();
-      const { registration } = await VereintPush.register();
-      if (registration) await this.registerDevice(registration);
+      await this.registerNative();
     } catch {
       // Abgleich ist optional; der nächste Start versucht es erneut.
     }
@@ -177,6 +180,7 @@ export class PushNotificationsService {
       const { VereintPush } = await this.nativePlugins();
       const status = await VereintPush.status();
       if (!status.available) this.state.set('unsupported');
+      else if (!(await this.serverReachesApp(status.projectId))) this.state.set('server-unsupported');
       else if (status.permission === 'denied') this.state.set('blocked');
       else this.state.set(status.enabled && status.permission === 'granted' ? 'on' : 'off');
     } catch {
@@ -186,15 +190,27 @@ export class PushNotificationsService {
     await this.refreshNative();
   }
 
+  /**
+   * Android nimmt Mitteilungen von jedem Server mit VAPID-Schlüssel an, wie ein
+   * Browser. iOS nimmt nur an, was der Herausgeber der App schickt.
+   */
+  private async serverReachesApp(projectId: string | undefined): Promise<boolean> {
+    try {
+      if (nativePlatform() === 'android') return (await this.vapidKey()) !== null;
+      const service = await firstValueFrom(this.api.devicePushService());
+      return service.enabled && (!service.projectId || service.projectId === projectId);
+    } catch {
+      return true; // Kein Netz: Der letzte Stand gilt weiter.
+    }
+  }
+
   private async enableNative(): Promise<void> {
-    const { VereintPush } = await this.nativePlugins();
-    const { permission, registration } = await VereintPush.register();
-    if (permission !== 'granted' || !registration) {
+    const { permission, registered } = await this.registerNative();
+    if (!registered) {
       this.state.set(permission === 'denied' ? 'blocked' : 'off');
       this.message.set(translate('pwa.push.message.permissionDenied'));
       return;
     }
-    await this.registerDevice(registration);
     this.state.set('on');
     this.message.set(translate('pwa.push.message.enabled'));
   }
@@ -202,22 +218,39 @@ export class PushNotificationsService {
   private async disableNative(): Promise<void> {
     const { VereintPush } = await this.nativePlugins();
     const { token } = await VereintPush.currentToken();
-    if (token) await firstValueFrom(this.api.removeDevice(token));
+    if (token) {
+      if (nativePlatform() === 'android') await this.removeSubscription(token);
+      else await firstValueFrom(this.api.removeDevice(token));
+    }
     await VereintPush.unregister();
     this.state.set('off');
     this.message.set(translate('pwa.push.message.disabled'));
   }
 
-  private async registerDevice(registration: NativePushRegistration): Promise<void> {
-    await firstValueFrom(
-      this.api.registerDevice({
-        platform: nativePlatform(),
-        token: registration.token,
-        p256dh: registration.p256dh,
-        auth: registration.auth,
-        appVersion: nativeAppVersion(),
-      }),
-    );
+  private async registerNative(): Promise<{ permission: 'granted' | 'denied'; registered: boolean }> {
+    const { VereintPush } = await this.nativePlugins();
+    const android = nativePlatform() === 'android';
+    const vapidKey = android ? await this.vapidKey() : '';
+    if (vapidKey === null) throw new Error('push disabled on server');
+    const { permission, registration } = await VereintPush.register({ vapidKey });
+    if (permission !== 'granted' || !registration) return { permission, registered: false };
+
+    const { token, p256dh, auth } = registration;
+    if (android) {
+      const userAgent = navigator.userAgent.slice(0, 512);
+      await firstValueFrom(this.api.registerSubscription({ endpoint: token, p256dh, auth, userAgent }));
+    } else {
+      await firstValueFrom(
+        this.api.registerDevice({ platform: 'ios', token, p256dh, auth, appVersion: nativeAppVersion() }),
+      );
+    }
+    return { permission, registered: true };
+  }
+
+  private async removeSubscription(endpoint: string): Promise<void> {
+    const serverSide = await firstValueFrom(this.api.listSubscriptions());
+    const match = serverSide.find((item) => item.endpoint === endpoint);
+    if (match) await firstValueFrom(this.api.deleteSubscription(match.id));
   }
 
   /** Meldet das Abonnement erneut an und tauscht es bei geändertem Serverschlüssel. */
@@ -236,8 +269,13 @@ export class PushNotificationsService {
   }
 
   private async serverKey(): Promise<Uint8Array<ArrayBuffer> | null> {
+    const key = await this.vapidKey();
+    return key ? base64UrlToBytes(key) : null;
+  }
+
+  private async vapidKey(): Promise<string | null> {
     const vapid = await firstValueFrom(this.api.vapidPublicKey());
-    return vapid.enabled && vapid.publicKey ? base64UrlToBytes(vapid.publicKey) : null;
+    return (vapid.enabled && vapid.publicKey) || null;
   }
 
   private subscribe(

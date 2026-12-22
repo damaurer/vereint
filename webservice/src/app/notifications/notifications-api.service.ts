@@ -19,6 +19,12 @@ export interface UnreadCountResponse {
   unread: number;
 }
 
+/** Ob und mit welchem Firebase-Projekt der Server die iOS-App erreicht; ohne Projekt über deren Herausgeber. */
+export interface DevicePushServiceResponse {
+  enabled: boolean;
+  projectId: string | null;
+}
+
 export interface VapidPublicKeyResponse {
   enabled: boolean;
   publicKey: string;
@@ -39,9 +45,9 @@ export interface RegisterPushSubscriptionRequest {
   userAgent?: string | null;
 }
 
-/** Gerät der nativen App; Schlüssel wie beim Web Push (RFC 8291). */
+/** Gerät der iOS-App; Schlüssel wie beim Web Push (RFC 8291). */
 export interface RegisterPushDeviceRequest {
-  platform: 'ios' | 'android';
+  platform: 'ios';
   token: string;
   p256dh: string;
   auth: string;
@@ -85,6 +91,10 @@ export class NotificationsApiService {
 
   registerSubscription(request: RegisterPushSubscriptionRequest): Observable<PushSubscriptionItem> {
     return this.api.post<PushSubscriptionItem>('/notifications/subscriptions', request);
+  }
+
+  devicePushService(): Observable<DevicePushServiceResponse> {
+    return this.api.get<DevicePushServiceResponse>('/notifications/devices/service');
   }
 
   registerDevice(request: RegisterPushDeviceRequest): Observable<void> {

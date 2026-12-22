@@ -129,8 +129,7 @@ class FcmPushSenderTest {
         assertEquals("Bearer access-1", authorization)
         val sent = json["message"]
         assertEquals("fcm-token", sent["fid"].asText())
-        assertEquals("HIGH", sent["android"]["priority"].asText())
-        assertEquals("60s", sent["android"]["ttl"].asText())
+        assertTrue(sent["apns"]["headers"].has("apns-expiration"))
         assertEquals("Neue Mitteilung", sent["apns"]["payload"]["aps"]["alert"]["body"].asText())
         assertEquals(1, sent["apns"]["payload"]["aps"]["mutable-content"].asInt())
 
@@ -196,7 +195,7 @@ class FcmPushSenderTest {
         assertFalse(requests.single().contains("Anna") || requests.single().contains("/chat"))
         val sent = messages.single().second["message"]
         assertEquals("fcm-token", sent["fid"].asText())
-        assertEquals("60s", sent["android"]["ttl"].asText())
+        assertTrue(sent["apns"]["headers"].has("apns-expiration"))
         val content = WebPushTestDecryption.decrypt(Base64.getDecoder().decode(sent["data"]["enc"].asText()), device, authSecret)
         assertEquals("Anna in Stammtisch", objectMapper.readTree(content)["title"].asText())
 

@@ -2530,7 +2530,9 @@
         "unsupported": "Dieser Browser unterstützt keine Mitteilungen.",
         "checking": "Wird geprüft …",
         "blockedNative": "Für Vereint ausgeschaltet. Erlaube Mitteilungen in den Einstellungen deines Geräts.",
-        "unsupportedNative": "Diese App-Version kann auf diesem Gerät keine Mitteilungen empfangen."
+        "unsupportedNative": "Diese App-Version kann auf diesem Gerät keine Mitteilungen empfangen.",
+        "serverUnsupported": "Dieser Server hat Mitteilungen nicht eingerichtet.",
+        "serverUnsupportedIos": "Auf dem iPhone schickt dieser Server Mitteilungen nur an die Web-App. Öffne ihn dafür in Safari und lege Vereint auf den Home-Bildschirm."
       },
       "message": {
         "permissionDenied": "Ohne deine Erlaubnis kann Vereint keine Mitteilungen schicken.",

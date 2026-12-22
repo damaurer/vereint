@@ -27,6 +27,7 @@ final class VereintPushPlugin: CAPInstancePlugin, CAPBridgedPlugin {
         Task {
             call.resolve([
                 "available": push.isAvailable,
+                "projectId": AppSettings.firebaseProjectID,
                 "permission": await push.permission(),
                 "enabled": push.isEnabled
             ])

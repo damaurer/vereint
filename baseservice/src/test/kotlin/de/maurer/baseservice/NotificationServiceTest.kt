@@ -10,6 +10,7 @@ import de.maurer.baseservice.dto.SendNotificationRequest
 import de.maurer.baseservice.error.AccessDeniedException
 import de.maurer.baseservice.error.ErrorCode
 import de.maurer.baseservice.error.ResourceNotFoundException
+import de.maurer.baseservice.push.DevicePushSender
 import de.maurer.baseservice.push.PushDispatcher
 import de.maurer.baseservice.push.PushMessage
 import de.maurer.baseservice.push.PushSender
@@ -65,6 +66,9 @@ class NotificationServiceTest {
     private lateinit var pushSender: PushSender
 
     @Mock
+    private lateinit var devicePushSender: DevicePushSender
+
+    @Mock
     private lateinit var pushDispatcher: PushDispatcher
 
     @Mock
@@ -88,6 +92,7 @@ class NotificationServiceTest {
             StammtischTestSupport.access(userRoleRepository),
             userService,
             pushSender,
+            devicePushSender,
             pushDispatcher,
             auditService,
             eventParticipantRepository

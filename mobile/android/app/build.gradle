@@ -1,6 +1,6 @@
 apply plugin: 'com.android.application'
 
-// Adressen, App-ID und Firebase-Werte kommen aus der Umgebung (scripts/configure.mjs).
+// Adressen, App-ID und Name kommen aus der Umgebung (scripts/configure.mjs).
 def vereint = new Properties()
 def vereintFile = rootProject.file('vereint.properties')
 if (!vereintFile.exists()) {
@@ -21,13 +21,8 @@ android {
         versionName = vereint.versionName
         manifestPlaceholders = [linkHost: vereint.linkHost]
         resValue 'string', 'app_name', vereint.appName
-        buildConfigField 'String', 'FIREBASE_PROJECT_ID', "\"${vereint.firebaseProjectId}\""
-        buildConfigField 'String', 'FIREBASE_SENDER_ID', "\"${vereint.firebaseSenderId}\""
-        buildConfigField 'String', 'FIREBASE_API_KEY', "\"${vereint.firebaseApiKey}\""
-        buildConfigField 'String', 'FIREBASE_APP_ID', "\"${vereint.firebaseAppId}\""
     }
     buildFeatures {
-        buildConfig = true
         resValues = true
     }
     signingConfigs {
@@ -58,7 +53,9 @@ dependencies {
     implementation "androidx.appcompat:appcompat:$rootProject.ext.androidxAppCompatVersion"
     implementation "androidx.core:core-splashscreen:$rootProject.ext.coreSplashScreenVersion"
     implementation "androidx.webkit:webkit:$rootProject.ext.androidxWebkitVersion"
-    implementation 'com.google.firebase:firebase-messaging:26.0.3'
+    // Mitteilungen: offener Standard, ohne weitere App stellen die Google-Play-Dienste zu.
+    implementation 'org.unifiedpush.android:connector:3.3.6'
+    implementation 'org.unifiedpush.android:embedded-fcm-distributor:3.1.0'
     implementation 'com.google.android.gms:play-services-code-scanner:16.1.0'
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$rootProject.ext.junitVersion"

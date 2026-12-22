@@ -1,107 +1,100 @@
 package de.maurer.vereint.app
 
+import android.app.Activity
 import android.content.Context
 import android.content.SharedPreferences
-import android.util.Base64
+import android.os.Handler
+import android.os.Looper
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.edit
-import com.google.firebase.FirebaseApp
-import com.google.firebase.FirebaseOptions
-import com.google.firebase.installations.FirebaseInstallations
-import com.google.firebase.messaging.FirebaseMessaging
-import org.json.JSONObject
-import java.security.KeyFactory
-import java.security.interfaces.ECPublicKey
-import java.security.spec.PKCS8EncodedKeySpec
-import java.security.SecureRandom
+import org.unifiedpush.android.connector.UnifiedPush
+import org.unifiedpush.android.connector.data.PushEndpoint
 
-/** Schalter und Schlüssel dieses Geräts für Mitteilungen. Der private Schlüssel verlässt das Gerät nie. */
+/**
+ * Mitteilungen auf diesem Gerät nach dem offenen Standard UnifiedPush: Der gewählte
+ * Server schickt sie wie an einen Browser (Web Push mit seinem VAPID-Schlüssel),
+ * niemand sonst ist beteiligt. Zugestellt werden sie von einer App wie ntfy, wenn
+ * eine installiert ist, sonst von den Google-Play-Diensten.
+ *
+ * Schlüssel und Entschlüsselung liegen in der Bibliothek von UnifiedPush.
+ */
 object PushDevice {
 
     private const val ENABLED = "enabled"
-    private const val REGISTERED_ID = "registeredId"
-    private const val PRIVATE_KEY = "privateKey"
-    private const val PUBLIC_POINT = "p256dh"
-    private const val AUTH = "auth"
-    private const val URL_SAFE = Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP
+    private const val ENDPOINT = "endpoint"
+    private const val TIMEOUT_MS = 20_000L
 
-    /** Ohne Firebase-Werte beim Bauen bietet die App keine Mitteilungen an. */
-    fun initialize(context: Context) {
-        if (BuildConfig.FIREBASE_APP_ID.isEmpty() || FirebaseApp.getApps(context).isNotEmpty()) return
-        FirebaseApp.initializeApp(
-            context,
-            FirebaseOptions.Builder()
-                .setProjectId(BuildConfig.FIREBASE_PROJECT_ID)
-                .setGcmSenderId(BuildConfig.FIREBASE_SENDER_ID)
-                .setApiKey(BuildConfig.FIREBASE_API_KEY)
-                .setApplicationId(BuildConfig.FIREBASE_APP_ID)
-                .build()
-        )
-    }
+    private val main = Handler(Looper.getMainLooper())
+
+    /** Wartet auf die Antwort des Zustelldienstes; nur auf dem Hauptthread anfassen. */
+    private var pending: ((PushEndpoint?) -> Unit)? = null
+    private val timeout = Runnable { answer(null) }
+
+    /** Ohne Google-Play-Dienste und ohne App wie ntfy kann niemand zustellen. */
+    fun isAvailable(context: Context): Boolean = UnifiedPush.getDistributors(context).isNotEmpty()
 
     fun isEnabled(context: Context): Boolean = store(context).getBoolean(ENABLED, false)
 
-    fun enable(context: Context) = store(context).edit { putBoolean(ENABLED, true) }
-
-    /** Merkt sich die Kennung bei Firebase und meldet, ob sie neu ist. */
-    @Synchronized
-    fun rememberId(context: Context, id: String): Boolean {
-        val store = store(context)
-        if (store.getString(REGISTERED_ID, null) == id) return false
-        store.edit { putString(REGISTERED_ID, id) }
-        return true
-    }
-
-    /** Schaltet aus und verwirft die Schlüssel; noch unterwegs befindliche Nachrichten bleiben unlesbar. */
-    fun disable(context: Context) = store(context).edit { clear() }
+    /** Adresse, an die der Server schickt; `null`, solange Mitteilungen aus sind. */
+    fun endpoint(context: Context): String? = store(context).getString(ENDPOINT, null)
 
     /**
-     * Für den Wechsel des Servers. Die Kennung bei Firebase wird gelöscht, damit der
-     * bisherige Server dieses Gerät nicht mehr erreicht, auch wenn der neue
-     * Mitteilungen einschaltet.
+     * Meldet das Gerät an oder frischt die Anmeldung auf. Sind mehrere Zustelldienste
+     * installiert, fragt Android einmal, welcher es sein soll. [done] bekommt `null`,
+     * wenn es nicht geklappt hat.
      */
-    fun leaveServer(context: Context) {
-        disable(context)
-        NotificationManagerCompat.from(context).cancelAll()
-        if (FirebaseApp.getApps(context).isEmpty()) return
-        val messaging = FirebaseMessaging.getInstance()
-        messaging.isAutoInitEnabled = false
-        messaging.unregister().addOnCompleteListener { FirebaseInstallations.getInstance().delete() }
-    }
-
-    /** Öffentlicher Schlüssel und Geheimnis, beim ersten Aufruf neu erzeugt. */
-    @Synchronized
-    fun publicKeys(context: Context): Pair<String, String> {
-        val store = store(context)
-        if (!store.contains(PRIVATE_KEY)) {
-            val keys = PushCrypto.newKeyPair()
-            val auth = ByteArray(16).also { SecureRandom().nextBytes(it) }
-            store.edit {
-                putString(PRIVATE_KEY, encode(keys.private.encoded))
-                putString(PUBLIC_POINT, encode(PushCrypto.encodePoint(keys.public as ECPublicKey)))
-                putString(AUTH, encode(auth))
+    fun register(activity: Activity, vapidKey: String, done: (PushEndpoint?) -> Unit) = main.post {
+        answer(null)
+        UnifiedPush.tryUseCurrentOrDefaultDistributor(activity) { found ->
+            main.post {
+                if (!found) {
+                    done(null)
+                    return@post
+                }
+                pending = done
+                main.postDelayed(timeout, TIMEOUT_MS)
+                runCatching { UnifiedPush.register(activity.applicationContext, vapid = vapidKey) }
+                    .onFailure { answer(null) }
             }
         }
-        return store.getString(PUBLIC_POINT, "")!! to store.getString(AUTH, "")!!
     }
 
-    fun decrypt(context: Context, encrypted: String): JSONObject {
-        val store = store(context)
-        val privateKey = KeyFactory.getInstance("EC")
-            .generatePrivate(PKCS8EncodedKeySpec(decode(store.getString(PRIVATE_KEY, "")!!)))
-        val plain = PushCrypto.decrypt(
-            Base64.decode(encrypted, Base64.DEFAULT),
-            privateKey,
-            decode(store.getString(PUBLIC_POINT, "")!!),
-            decode(store.getString(AUTH, "")!!)
-        )
-        return JSONObject(String(plain, Charsets.UTF_8))
+    /** Der Zustelldienst nennt die Adresse, auch ungefragt, wenn sie sich geändert hat. */
+    fun onEndpoint(context: Context, endpoint: PushEndpoint) {
+        main.post {
+            val waiting = pending != null
+            if (!waiting && !isEnabled(context)) return@post
+            val changed = endpoint(context) != endpoint.url
+            store(context).edit {
+                putBoolean(ENABLED, true)
+                putString(ENDPOINT, endpoint.url)
+            }
+            // Läuft die Web-App gerade nicht, meldet sie die neue Adresse beim nächsten Start.
+            if (waiting) answer(endpoint) else if (changed) VereintPushPlugin.instance?.registrationChanged()
+        }
+    }
+
+    fun onRegistrationFailed() {
+        main.post { answer(null) }
+    }
+
+    /**
+     * Schaltet aus und verwirft Adresse und Schlüssel. Auch beim Wechsel des Servers:
+     * Der bisherige erreicht dieses Gerät danach nicht mehr.
+     */
+    fun disable(context: Context) {
+        UnifiedPush.unregister(context)
+        store(context).edit { clear() }
+        NotificationManagerCompat.from(context).cancelAll()
+    }
+
+    private fun answer(endpoint: PushEndpoint?) {
+        main.removeCallbacks(timeout)
+        val done = pending
+        pending = null
+        done?.invoke(endpoint)
     }
 
     private fun store(context: Context): SharedPreferences =
         context.getSharedPreferences("vereint-push", Context.MODE_PRIVATE)
-
-    private fun encode(bytes: ByteArray): String = Base64.encodeToString(bytes, URL_SAFE)
-
-    private fun decode(value: String): ByteArray = Base64.decode(value, URL_SAFE)
 }

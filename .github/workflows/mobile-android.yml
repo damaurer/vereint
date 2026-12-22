@@ -76,10 +76,6 @@ jobs:
       VEREINT_APP_ID: ${{ vars.VEREINT_APP_ID }}
       VEREINT_APP_VERSION: ${{ inputs.version }}
       VEREINT_BUILD_NUMBER: ${{ github.run_number }}
-      VEREINT_FIREBASE_PROJECT_ID: ${{ vars.VEREINT_FIREBASE_PROJECT_ID }}
-      VEREINT_FIREBASE_SENDER_ID: ${{ vars.VEREINT_FIREBASE_SENDER_ID }}
-      VEREINT_FIREBASE_API_KEY: ${{ vars.VEREINT_FIREBASE_ANDROID_API_KEY }}
-      VEREINT_FIREBASE_APP_ID: ${{ vars.VEREINT_FIREBASE_ANDROID_APP_ID }}
     defaults:
       run:
         working-directory: mobile

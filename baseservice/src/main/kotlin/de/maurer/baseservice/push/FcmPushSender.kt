@@ -16,7 +16,7 @@ import java.time.Duration
 import java.time.Instant
 import java.util.Base64
 
-/** Ein Gerät mit nativer App: Kennung bei Firebase und der öffentliche Schlüssel, den die App erzeugt hat. */
+/** Ein Gerät mit der iOS-App: Kennung bei Firebase und der öffentliche Schlüssel, den die App erzeugt hat. */
 data class DevicePushTarget(
     val deviceId: String,
     val token: String,
@@ -24,8 +24,10 @@ data class DevicePushTarget(
     val auth: String
 )
 
-/** Versand an native Apps: direkt an Firebase, über die Weiterleitung eines anderen Servers oder gar nicht. */
+/** Versand an die iOS-App: direkt an Firebase, über die Weiterleitung eines anderen Servers oder gar nicht. */
 interface DevicePushSender {
+    /** Firebase-Projekt, an das dieser Server selbst sendet. Nur eine damit gebaute App bekommt etwas. */
+    val projectId: String? get() = null
     fun isEnabled(): Boolean
     fun send(target: DevicePushTarget, message: PushMessage): PushDeliveryResult
 }
@@ -62,8 +64,9 @@ data class EncryptedPush(
 }
 
 /**
- * Versand an Android und iOS über die HTTP-v1-Schnittstelle von Firebase Cloud
- * Messaging; Firebase reicht die Nachricht für iOS an Apple weiter.
+ * Versand an die iOS-App über die HTTP-v1-Schnittstelle von Firebase Cloud
+ * Messaging; Firebase reicht die Nachricht an Apple weiter. Android und Browser
+ * erreicht der [VapidPushSender].
  *
  * Der Inhalt ist wie beim Web Push nach RFC 8291 mit einem Schlüssel des Geräts
  * verschlüsselt ([WebPushEncryption]) und steht Base64-kodiert im Feld `enc`.
@@ -82,7 +85,7 @@ class FcmPushSender(
 
     private val log = LoggerFactory.getLogger(FcmPushSender::class.java)
     private val account = ServiceAccount.parse(properties.serviceAccount, objectMapper)
-    private val projectId = properties.projectId.ifBlank { account.projectId }
+    override val projectId = properties.projectId.ifBlank { account.projectId }
     private var accessToken: AccessToken? = null
 
     init {
@@ -141,7 +144,6 @@ class FcmPushSender(
                 // Kennung der Firebase-Installation; löst die alten Registrierungstoken (`token`) ab.
                 "fid" to push.fid,
                 "data" to mapOf("enc" to push.enc),
-                "android" to mapOf("priority" to "HIGH", "ttl" to "${push.ttlSeconds}s"),
                 "apns" to mapOf(
                     "headers" to apnsHeaders,
                     "payload" to mapOf(
