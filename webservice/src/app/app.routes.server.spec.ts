@@ -19,6 +19,7 @@ const PUBLIC_SERVER_PATHS: readonly string[] = [
   'invite/accept',
   'register',
   'gruppe-eroeffnen',
+  'server',
   'impressum',
   'agb',
   '403',

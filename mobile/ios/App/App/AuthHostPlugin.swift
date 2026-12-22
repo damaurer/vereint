@@ -9,11 +9,14 @@ final class AuthHostPlugin: CAPInstancePlugin, CAPBridgedPlugin {
     let identifier = "VereintAuthHostPlugin"
     let jsName = "VereintAuthHost"
     let pluginMethods: [CAPPluginMethod] = []
+    /// Host der Anmeldung beim gewählten Server.
+    var authHost: String?
 
     override func shouldOverrideLoad(_ navigationAction: WKNavigationAction) -> NSNumber? {
         guard let url = navigationAction.request.url,
               navigationAction.targetFrame != nil,
-              NavigationGuard.belongsToApp(url, hosts: [AppSettings.authHost])
+              let authHost = authHost,
+              NavigationGuard.belongsToApp(url, hosts: [authHost])
         else { return nil }
         return false
     }

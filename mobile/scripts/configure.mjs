@@ -1,16 +1,18 @@
 /**
- * Erzeugt aus den Umgebungsvariablen VEREINT_* alles, was die App an eine
- * bestimmte Installation bindet. Das Repo selbst kennt keine Adressen und
- * keine App-ID; die erzeugten Dateien stehen in .gitignore.
+ * Erzeugt aus den Umgebungsvariablen VEREINT_* alles, was einen Build
+ * unterscheidet. Mit welchem Server sich die App verbindet, wählt die Person
+ * selbst. Das Repo kennt keine Adressen und keine App-ID; die erzeugten Dateien
+ * stehen in .gitignore.
  */
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const REQUIRED = {
-  VEREINT_APP_URL: 'Adresse der Web-App, z. B. https://app.example.org',
-  VEREINT_AUTH_HOST: 'Host von Keycloak, z. B. auth.example.org',
   VEREINT_APP_ID: 'App-ID für beide Stores, z. B. org.example.vereint',
 };
+
+// Reservierte Endung (RFC 2606): Ohne eigenen Server verknüpft sich die App mit keiner Seite.
+const NO_HOST = 'vereint.invalid';
 
 const FIREBASE = [
   'VEREINT_FIREBASE_PROJECT_ID',
@@ -43,6 +45,10 @@ export function readConfig(env) {
       errors.push('VEREINT_APP_URL ist keine gültige Adresse');
     }
   }
+  check(
+    Boolean(get('VEREINT_APP_URL')) === Boolean(get('VEREINT_AUTH_HOST')),
+    'VEREINT_APP_URL und VEREINT_AUTH_HOST gehören zusammen: beide setzen oder keine',
+  );
   if (get('VEREINT_AUTH_HOST')) {
     check(HOST.test(get('VEREINT_AUTH_HOST')), 'VEREINT_AUTH_HOST muss ein Host ohne https:// und Pfad sein');
   }
@@ -68,9 +74,9 @@ export function readConfig(env) {
 
   if (errors.length) throw new Error(errors.join('\n'));
   return {
-    origin: url.origin,
-    host: url.hostname,
-    authHost: get('VEREINT_AUTH_HOST'),
+    suggestedServer: url?.origin ?? '',
+    linkHost: url?.hostname ?? NO_HOST,
+    passkeyHost: get('VEREINT_AUTH_HOST') || NO_HOST,
     appId: get('VEREINT_APP_ID'),
     name,
     version,
@@ -88,9 +94,10 @@ export function filesFor(config) {
     webDir: 'www',
     // Kennung für Web-App und BFF, siehe webservice/src/app/pwa/platform.ts.
     appendUserAgent: `VereintApp/${config.version}`,
-    // Der Keycloak-Host steht bewusst nicht in allowNavigation: Dann dürften seine Seiten
-    // die Plugins der App aufrufen. AuthHostNavigation (nativ) lässt ihn ohne das zu.
-    server: { url: config.origin, errorPath: 'offline.html' },
+    // Den gewählten Server setzt die App beim Start als `url` ein (ServerStore). Der Host der
+    // Anmeldung steht bewusst nicht in allowNavigation: Dann dürften seine Seiten die Plugins
+    // der App aufrufen. AuthHostPlugin lässt ihn ohne das zu.
+    server: { errorPath: 'offline.html' },
     android: { minWebViewVersion: 111 },
     // Mitteilungen behandelt PushCenter selbst.
     ios: { contentInset: 'never', handleApplicationNotifications: false },
@@ -101,8 +108,7 @@ export function filesFor(config) {
     appName: config.name,
     versionName: config.version,
     versionCode: config.build,
-    appHost: config.host,
-    authHost: config.authHost,
+    linkHost: config.linkHost,
     firebaseProjectId: firebase.projectId,
     firebaseSenderId: firebase.senderId,
     firebaseApiKey: firebase.apiKey,
@@ -111,8 +117,8 @@ export function filesFor(config) {
   const xcconfig = {
     VEREINT_APP_ID: config.appId,
     VEREINT_APP_NAME: config.name,
-    VEREINT_APP_HOST: config.host,
-    VEREINT_AUTH_HOST: config.authHost,
+    VEREINT_LINK_HOST: config.linkHost,
+    VEREINT_PASSKEY_HOST: config.passkeyHost,
     VEREINT_FIREBASE_PROJECT_ID: firebase.projectId,
     VEREINT_FIREBASE_SENDER_ID: firebase.senderId,
     VEREINT_FIREBASE_API_KEY: firebase.apiKey,
@@ -126,7 +132,7 @@ export function filesFor(config) {
       .join('');
   return {
     'capacitor.config.json': `${JSON.stringify(capacitor, null, 2)}\n`,
-    'www/app-config.js': `window.VEREINT_APP_URL = ${JSON.stringify(config.origin)};\n`,
+    'www/app-config.js': `window.VEREINT_SUGGESTED_SERVER = ${JSON.stringify(config.suggestedServer)};\n`,
     'android/vereint.properties': lines(properties, '='),
     'ios/App/Generated.xcconfig': lines(xcconfig, ' = '),
   };

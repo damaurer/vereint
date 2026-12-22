@@ -6,8 +6,8 @@
 	<string>development</string>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>applinks:$(VEREINT_APP_HOST)</string>
-		<string>webcredentials:$(VEREINT_AUTH_HOST)</string>
+		<string>applinks:$(VEREINT_LINK_HOST)</string>
+		<string>webcredentials:$(VEREINT_PASSKEY_HOST)</string>
 	</array>
 	<key>keychain-access-groups</key>
 	<array>

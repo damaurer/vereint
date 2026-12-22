@@ -12,5 +12,5 @@ import com.getcapacitor.annotation.CapacitorPlugin
 @CapacitorPlugin(name = "VereintAuthHost")
 class AuthHostPlugin : Plugin() {
     override fun shouldOverrideLoad(url: Uri): Boolean? =
-        if (url.scheme == "https" && url.host == BuildConfig.AUTH_HOST) false else null
+        if (url.scheme == "https" && url.host == ServerStore.current(context)?.authHost) false else null
 }

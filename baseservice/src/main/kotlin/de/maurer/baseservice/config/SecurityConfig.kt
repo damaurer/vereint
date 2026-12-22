@@ -73,6 +73,8 @@ class SecurityConfig(
                         "/api/v1/events/*/chat/guest/**",
                         // Selbstregistrierung: Konto anlegen und Stammtisch eröffnen
                         "/api/v1/signup",
+                        // Weiterleitung verschlüsselter Mitteilungen anderer Server (nur mit PUSH_RELAY_ENABLED)
+                        "/api/v1/push-relay",
                         "/v3/api-docs/**",
                         "/swagger-ui/**",
                         "/swagger-ui.html"

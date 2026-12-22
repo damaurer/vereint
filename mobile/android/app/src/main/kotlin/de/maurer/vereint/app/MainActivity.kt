@@ -1,5 +1,6 @@
 package de.maurer.vereint.app
 
+import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
 import android.webkit.CookieManager
@@ -15,7 +16,7 @@ import com.getcapacitor.BridgeActivity
 import com.getcapacitor.BridgeWebViewClient
 import com.getcapacitor.WebViewListener
 
-/** Zeigt die Web-App. Alles Weitere steckt in den Plugins. */
+/** Zeigt die Web-App des gewählten Servers oder die Auswahl. Alles Weitere steckt in den Plugins. */
 class MainActivity : BridgeActivity() {
 
     private var firstPageShown = false
@@ -28,6 +29,9 @@ class MainActivity : BridgeActivity() {
         registerPlugin(AuthHostPlugin::class.java)
         registerPlugin(VereintDevicePlugin::class.java)
         registerPlugin(VereintPushPlugin::class.java)
+        registerPlugin(VereintServerPlugin::class.java)
+        if (savedInstanceState == null) openChoiceFor(intent)
+        config = ServerStore.config(this)
         super.onCreate(savedInstanceState)
     }
 
@@ -46,6 +50,31 @@ class MainActivity : BridgeActivity() {
                 WebSettingsCompat.WEB_AUTHENTICATION_SUPPORT_FOR_APP
             )
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        if (openChoiceFor(intent)) restart() else super.onNewIntent(intent)
+    }
+
+    /**
+     * Ein Link zu einem anderen Server als dem gewählten: Die Auswahl öffnet sich
+     * mit diesem Link, statt dass er ins Leere führt.
+     */
+    private fun openChoiceFor(intent: Intent): Boolean {
+        if (intent.action != Intent.ACTION_VIEW || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return false
+        val link = intent.dataString
+        val origin = ServerAddress.originOf(link) ?: return false
+        if (origin == ServerStore.current(this)?.origin) return false
+        ServerStore.openChoice(link)
+        setIntent(Intent(Intent.ACTION_MAIN))
+        return true
+    }
+
+    /** Baut die WebView neu auf; Capacitor legt den Server nur beim Start fest. */
+    fun restart() {
+        // Sonst käme der Link, mit dem die App gestartet wurde, noch einmal an.
+        setIntent(Intent(Intent.ACTION_MAIN))
+        recreate()
     }
 
     /**

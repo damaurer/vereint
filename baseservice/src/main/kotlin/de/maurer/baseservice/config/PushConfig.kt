@@ -7,7 +7,9 @@ import de.maurer.baseservice.push.FcmPushSender
 import de.maurer.baseservice.push.NoOpDevicePushSender
 import de.maurer.baseservice.push.NoOpPushSender
 import de.maurer.baseservice.push.PushProperties
+import de.maurer.baseservice.push.PushRelayProperties
 import de.maurer.baseservice.push.PushSender
+import de.maurer.baseservice.push.RelayPushSender
 import de.maurer.baseservice.push.VapidKeys
 import de.maurer.baseservice.push.VapidPushSender
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
@@ -22,11 +24,12 @@ import org.springframework.context.annotation.Configuration
  * Bei `vereint.push.enabled=true` und vollständig konfigurierten VAPID-Schlüsseln
  * wird der echte [VapidPushSender] verwendet; andernfalls (Tests, lokale Läufe
  * ohne VAPID) greift der [NoOpPushSender], der Benachrichtigungen speichert, aber
- * nicht zustellt. Native Apps erreicht der [FcmPushSender], unabhängig davon
- * schaltbar mit `vereint.push.fcm.enabled=true`.
+ * nicht zustellt. Native Apps erreicht unabhängig davon der [FcmPushSender]
+ * (`vereint.push.fcm.enabled=true`) oder der [RelayPushSender] über den Server
+ * des App-Herausgebers (`vereint.push.relay.url`).
  */
 @Configuration
-@EnableConfigurationProperties(PushProperties::class, FcmProperties::class)
+@EnableConfigurationProperties(PushProperties::class, FcmProperties::class, PushRelayProperties::class)
 class PushConfig {
 
     @Bean
@@ -48,6 +51,14 @@ class PushConfig {
         NoOpPushSender(properties.publicKey)
 
     @Bean
-    fun devicePushSender(fcm: FcmProperties, push: PushProperties, objectMapper: ObjectMapper): DevicePushSender =
-        if (fcm.enabled) FcmPushSender(fcm, objectMapper, push.ttlSeconds) else NoOpDevicePushSender
+    fun devicePushSender(
+        fcm: FcmProperties,
+        relay: PushRelayProperties,
+        push: PushProperties,
+        objectMapper: ObjectMapper
+    ): DevicePushSender = when {
+        fcm.enabled -> FcmPushSender(fcm, objectMapper, push.ttlSeconds)
+        relay.url.isNotBlank() -> RelayPushSender(relay.url, objectMapper, push.ttlSeconds)
+        else -> NoOpDevicePushSender
+    }
 }

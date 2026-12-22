@@ -50,7 +50,16 @@
   font-size: 0.95rem;
 }
 
-.open-own a {
+.open-own button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.open-own a,
+.open-own button {
   color: var(--color-brand, #1e3a8a);
   font-weight: 600;
 }

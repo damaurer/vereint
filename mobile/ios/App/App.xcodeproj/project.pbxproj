@@ -12,6 +12,7 @@
 		109B9BF1319248E39B80EE06 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 952A50B74EE30CEA101340EE /* KeychainStore.swift */; };
 		1168BBD9C386B09FA99B63AB /* PushCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC3464E6688C6DF0E0BAE902 /* PushCenter.swift */; };
 		155489D428A223D7B5CFF8BE /* PushCrypto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5578EF0DC499EC4ED5B177A4 /* PushCrypto.swift */; };
+		1AACA266E38B07D6E51CFFDA /* ServerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EA80476B3C2A5523E3C9B0E /* ServerStore.swift */; };
 		1BD9240CE640498160F3EE6D /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = FD4767643C77B907619579D9 /* FirebaseCore */; };
 		2F7D99CA71E41E0FCE862369 /* VereintPushPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 397E5BDF87874292C44DE5A5 /* VereintPushPlugin.swift */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
@@ -26,7 +27,9 @@
 		51E96F515D421BFEFA4F2A86 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 66EED5F11A1B9AB1C6006290 /* InfoPlist.strings */; };
 		598BBD5E90AA8865D8767C37 /* WebAppViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D448A54FD7D9C41F7431ED86 /* WebAppViewController.swift */; };
 		64B09FBD65187FB951804BBC /* NavigationGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 546A69BE8FF884825449D036 /* NavigationGuard.swift */; };
+		65924B6F23FC415CD465B574 /* ServerStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 958390913F2A445ADEB928C4 /* ServerStoreTests.swift */; };
 		67DDEF1B51DA917478D9C821 /* PushKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC3A3E66E7F9B013FDF383C5 /* PushKeys.swift */; };
+		6B53A7AE28A7370420B1B70B /* VereintServerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BC2E8E5E0A616957B3F503F /* VereintServerPlugin.swift */; };
 		6DBFD4C5B4143F1CF00F0976 /* SessionVault.swift in Sources */ = {isa = PBXBuildFile; fileRef = 340DB6D5E7CD24741C56ACCA /* SessionVault.swift */; };
 		70227C56B5B1B546FD5EC30B /* VereintDevicePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA9AFCED99BC37752A0B1764 /* VereintDevicePlugin.swift */; };
 		739727494FC30AADB6F0602B /* PushKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC3A3E66E7F9B013FDF383C5 /* PushKeys.swift */; };
@@ -83,6 +86,7 @@
 		397E5BDF87874292C44DE5A5 /* VereintPushPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VereintPushPlugin.swift; sourceTree = "<group>"; };
 		3FCE278B9536A7900E2B24DC /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		4AE44E17AA609C3FE540694C /* AppSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		4EA80476B3C2A5523E3C9B0E /* ServerStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ServerStore.swift; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		504EC3071FED79650016851F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -96,9 +100,11 @@
 		70E03291A96C21A6CDFCC4B9 /* SessionVaultTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SessionVaultTests.swift; sourceTree = "<group>"; };
 		785AE364917A32983B03A7CE /* de */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
 		883A601FB07836D72BD5335A /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		8BC2E8E5E0A616957B3F503F /* VereintServerPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VereintServerPlugin.swift; sourceTree = "<group>"; };
 		952A50B74EE30CEA101340EE /* KeychainStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
 		9575E844302683A6004C1ED7 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		9575E848302683D5004C1ED7 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		958390913F2A445ADEB928C4 /* ServerStoreTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ServerStoreTests.swift; sourceTree = "<group>"; };
 		A36B8C6470E451F09B94972F /* Generated.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = Generated.xcconfig; sourceTree = "<group>"; };
 		AD1E4394D7230BBDA5D0BCC2 /* NotificationService.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = NotificationService.entitlements; sourceTree = "<group>"; };
 		B360A04B61F70392F235E484 /* PushCryptoTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PushCryptoTests.swift; sourceTree = "<group>"; };
@@ -198,6 +204,8 @@
 				F7CA8A817581638003D7A6D3 /* PrivacyInfo.xcprivacy */,
 				A819161D84A574DF0AC07140 /* Localizable.strings */,
 				66EED5F11A1B9AB1C6006290 /* InfoPlist.strings */,
+				4EA80476B3C2A5523E3C9B0E /* ServerStore.swift */,
+				8BC2E8E5E0A616957B3F503F /* VereintServerPlugin.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -219,6 +227,7 @@
 				B360A04B61F70392F235E484 /* PushCryptoTests.swift */,
 				70E03291A96C21A6CDFCC4B9 /* SessionVaultTests.swift */,
 				1B9793C2EA8AAC921794C653 /* NavigationGuardTests.swift */,
+				958390913F2A445ADEB928C4 /* ServerStoreTests.swift */,
 			);
 			name = AppTests;
 			path = AppTests;
@@ -382,6 +391,8 @@
 				109B9BF1319248E39B80EE06 /* KeychainStore.swift in Sources */,
 				67DDEF1B51DA917478D9C821 /* PushKeys.swift in Sources */,
 				155489D428A223D7B5CFF8BE /* PushCrypto.swift in Sources */,
+				1AACA266E38B07D6E51CFFDA /* ServerStore.swift in Sources */,
+				6B53A7AE28A7370420B1B70B /* VereintServerPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -392,6 +403,7 @@
 				C6D522C03FE897FBD8233C15 /* PushCryptoTests.swift in Sources */,
 				0102EADAC9E2C10A4E849202 /* SessionVaultTests.swift in Sources */,
 				B7315FF75F3AB5C94F9D56AD /* NavigationGuardTests.swift in Sources */,
+				65924B6F23FC415CD465B574 /* ServerStoreTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -10,6 +10,8 @@ export const publicPaths = new Set([
   '/register',
   // Eigene Gruppe eröffnen, mit oder ohne Konto.
   '/gruppe-eroeffnen',
+  // Anderen Server wählen, von der Anmeldeseite aus.
+  '/server',
   // Rechtstexte müssen ohne Anmeldung erreichbar sein.
   '/impressum',
   '/agb',

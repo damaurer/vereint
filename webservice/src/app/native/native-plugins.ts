@@ -47,5 +47,12 @@ export interface VereintDevicePlugin {
   setKeepAwake(options: { on: boolean }): Promise<void>;
 }
 
+/** Auswahl des Servers, mit dem die App verbunden ist. Verbinden kann nur ihre eigene Startseite. */
+export interface VereintServerPlugin {
+  /** Verlässt die Web-App und zeigt die Auswahl. */
+  choose(): Promise<void>;
+}
+
+export const VereintServer = registerPlugin<VereintServerPlugin>('VereintServer');
 export const VereintPush = registerPlugin<VereintPushPlugin>('VereintPush');
 export const VereintDevice = registerPlugin<VereintDevicePlugin>('VereintDevice');

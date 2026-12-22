@@ -368,7 +368,8 @@
       "loggedOutTitle": "Abgemeldet",
       "loggedOutMessage": "Sie wurden erfolgreich abgemeldet.",
       "retryLogin": "Erneut anmelden",
-      "openOwn": "Eigene Gruppe eröffnen"
+      "openOwn": "Eigene Gruppe eröffnen",
+      "otherServer": "Anderen Server verwenden"
     },
     "errors": {
       "invalidState": "Die Anmeldung ist abgelaufen. Bitte erneut starten.",
@@ -422,6 +423,19 @@
     },
     "eyebrow": "Fehler {code}"
   },
+  "serverChoice": {
+    "eyebrow": "Anmeldung",
+    "title": "Mit welchem Server?",
+    "intro": "Vereint läuft auf vielen Servern. Gib die Adresse ein, die du von deiner Gruppe hast.",
+    "address": "Adresse des Servers",
+    "invalid": "Das ist keine gültige Adresse. Beispiel: verein.example.org",
+    "submit": "Verbinden",
+    "remembered": "Zuletzt hast du Vereint auf {host} genutzt.",
+    "continue": "Weiter zu {host}",
+    "other": "Anderer Server",
+    "pwaHint": "Diese installierte App gehört fest zu ihrer Adresse. Installiere Vereint auf dem anderen Server neu, damit es dort im Vollbild läuft und Mitteilungen schickt.",
+    "stay": "Auf {host} anmelden"
+  },
   "routes": {
     "placeholder": {
       "title": "Feature-Platzhalter",
@@ -447,6 +461,10 @@
     "loggedOut": {
       "title": "Abgemeldet",
       "description": "Erfolgreich abgemeldet."
+    },
+    "serverChoice": {
+      "title": "Server wählen",
+      "description": "Mit einem anderen Vereint-Server verbinden."
     },
     "inviteAccept": {
       "title": "Einladung annehmen",

@@ -97,6 +97,11 @@ vereint:
       enabled: ${FCM_ENABLED:false}
       project-id: ${FCM_PROJECT_ID:}
       service-account: ${FCM_SERVICE_ACCOUNT:}
+    relay:
+      # Ohne eigenes Firebase: Mitteilungen verschlüsselt über den Server des
+      # App-Herausgebers schicken (url) bzw. dort annehmen (enabled).
+      url: ${PUSH_RELAY_URL:}
+      enabled: ${PUSH_RELAY_ENABLED:false}
   registration:
     # Registrierung neuer Mitglieder per Einladungslink. Der Fachservice legt
     # das Konto über die Keycloak-Admin-API mit dem vertraulichen Client

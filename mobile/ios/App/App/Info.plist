@@ -65,10 +65,6 @@
 	<string>Vereint nutzt deinen Standort, wenn du ihn zu einem Moment hinzufügst.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Vereint speichert Bilder in deinen Fotos, wenn du das auswählst.</string>
-	<key>VereintAppHost</key>
-	<string>$(VEREINT_APP_HOST)</string>
-	<key>VereintAuthHost</key>
-	<string>$(VEREINT_AUTH_HOST)</string>
 	<key>VereintFirebaseProjectID</key>
 	<string>$(VEREINT_FIREBASE_PROJECT_ID)</string>
 	<key>VereintFirebaseSenderID</key>

@@ -65,6 +65,13 @@ export const routes: Routes = [
     loadComponent: () => import('./stammtisch/stammtisch-open.component').then((m) => m.StammtischOpenComponent),
   },
   {
+    // Anderen Vereint-Server wählen, von der Anmeldeseite aus.
+    path: 'server',
+    canActivate: [kioskGuard],
+    data: { title: 'routes.serverChoice.title', description: 'routes.serverChoice.description', access: 'routes.access.public' },
+    loadComponent: () => import('./server-choice/server-choice.component').then((m) => m.ServerChoiceComponent),
+  },
+  {
     // Ohne gewählte Gruppe: auswählen, beitreten oder (Plattform-Admin) anlegen.
     path: GROUP_CHOICE_PATH,
     canActivate: [kioskGuard, signedInGuard],

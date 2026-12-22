@@ -3,9 +3,12 @@ package de.maurer.vereint.app
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Base64
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.edit
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
+import com.google.firebase.installations.FirebaseInstallations
+import com.google.firebase.messaging.FirebaseMessaging
 import org.json.JSONObject
 import java.security.KeyFactory
 import java.security.interfaces.ECPublicKey
@@ -51,6 +54,20 @@ object PushDevice {
 
     /** Schaltet aus und verwirft die Schlüssel; noch unterwegs befindliche Nachrichten bleiben unlesbar. */
     fun disable(context: Context) = store(context).edit { clear() }
+
+    /**
+     * Für den Wechsel des Servers. Die Kennung bei Firebase wird gelöscht, damit der
+     * bisherige Server dieses Gerät nicht mehr erreicht, auch wenn der neue
+     * Mitteilungen einschaltet.
+     */
+    fun leaveServer(context: Context) {
+        disable(context)
+        NotificationManagerCompat.from(context).cancelAll()
+        if (FirebaseApp.getApps(context).isEmpty()) return
+        val messaging = FirebaseMessaging.getInstance()
+        messaging.isAutoInitEnabled = false
+        messaging.unregister().addOnCompleteListener { FirebaseInstallations.getInstance().delete() }
+    }
 
     /** Öffentlicher Schlüssel und Geheimnis, beim ersten Aufruf neu erzeugt. */
     @Synchronized

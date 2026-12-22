@@ -170,6 +170,7 @@ class StammtischContextFilter(
             "/api/v1/auth/",
             "/api/v1/stammtische",
             "/api/v1/signup",
+            "/api/v1/push-relay",
             "/api/v1/platform/",
             "/api/v1/drink-library",
             // Gruppenübergreifend: Kalender, Freundesliste, Direktnachrichten, gemeinsame Chat-Liste und Push-Mitteilungen.
@@ -186,6 +187,7 @@ class StammtischContextFilter(
             "/api/v1/invites/accept",
             "/api/v1/notifications/vapid-public-key",
             "/api/v1/notifications/subscriptions",
+            "/api/v1/notifications/devices",
             "/api/v1/health",
             "/api/v1/info",
             "/actuator/"

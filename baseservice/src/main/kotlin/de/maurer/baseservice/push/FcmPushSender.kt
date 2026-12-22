@@ -24,7 +24,7 @@ data class DevicePushTarget(
     val auth: String
 )
 
-/** Versand an native Apps; ohne Firebase-Zugang bleibt er aus. */
+/** Versand an native Apps: direkt an Firebase, über die Weiterleitung eines anderen Servers oder gar nicht. */
 interface DevicePushSender {
     fun isEnabled(): Boolean
     fun send(target: DevicePushTarget, message: PushMessage): PushDeliveryResult
@@ -33,7 +33,32 @@ interface DevicePushSender {
 object NoOpDevicePushSender : DevicePushSender {
     override fun isEnabled() = false
     override fun send(target: DevicePushTarget, message: PushMessage) =
-        PushDeliveryResult(target.deviceId, success = false, error = "fcm-disabled")
+        PushDeliveryResult(target.deviceId, success = false, error = "device-push-disabled")
+}
+
+/** Fertig verschlüsselte Mitteilung für ein Gerät; mehr als das sieht weder Firebase noch eine Weiterleitung. */
+data class EncryptedPush(
+    val fid: String,
+    /** RFC-8291-Nachricht, Base64. */
+    val enc: String,
+    /** Ersetzt noch nicht zugestellte Mitteilungen mit gleichem Wert, z. B. je Chat. */
+    val topic: String?,
+    val ttlSeconds: Long
+) {
+    companion object {
+        /** Längste Aufbewahrung bei Firebase: vier Wochen. */
+        const val MAX_TTL_SECONDS = 2_419_200L
+
+        fun of(target: DevicePushTarget, message: PushMessage, ttlSeconds: Long, objectMapper: ObjectMapper): EncryptedPush {
+            val encrypted = WebPushEncryption.encrypt(PushPayload.of(message, objectMapper), target.p256dh, target.auth)
+            return EncryptedPush(
+                fid = target.token,
+                enc = Base64.getEncoder().encodeToString(encrypted),
+                topic = PushPayload.topicOf(message.tag),
+                ttlSeconds = ttlSeconds.coerceIn(0, MAX_TTL_SECONDS)
+            )
+        }
+    }
 }
 
 /**
@@ -66,9 +91,13 @@ class FcmPushSender(
 
     override fun isEnabled(): Boolean = true
 
-    override fun send(target: DevicePushTarget, message: PushMessage): PushDeliveryResult {
+    override fun send(target: DevicePushTarget, message: PushMessage): PushDeliveryResult =
+        send(target.deviceId, EncryptedPush.of(target, message, ttlSeconds, objectMapper))
+
+    /** [reference] kennzeichnet die Sendung im Ergebnis und im Log. */
+    fun send(reference: String, push: EncryptedPush): PushDeliveryResult {
         return try {
-            val body = objectMapper.writeValueAsBytes(messageOf(target, message))
+            val body = objectMapper.writeValueAsBytes(messageOf(push))
             var response = post(body)
             if (response.statusCode() == 401) {
                 // Zugriffstoken vorzeitig ungültig (z. B. Schlüssel gewechselt): einmal neu holen.
@@ -77,17 +106,17 @@ class FcmPushSender(
             }
             val status = response.statusCode()
             when {
-                status in 200..299 -> PushDeliveryResult(target.deviceId, success = true, statusCode = status)
+                status in 200..299 -> PushDeliveryResult(reference, success = true, statusCode = status)
                 // Nur `UNREGISTERED` heißt: App entfernt oder Token abgelaufen. Ein 404 ohne diesen
                 // Code kommt von einer falschen Projekt-ID und darf keine Geräte löschen.
                 status == 404 && response.body().contains("UNREGISTERED") ->
-                    PushDeliveryResult(target.deviceId, success = false, statusCode = status, gone = true)
-                else -> PushDeliveryResult(target.deviceId, success = false, statusCode = status)
+                    PushDeliveryResult(reference, success = false, statusCode = status, gone = true)
+                else -> PushDeliveryResult(reference, success = false, statusCode = status)
             }
         } catch (ex: Exception) {
             if (ex is InterruptedException) Thread.currentThread().interrupt()
-            log.warn("fcm delivery error device={}: {}", target.deviceId, ex.message)
-            PushDeliveryResult(target.deviceId, success = false, error = ex.javaClass.simpleName)
+            log.warn("fcm delivery error push={}: {}", reference, ex.message)
+            PushDeliveryResult(reference, success = false, error = ex.javaClass.simpleName)
         }
     }
 
@@ -101,20 +130,18 @@ class FcmPushSender(
         HttpResponse.BodyHandlers.ofString()
     )
 
-    internal fun messageOf(target: DevicePushTarget, message: PushMessage): Map<String, Any> {
-        val encrypted = WebPushEncryption.encrypt(PushPayload.of(message, objectMapper), target.p256dh, target.auth)
-        val ttl = ttlSeconds.coerceIn(0, MAX_TTL_SECONDS)
+    internal fun messageOf(push: EncryptedPush): Map<String, Any> {
         val apnsHeaders = linkedMapOf(
             "apns-priority" to "10",
-            "apns-expiration" to clock.instant().plusSeconds(ttl).epochSecond.toString()
+            "apns-expiration" to clock.instant().plusSeconds(push.ttlSeconds).epochSecond.toString()
         )
-        PushPayload.topicOf(message.tag)?.let { apnsHeaders["apns-collapse-id"] = it }
+        push.topic?.let { apnsHeaders["apns-collapse-id"] = it }
         return mapOf(
             "message" to mapOf(
                 // Kennung der Firebase-Installation; löst die alten Registrierungstoken (`token`) ab.
-                "fid" to target.token,
-                "data" to mapOf("enc" to Base64.getEncoder().encodeToString(encrypted)),
-                "android" to mapOf("priority" to "HIGH", "ttl" to "${ttl}s"),
+                "fid" to push.fid,
+                "data" to mapOf("enc" to push.enc),
+                "android" to mapOf("priority" to "HIGH", "ttl" to "${push.ttlSeconds}s"),
                 "apns" to mapOf(
                     "headers" to apnsHeaders,
                     "payload" to mapOf(
@@ -216,6 +243,5 @@ class FcmPushSender(
 
     companion object {
         private const val SCOPE = "https://www.googleapis.com/auth/firebase.messaging"
-        private const val MAX_TTL_SECONDS = 2_419_200L
     }
 }

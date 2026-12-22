@@ -17,19 +17,26 @@ const firebase = {
 test('erzeugt alle Dateien aus der Umgebung', () => {
   const files = filesFor(readConfig({ ...env, ...firebase, VEREINT_APP_VERSION: '1.4.0', VEREINT_BUILD_NUMBER: '27' }));
   const capacitor = JSON.parse(files['capacitor.config.json']);
-  assert.equal(capacitor.server.url, 'https://app.example.org');
+  // Den Server wählt die Person in der App.
+  assert.equal(capacitor.server.url, undefined);
   assert.equal(capacitor.appendUserAgent, 'VereintApp/1.4.0');
   assert.equal(capacitor.server.allowNavigation, undefined);
-  assert.match(files['android/vereint.properties'], /^appHost=app\.example\.org$/m);
+  assert.match(files['android/vereint.properties'], /^linkHost=app\.example\.org$/m);
   assert.match(files['android/vereint.properties'], /^versionCode=27$/m);
   assert.match(files['ios/App/Generated.xcconfig'], /^VEREINT_FIREBASE_APP_ID = 1:123:android:abc$/m);
   // `//` beginnt in xcconfig einen Kommentar.
   assert.ok(!files['ios/App/Generated.xcconfig'].includes('//'));
-  assert.equal(files['www/app-config.js'], 'window.VEREINT_APP_URL = "https://app.example.org";\n');
+  assert.equal(files['www/app-config.js'], 'window.VEREINT_SUGGESTED_SERVER = "https://app.example.org";\n');
 });
 
-test('nennt alle fehlenden Werte auf einmal', () => {
-  assert.throws(() => readConfig({}), (error) => {
+test('kommt ohne eigenen Server aus', () => {
+  const files = filesFor(readConfig({ VEREINT_APP_ID: env.VEREINT_APP_ID }));
+  assert.equal(files['www/app-config.js'], 'window.VEREINT_SUGGESTED_SERVER = "";\n');
+  assert.match(files['ios/App/Generated.xcconfig'], /^VEREINT_PASSKEY_HOST = vereint\.invalid$/m);
+});
+
+test('nennt alle Fehler auf einmal', () => {
+  assert.throws(() => readConfig({ VEREINT_AUTH_HOST: 'auth.example.org' }), (error) => {
     for (const name of Object.keys(env)) assert.ok(error.message.includes(name));
     return true;
   });

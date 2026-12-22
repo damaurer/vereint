@@ -3,10 +3,15 @@ package de.maurer.baseservice
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.sun.net.httpserver.HttpServer
+import de.maurer.baseservice.controller.PushRelayController
+import de.maurer.baseservice.controller.PushRelayRequest
 import de.maurer.baseservice.push.DevicePushTarget
+import de.maurer.baseservice.push.EncryptedPush
 import de.maurer.baseservice.push.FcmProperties
 import de.maurer.baseservice.push.FcmPushSender
+import de.maurer.baseservice.push.NoOpDevicePushSender
 import de.maurer.baseservice.push.PushMessage
+import de.maurer.baseservice.push.RelayPushSender
 import de.maurer.baseservice.push.WebPushEncryption
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -24,6 +29,7 @@ import java.security.Signature
 import java.security.interfaces.ECPublicKey
 import java.security.spec.ECGenParameterSpec
 import java.util.Base64
+import java.util.concurrent.Executors
 
 /** Versand an native Apps gegen einen lokalen Ersatz für Google. */
 class FcmPushSenderTest {
@@ -53,6 +59,8 @@ class FcmPushSenderTest {
     @BeforeEach
     fun start() {
         server = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
+        // Die Weiterleitung ruft aus einer Anfrage heraus eine zweite auf.
+        server.executor = Executors.newCachedThreadPool { Thread(it).apply { isDaemon = true } }
         server.createContext("/token") { exchange ->
             tokenRequests += String(exchange.requestBody.readAllBytes())
             val body = """{"access_token":"access-${tokenRequests.size}","expires_in":3599}""".toByteArray()
@@ -138,8 +146,9 @@ class FcmPushSenderTest {
     @Test
     fun `stays below the size limit of Google and Apple`() {
         val long = PushMessage("Ü".repeat(500), "€".repeat(4000), "x".repeat(64), "/" + "p".repeat(500), "g".repeat(36), "/" + "p".repeat(500))
-        assertTrue(objectMapper.writeValueAsBytes(sender().messageOf(target(), long)).size < 4096 + 512)
-        val enc = ((sender().messageOf(target(), long)["message"] as Map<*, *>)["data"] as Map<*, *>)["enc"] as String
+        val push = EncryptedPush.of(target(), long, 60, objectMapper)
+        assertTrue(objectMapper.writeValueAsBytes(sender().messageOf(push)).size < 4096 + 512)
+        val enc = ((sender().messageOf(push)["message"] as Map<*, *>)["data"] as Map<*, *>)["enc"] as String
         assertTrue(enc.length < 3800, "enc: ${enc.length}")
     }
 
@@ -166,5 +175,40 @@ class FcmPushSenderTest {
         assertTrue(sender(Base64.getEncoder().encodeToString(serviceAccount().toByteArray())).send(target(), message).success)
         val error = assertThrows(IllegalArgumentException::class.java) { sender("{\"private_key\":\"geheim\"}") }
         assertFalse(error.message!!.contains("geheim"))
+    }
+
+    @Test
+    fun `another server delivers through the relay without revealing the content`() {
+        val relay = PushRelayController(sender())
+        val requests = mutableListOf<String>()
+        server.createContext(RelayPushSender.PATH) { exchange ->
+            val body = String(exchange.requestBody.readAllBytes()).also { requests += it }
+            val json = objectMapper.readTree(body)
+            val status = relay.relay(
+                PushRelayRequest(json["fid"].asText(), json["enc"].asText(), json["topic"].asText(), json["ttlSeconds"].asLong())
+            ).statusCode.value()
+            exchange.sendResponseHeaders(status, -1)
+            exchange.close()
+        }
+        val foreign = RelayPushSender("${url()}/", objectMapper, 60)
+        assertTrue(foreign.send(target(), message).success)
+
+        assertFalse(requests.single().contains("Anna") || requests.single().contains("/chat"))
+        val sent = messages.single().second["message"]
+        assertEquals("fcm-token", sent["fid"].asText())
+        assertEquals("60s", sent["android"]["ttl"].asText())
+        val content = WebPushTestDecryption.decrypt(Base64.getDecoder().decode(sent["data"]["enc"].asText()), device, authSecret)
+        assertEquals("Anna in Stammtisch", objectMapper.readTree(content)["title"].asText())
+
+        answers += 404 to """{"error":{"details":[{"errorCode":"UNREGISTERED"}]}}"""
+        answers += 503 to "{}"
+        assertTrue(foreign.send(target(), message).gone)
+        val failed = foreign.send(target(), message)
+        assertFalse(failed.success || failed.gone)
+    }
+
+    @Test
+    fun `the relay needs its own access to Firebase`() {
+        assertThrows(IllegalArgumentException::class.java) { PushRelayController(NoOpDevicePushSender) }
     }
 }

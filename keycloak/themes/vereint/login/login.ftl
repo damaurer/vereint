@@ -3,8 +3,8 @@
   Basis: keycloak.v2/login/login.ftl aus Keycloak 26.8.1.
   Aenderungen: Eyebrow/Untertitel, "Angemeldet bleiben" und "Passwort vergessen?"
   als gemeinsame Zeile (.vereint-form-row) statt im Hilfetext des Passwortfelds;
-  Info-Bereich immer sichtbar mit Link "Eigene Gruppe eroeffnen" zur App des
-  Clients; alle Keycloak-Variablen, Passkeys und Social-Login unveraendert.
+  Info-Bereich immer sichtbar mit Link "Eigene Gruppe eroeffnen" und "Anderen Server verwenden"
+  zur App des Clients; alle Keycloak-Variablen, Passkeys und Social-Login unveraendert.
 -->
 <#import "template.ftl" as layout>
 <#import "field.ftl" as field>
@@ -75,6 +75,9 @@
         <div id="vereint-open-group" class="${properties.kcLoginFooterBand!}">
             <div class="${properties.kcLoginFooterBandItem!}">
                 <span>${msg("vereintNoGroup")} <a id="vereint-open-group-link" href="${appBase}/gruppe-eroeffnen">${msg("vereintOpenOwnGroup")}</a></span>
+            </div>
+            <div class="${properties.kcLoginFooterBandItem!}">
+                <span><a id="vereint-server-link" href="${appBase}/server">${msg("vereintOtherServer")}</a></span>
             </div>
         </div>
     </#if>

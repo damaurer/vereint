@@ -119,6 +119,16 @@ final class PushCenter: NSObject, UNUserNotificationCenterDelegate, MessagingDel
         }
     }
 
+    /// Für den Wechsel des Servers. Die Kennung bei Firebase wird gelöscht, damit der
+    /// bisherige Server dieses Gerät nicht mehr erreicht, auch wenn der neue
+    /// Mitteilungen einschaltet.
+    @MainActor
+    func leaveServer() async {
+        await unregister()
+        guard isAvailable else { return }
+        try? await Installations.installations().delete()
+    }
+
     // MARK: Apple
 
     @MainActor

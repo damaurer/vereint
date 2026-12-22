@@ -12,6 +12,7 @@ import WebKit
 /// es da, wird die Sicherung gelöscht, sonst beim nächsten Start zurückgespielt.
 @MainActor
 final class SessionVault: NSObject, WKHTTPCookieStoreObserver {
+    static let defaultKeychain = KeychainStore(service: "session")
     private static let account = "cookies"
     private static let installedKey = "vereint.installed"
 
@@ -31,6 +32,19 @@ final class SessionVault: NSObject, WKHTTPCookieStoreObserver {
 
     deinit {
         if let backgroundObserver { NotificationCenter.default.removeObserver(backgroundObserver) }
+    }
+
+    /// Beim Wechsel des Servers: Eine Sicherung darf nie auf einem anderen Server landen.
+    static func forgetAll() {
+        defaultKeychain.delete(account)
+    }
+
+    /// Beendet die Sicherung. Der Cookie-Speicher hält seine Beobachter nicht fest.
+    func stop() {
+        pendingSave?.cancel()
+        cookies.remove(self)
+        if let backgroundObserver { NotificationCenter.default.removeObserver(backgroundObserver) }
+        backgroundObserver = nil
     }
 
     /// Spielt eine verlorene Anmeldung zurück und sichert ab dann jede Änderung.

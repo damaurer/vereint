@@ -9,8 +9,11 @@ import WebKit
 final class NavigationGuard: NSObject, WKNavigationDelegate, WKUIDelegate {
     private let handler: WebViewDelegationHandler
     private weak var presenter: UIViewController?
+    /// Host des Servers und der Anmeldung; leer, solange die Auswahl offen ist.
+    private let hosts: [String]
 
-    init(handler: WebViewDelegationHandler, presenter: UIViewController) {
+    init(handler: WebViewDelegationHandler, presenter: UIViewController, hosts: [String]) {
+        self.hosts = hosts
         self.handler = handler
         self.presenter = presenter
     }
@@ -44,11 +47,11 @@ final class NavigationGuard: NSObject, WKNavigationDelegate, WKUIDelegate {
         windowFeatures: WKWindowFeatures
     ) -> WKWebView? {
         guard let url = navigationAction.request.url else { return nil }
-        guard Self.belongsToApp(url), let presenter else {
+        guard Self.belongsToApp(url, hosts: hosts), let presenter else {
             UIApplication.shared.open(url)
             return nil
         }
-        let popup = PopupViewController(configuration: configuration)
+        let popup = PopupViewController(configuration: configuration, hosts: hosts)
         presenter.present(UINavigationController(rootViewController: popup), animated: true)
         return popup.webView
     }
@@ -61,10 +64,7 @@ final class NavigationGuard: NSObject, WKNavigationDelegate, WKUIDelegate {
             || (error.domain == "WebKitErrorDomain" && error.code == 102)
     }
 
-    static func belongsToApp(
-        _ url: URL,
-        hosts: [String] = [AppSettings.appHost, AppSettings.authHost]
-    ) -> Bool {
+    static func belongsToApp(_ url: URL, hosts: [String]) -> Bool {
         url.scheme == "https" && url.user == nil && url.host.map(hosts.contains) == true
     }
 }
@@ -73,8 +73,10 @@ final class NavigationGuard: NSObject, WKNavigationDelegate, WKUIDelegate {
 /// Kontoverwaltung. Es teilt die Anmeldung, hat aber keinen Zugriff auf die Plugins.
 private final class PopupViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
     let webView: WKWebView
+    private let hosts: [String]
 
-    init(configuration: WKWebViewConfiguration) {
+    init(configuration: WKWebViewConfiguration, hosts: [String]) {
+        self.hosts = hosts
         configuration.userContentController = WKUserContentController()
         webView = WKWebView(frame: .zero, configuration: configuration)
         super.init(nibName: nil, bundle: nil)
@@ -103,7 +105,7 @@ private final class PopupViewController: UIViewController, WKNavigationDelegate,
     ) {
         let mainFrame = navigationAction.targetFrame?.isMainFrame ?? true
         guard mainFrame, let url = navigationAction.request.url, url.absoluteString != "about:blank",
-              !NavigationGuard.belongsToApp(url)
+              !NavigationGuard.belongsToApp(url, hosts: hosts)
         else {
             decisionHandler(.allow)
             return

@@ -1,4 +1,5 @@
 import type { Request, RequestHandler, Response } from 'express';
+import { SERVER_PAGE, rememberedServer } from '../../app/server-choice/server-address';
 import { isSafeReturnTo } from '../auth/redirect';
 import { createCorrelationId, logSecurityEvent } from '../auth/security-log';
 import { GROUP_CHOICE_PAGE, LEGACY_PAGE_REDIRECTS, publicPaths, pathIs } from '../config/server-config';
@@ -26,6 +27,16 @@ export function buildLoginRedirect(requestedUrl?: string): string {
     return '/api/auth/login';
   }
   return `/api/auth/login?returnTo=${encodeURIComponent(requestedUrl)}`;
+}
+
+/**
+ * Einstiege ohne bestimmtes Ziel: Startseite und `start_url` der PWA. Wer sich
+ * auf einem anderen Server anmeldet, kommt von hier zur Auswahl `/server`.
+ */
+const ENTRY_PATHS = new Set(['/', '/dashboard']);
+
+function entryRedirect(req: Request, fallback: string): string {
+  return ENTRY_PATHS.has(req.path) && rememberedServer(req.headers.cookie) ? SERVER_PAGE : fallback;
 }
 
 interface ProblemBody {
@@ -151,7 +162,7 @@ export const authorizePages: RequestHandler = async (req, res, next) => {
         );
         return;
       }
-      res.redirect('/api/auth/login');
+      res.redirect(entryRedirect(req, '/api/auth/login'));
       return;
     }
     next();
@@ -231,7 +242,7 @@ export const authorizePages: RequestHandler = async (req, res, next) => {
       return;
     }
 
-    res.redirect(buildLoginRedirect(req.originalUrl ?? pathname));
+    res.redirect(entryRedirect(req, buildLoginRedirect(req.originalUrl ?? pathname)));
     return;
   }
 

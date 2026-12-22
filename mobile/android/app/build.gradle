@@ -19,9 +19,8 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode = vereint.versionCode.toInteger()
         versionName = vereint.versionName
-        manifestPlaceholders = [appHost: vereint.appHost]
+        manifestPlaceholders = [linkHost: vereint.linkHost]
         resValue 'string', 'app_name', vereint.appName
-        buildConfigField 'String', 'AUTH_HOST', "\"${vereint.authHost}\""
         buildConfigField 'String', 'FIREBASE_PROJECT_ID', "\"${vereint.firebaseProjectId}\""
         buildConfigField 'String', 'FIREBASE_SENDER_ID', "\"${vereint.firebaseSenderId}\""
         buildConfigField 'String', 'FIREBASE_API_KEY', "\"${vereint.firebaseApiKey}\""

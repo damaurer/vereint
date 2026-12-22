@@ -11,6 +11,7 @@ test.describe('Anmeldung', () => {
     await expect(page.getByText('Benutzername oder E-Mail')).toBeVisible();
     // Wer noch keine Gruppe hat, kann direkt eine eigene eroeffnen.
     await expect(page.getByRole('link', { name: 'Eigene Gruppe eröffnen' })).toHaveAttribute('href', /\/gruppe-eroeffnen$/);
+    await expect(page.getByRole('link', { name: 'Anderen Server verwenden' })).toHaveAttribute('href', /\/server$/);
   });
 
   test('die fruehere Adresse /eroeffnen fuehrt zur Seite "Gruppe eröffnen"', async ({ page }) => {

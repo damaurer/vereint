@@ -374,7 +374,8 @@
       "loggedOutTitle": "Signed out",
       "loggedOutMessage": "You have been signed out successfully.",
       "retryLogin": "Sign in again",
-      "openOwn": "Open your own group"
+      "openOwn": "Open your own group",
+      "otherServer": "Use another server"
     },
     "errors": {
       "invalidState": "The sign-in has expired. Please start again.",
@@ -428,6 +429,19 @@
     },
     "eyebrow": "Error {code}"
   },
+  "serverChoice": {
+    "eyebrow": "Sign in",
+    "title": "Which server?",
+    "intro": "Vereint runs on many servers. Enter the address your group gave you.",
+    "address": "Server address",
+    "invalid": "This is not a valid address. Example: verein.example.org",
+    "submit": "Connect",
+    "remembered": "You last used Vereint on {host}.",
+    "continue": "Continue to {host}",
+    "other": "Another server",
+    "pwaHint": "This installed app belongs to its address. Install Vereint again from the other server to use it full screen and get notifications.",
+    "stay": "Sign in on {host}"
+  },
   "routes": {
     "placeholder": {
       "title": "Feature placeholder",
@@ -453,6 +467,10 @@
     "loggedOut": {
       "title": "Signed out",
       "description": "Signed out successfully."
+    },
+    "serverChoice": {
+      "title": "Choose server",
+      "description": "Connect to another Vereint server."
     },
     "inviteAccept": {
       "title": "Accept invitation",
