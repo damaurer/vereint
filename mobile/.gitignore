@@ -1,0 +1,16 @@
+node_modules/
+
+# Aus VEREINT_* erzeugt (scripts/configure.mjs)
+capacitor.config.json
+www/app-config.js
+android/vereint.properties
+ios/App/Generated.xcconfig
+
+# Signaturen und Zugangsdaten gehören nie ins Repo
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist

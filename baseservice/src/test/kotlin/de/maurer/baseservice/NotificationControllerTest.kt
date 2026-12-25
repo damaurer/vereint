@@ -6,6 +6,7 @@ import de.maurer.baseservice.dto.PushSubscriptionDto
 import de.maurer.baseservice.dto.RegisterPushSubscriptionRequest
 import de.maurer.baseservice.dto.SendNotificationRequest
 import de.maurer.baseservice.dto.UnreadCountDto
+import de.maurer.baseservice.dto.DevicePushServiceDto
 import de.maurer.baseservice.dto.VapidPublicKeyDto
 import de.maurer.baseservice.security.UserPrincipal
 import de.maurer.baseservice.service.NotificationService
@@ -186,6 +187,41 @@ class NotificationControllerTest {
         )
             .andExpect(status().isBadRequest)
             .andExpect(jsonPath("$.code").value("validation_failed"))
+    }
+
+    @Test
+    fun `GET devices service names the firebase project`() {
+        `when`(notificationService.devicePushService()).thenReturn(DevicePushServiceDto(enabled = true, projectId = "demo"))
+
+        mockMvc.perform(
+            get("/api/v1/notifications/devices/service").with(jwt().jwt { it.subject("sub-caller") })
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.projectId").value("demo"))
+    }
+
+    @Test
+    fun `POST devices validates the platform`() {
+        fun register(platform: String) = mockMvc.perform(
+            post("/api/v1/notifications/devices")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"platform\":\"$platform\",\"token\":\"t\",\"p256dh\":\"a\",\"auth\":\"b\"}")
+                .with(jwt().jwt { it.subject("sub-caller") })
+        )
+        register("ios").andExpect(status().isNoContent)
+        register("windows").andExpect(status().isBadRequest)
+    }
+
+    @Test
+    fun `POST devices remove needs a token`() {
+        fun remove(body: String) = mockMvc.perform(
+            post("/api/v1/notifications/devices/remove")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body)
+                .with(jwt().jwt { it.subject("sub-caller") })
+        )
+        remove("{\"token\":\"t\"}").andExpect(status().isNoContent)
+        remove("{}").andExpect(status().isBadRequest)
     }
 
     @Test

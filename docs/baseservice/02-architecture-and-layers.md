@@ -168,6 +168,7 @@ Unter `de.maurer.baseservice` sind alle Controller und Services modular organisi
 | `EventDrinkController` | `/api/v1/events/{eventId}/drinks` | Eventbezogene Getränkepreise und Freigaben | [Getränkekatalog](../domains/drink-catalog-and-sublists.md) |
 | `EventFoodController` | `/api/v1/events/{eventId}/food` | Eventbezogene Speisenauswahl & Freigaben | [Speisen](../domains/food-catalog-and-event-food.md) |
 | `FoodCatalogController` | `/api/v1/food` | Speisenkatalog, Preise und Einkaufspreise | [Speisen](../domains/food-catalog-and-event-food.md) |
+| `PushRelayController` | `/api/v1/push-relay` | Mitteilungen anderer Server an native Apps weiterreichen, nur mit `PUSH_RELAY_ENABLED` | [06. Integrationen](06-integrations.md) |
 | `HealthController` | `/api/v1/health` | Öffentlicher Health-Check | [05. Observability](05-error-handling-and-observability.md) |
 | `ImageController` | `/api/v1/images` | Upload und berechtigte Auslieferung von Bildern | [06. Integrationen](06-integrations.md) |
 | `InviteController` | `/api/v1/events/{eventId}/invites`, `/api/v1/invites/accept` | Gast-Einladungen zu Events | [Events](../domains/events-and-invites.md) |

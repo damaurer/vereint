@@ -181,11 +181,26 @@ describe('authorizePages Express Middleware', () => {
   });
 
   it('lets the public registration pages through', async () => {
-    for (const path of ['/register', '/gruppe-eroeffnen']) {
+    for (const path of ['/register', '/gruppe-eroeffnen', '/server']) {
       const { req, res, next, redirect } = createMockReqRes({ path });
       await authorizePages(req, res, next);
       expect(next).toHaveBeenCalled();
       expect(redirect).not.toHaveBeenCalled();
+    }
+  });
+
+  it('leads to the remembered other server only from the entry pages', async () => {
+    const headers = { cookie: 'vereint.server=https%3A%2F%2Fb.example.org' };
+    const cases: [string, Record<string, string>, string][] = [
+      ['/', headers, '/server'],
+      ['/dashboard', headers, '/server'],
+      ['/chat', headers, '/api/auth/login?returnTo=%2Fchat'],
+      ['/dashboard', { cookie: 'vereint.server=nonsense' }, '/api/auth/login?returnTo=%2Fdashboard'],
+    ];
+    for (const [path, header, target] of cases) {
+      const { req, res, next, redirect } = createMockReqRes({ path, headers: header });
+      await authorizePages(req, res, next);
+      expect(redirect, path).toHaveBeenCalledWith(target);
     }
   });
 

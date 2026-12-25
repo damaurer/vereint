@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { isNativeApp } from './pwa/platform';
 
 /** Einzig erlaubtes Worker-Skript der Anwendung. */
 export const ALLOWED_SERVICE_WORKER_SCRIPT = '/vereint-sw.js';
@@ -34,6 +35,8 @@ export class ServiceWorkerCleanupService {
   }
 
   private isAllowed(registration: ServiceWorkerRegistration): boolean {
+    // Die native App hat eigene Mitteilungen und eine eigene Offline-Seite.
+    if (isNativeApp()) return false;
     const scriptUrl = this.scriptUrl(registration);
     if (!scriptUrl) return true;
     try {

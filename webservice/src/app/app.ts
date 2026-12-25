@@ -3,6 +3,7 @@ import { RouterOutlet } from '@angular/router';
 import { KioskLockComponent } from './kiosk/kiosk-lock.component';
 import { KioskModeService } from './kiosk/kiosk-mode.service';
 import { InstallPromptService } from './pwa/install-prompt.service';
+import { isNativeApp } from './pwa/platform';
 import { PwaService } from './pwa/pwa.service';
 import { ServiceWorkerCleanupService } from './service-worker-cleanup.service';
 import { ThemeService } from './shell/theme.service';
@@ -45,6 +46,11 @@ export class App implements OnInit {
    */
   private async startServiceWorkers(): Promise<void> {
     await this.serviceWorkerCleanup.removeStaleWorkers();
+    if (isNativeApp()) {
+      const { NativeAppService } = await import('./native/native-app.service');
+      await this.injector.get(NativeAppService).start();
+      return;
+    }
     const registration = await this.pwa.register();
     if (!registration) return;
     // Lazy, damit der Push-Code nicht im Start-Bundle landet.

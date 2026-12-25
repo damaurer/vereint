@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Vereint</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Auswahl des Servers. Ist einer gewählt, lädt die App stattdessen gleich dessen Web-App. -->
+  <main>
+    <img src="vereint-app-icon.svg" alt="">
+    <form id="enter" novalidate>
+      <h1 data-text="title"></h1>
+      <p data-text="intro"></p>
+      <label for="address" data-text="address"></label>
+      <input id="address" type="url" inputmode="url" autocomplete="off" autocapitalize="none" autocorrect="off"
+        spellcheck="false" maxlength="600" placeholder="verein.example.org" aria-describedby="error">
+      <p id="error" role="alert" hidden></p>
+      <div class="actions">
+        <button type="submit" id="check" data-text="check"></button>
+        <button type="button" id="cancel" class="plain" hidden></button>
+      </div>
+    </form>
+    <section id="confirm" hidden>
+      <h1 tabindex="-1" data-text="confirmTitle"></h1>
+      <p><span data-text="confirmServer"></span><br><strong id="server"></strong></p>
+      <p><span data-text="confirmAuth"></span><br><strong id="auth"></strong></p>
+      <p data-text="confirmHint"></p>
+      <div class="actions">
+        <button type="button" id="connect" data-text="connect"></button>
+        <button type="button" id="back" class="plain" data-text="back"></button>
+      </div>
+    </section>
+  </main>
+  <script src="app-config.js"></script>
+  <script type="module" src="server-choice.js"></script>
+</body>
+</html>

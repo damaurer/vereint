@@ -66,7 +66,7 @@ Vom Fachservice zurückgelieferte Antworten werden gefiltert:
   - `X-Request-Id: <traceId>`
 
 ### 4. Pfade ohne Session
-Ohne Session reicht der Proxy nur Anfragen mit Header `X-Guest-Token` sowie `/api/v1/invites/accept`, `/api/v1/member-invites/preview`, `/api/v1/member-invites/register`, `/api/v1/signup`, `/api/v1/auth/access/guest`, `/api/v1/health` und `/api/v1/info` weiter.
+Ohne Session reicht der Proxy nur Anfragen mit Header `X-Guest-Token` sowie `/api/v1/invites/accept`, `/api/v1/member-invites/preview`, `/api/v1/member-invites/register`, `/api/v1/signup`, `/api/v1/push-relay`, `/api/v1/auth/access/guest`, `/api/v1/health` und `/api/v1/info` weiter.
 
 ### 5. Pfad-Prüfung (`resolveTargetUrl`)
 Pfade mit `..`, `.`, Backslashes oder kodierten Schrägstrichen und Punkten werden verworfen; das Ziel muss unter `/api/v1/` des Fachservice liegen.

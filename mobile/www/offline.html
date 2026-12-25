@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Vereint</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <img src="vereint-app-icon.svg" alt="">
+    <h1 id="title"></h1>
+    <p id="text"></p>
+    <div class="actions">
+      <button type="button" id="retry"></button>
+      <button type="button" id="choose" class="plain"></button>
+    </div>
+  </main>
+  <script>
+    // Bewusst altes JavaScript: Diese Seite erscheint auch bei einer veralteten WebView.
+    var german = /^de/i.test(navigator.language || '');
+    var chrome = /; wv\).* Chrome\/(\d+)/.exec(navigator.userAgent);
+    var outdated = chrome && Number(chrome[1]) < 111;
+    var texts = outdated
+      ? (german
+        ? ['Bitte aktualisieren', 'Öffne den Play Store und aktualisiere „Android System WebView“ und Chrome. Danach startet Vereint wieder.', 'Erneut versuchen']
+        : ['Update needed', 'Open the Play Store and update "Android System WebView" and Chrome. Vereint will then start again.', 'Try again'])
+      : (german
+        ? ['Keine Verbindung', 'Vereint braucht eine Internetverbindung. Prüfe dein WLAN oder deine mobilen Daten. Vielleicht ist auch dein Server gerade nicht erreichbar. Du bleibst angemeldet.', 'Erneut versuchen']
+        : ['No connection', 'Vereint needs an internet connection. Check your Wi-Fi or mobile data. Your server may also be unavailable right now. You stay signed in.', 'Try again']);
+    document.documentElement.lang = german ? 'de' : 'en';
+    document.getElementById('title').textContent = texts[0];
+    document.getElementById('text').textContent = texts[1];
+    document.getElementById('retry').textContent = texts[2];
+    var choose = document.getElementById('choose');
+    choose.textContent = german ? 'Anderen Server wählen' : 'Choose another server';
+    choose.hidden = Boolean(outdated);
+
+    function retry() {
+      Capacitor.nativePromise('VereintServer', 'status', {}).then(function (server) {
+        if (server.current) location.replace(server.current);
+      });
+    }
+    document.getElementById('retry').onclick = retry;
+    choose.onclick = function () { Capacitor.nativePromise('VereintServer', 'choose', {}); };
+    if (!outdated) window.addEventListener('online', retry);
+  </script>
+</body>
+</html>

@@ -78,6 +78,18 @@ Thekenterminals.
   nicht erlaubt wird, fragt Vereint beim Start nie wieder; der Browser fragt
   erst, wenn die Funktion benutzt wird. Läuft Vereint schon installiert und ist
   alles entschieden, erscheint der Dialog nicht.
+- Anderen Server verwenden: Auf der Anmeldeseite führt *Anderen Server
+  verwenden* (`/server`) zu einem anderen Vereint-Server. Die Seite merkt ihn sich
+  und bietet ihn beim nächsten Öffnen an. Eine installierte PWA gehört fest zu
+  ihrer Adresse; für Vollbild und Mitteilungen installiert man sie dort neu.
+- Native Apps für Android und iOS (`mobile/`), eine App für alle Server: Beim
+  ersten Start gibt man die Adresse des Servers oder den Einladungslink ein; die
+  App prüft und merkt sie sich. Danach dieselbe Oberfläche, dazu Anmeldung mit
+  Passkey in der App (iOS nur beim Server des Herausgebers), Anmeldung bleibt
+  erhalten, auch wenn iOS Website-Daten löscht, Mitteilungen des Systems mit
+  verschlüsseltem Inhalt (Android von jedem Server, iOS nur vom Server des
+  Herausgebers, sonst über die PWA), Barcode-Scanner des Systems, Einladungs- und
+  Chat-Links dieses Servers öffnen die App, und am Theken-Terminal bleibt der Bildschirm an.
 
 ## Hilfe
 

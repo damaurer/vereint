@@ -1,6 +1,7 @@
 package de.maurer.baseservice.dto
 
 import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
 import java.time.Instant
 
@@ -73,6 +74,38 @@ data class RegisterPushSubscriptionRequest(
 )
 
 /**
+ * Meldet ein Gerät mit nativer App für Mitteilungen an. Die Schlüssel erzeugt die
+ * App; der private Teil bleibt auf dem Gerät. Das Gerät gehört dem Aufrufer.
+ */
+data class RegisterPushDeviceRequest(
+    @field:NotBlank(message = "platform {validation.notBlank}")
+    @field:Pattern(regexp = "ios", message = "platform {validation.pushPlatform}")
+    val platform: String? = null,
+
+    @field:NotBlank(message = "token {validation.notBlank}")
+    @field:Size(max = 512, message = "token {validation.size.max}")
+    val token: String? = null,
+
+    @field:NotBlank(message = "p256dh {validation.notBlank}")
+    @field:Size(max = 255, message = "p256dh {validation.size.max}")
+    val p256dh: String? = null,
+
+    @field:NotBlank(message = "auth {validation.notBlank}")
+    @field:Size(max = 255, message = "auth {validation.size.max}")
+    val auth: String? = null,
+
+    @field:Size(max = 32, message = "appVersion {validation.size.max}")
+    val appVersion: String? = null
+)
+
+/** Meldet ein eigenes Gerät ab, beim Ausschalten der Mitteilungen und beim Abmelden. */
+data class RemovePushDeviceRequest(
+    @field:NotBlank(message = "token {validation.notBlank}")
+    @field:Size(max = 512, message = "token {validation.size.max}")
+    val token: String? = null
+)
+
+/**
  * Anfrage von Vorstand/Administration, eine Benachrichtigung an ein Mitglied zu
  * senden. Der Server speichert sie und stellt sie – sofern konfiguriert – per
  * Web Push (VAPID) an alle Abonnements des Empfängers zu.
@@ -110,6 +143,16 @@ data class BroadcastNotificationRequest(
 
 data class BroadcastResultDto(
     val sent: Int
+)
+
+/**
+ * Ob dieser Server die iOS-App erreicht. Apple stellt nur zu, was der Herausgeber der
+ * App schickt; die App vergleicht deshalb [projectId] mit dem Firebase-Projekt, mit
+ * dem sie gebaut ist. Ohne [projectId] läuft der Versand über den Herausgeber.
+ */
+data class DevicePushServiceDto(
+    val enabled: Boolean,
+    val projectId: String?
 )
 
 /** Öffentlicher VAPID-Schlüssel, den der Browser zum Abonnieren benötigt. */

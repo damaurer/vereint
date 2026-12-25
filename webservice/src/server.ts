@@ -20,6 +20,8 @@ import {
 import { stageAssets } from './server/authorization/stage-assets.middleware';
 import { sanitizeTransferState } from './server/authorization/transfer-state';
 import { assertServerEnvironment, serverEnvironment, ssrAllowedHosts } from './server/config/environment';
+import { appLinkRoutes } from './server/native/app-links';
+import { SERVER_INFO_PATH, serverInfo } from './server/native/server-info';
 import { authRoutes } from './server/routes/auth.routes';
 import { inviteRoutes } from './server/invites/invite.routes';
 import {
@@ -48,11 +50,13 @@ app.use(compression());
 app.use(attachCspNonce);
 app.use(securityHeaders);
 app.use(applyDeliveryHeaders);
+app.use(appLinkRoutes(serverEnvironment.appLinks));
 app.use(crossSiteRequestGuard);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(attachIdentity);
 app.use('/api', apiRateLimits);
+app.get(SERVER_INFO_PATH, serverInfo(serverEnvironment));
 app.use('/api/auth/login', loginRateLimit);
 app.use('/api/auth/passkey-setup', loginRateLimit);
 app.use('/oauth2/authorization', loginRateLimit);

@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { isNativeApp } from './platform';
 
 /** Einziges erlaubtes Service-Worker-Skript der Anwendung. */
 export const ALLOWED_SERVICE_WORKER_SCRIPT = '/vereint-sw.js';
@@ -20,6 +21,8 @@ export class PwaService {
     if (!isPlatformBrowser(this.platformId) || !('serviceWorker' in navigator)) {
       return undefined;
     }
+    // In der nativen App kommen Mitteilungen und Offline-Seite aus der App selbst.
+    if (isNativeApp()) return undefined;
     try {
       return await navigator.serviceWorker.register(ALLOWED_SERVICE_WORKER_SCRIPT);
     } catch {

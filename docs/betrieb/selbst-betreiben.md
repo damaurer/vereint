@@ -50,7 +50,10 @@ Ein komplettes, lauffähiges Beispiel aller Dienste ist
 | `DATA_ENCRYPTION_ENABLED=true`, `DATA_ENCRYPTION_KEY`, optional `DATA_ENCRYPTION_KEY_PREVIOUS` | Verschlüsselung von Chat, Mitteilungen, Bildern und Videos |
 | `REGISTRATION_ENABLED=true`, `KEYCLOAK_ADMIN_BASE_URL`, `KEYCLOAK_REGISTRATION_CLIENT_SECRET` | Konten über Einladungslinks anlegen |
 | `SIGNUP_ENABLED`, `SIGNUP_MAX_OWNED` | Eigene Gruppen eröffnen, Standard aus (`false`). Erst mit `true` einschalten, wenn Impressum, AGB und Datenschutzerklärung fertig sind; Einladungslinks funktionieren auch ohne |
-| `VAPID_ENABLED`, `VAPID_SUBJECT`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Web Push (optional) |
+| `VAPID_ENABLED`, `VAPID_SUBJECT`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Mitteilungen an Browser, PWA und Android-App (optional), siehe [unten](#domain-und-mitteilungen) |
+| `FCM_ENABLED`, `FCM_PROJECT_ID`, `FCM_SERVICE_ACCOUNT` | Mitteilungen an die iOS-App, nur für deren Herausgeber (optional, siehe [mobile/README.md](../../mobile/README.md)) |
+| `PUSH_RELAY_URL` | Statt eines eigenen Firebase: Server des App-Herausgebers, der Mitteilungen an die iOS-App verschlüsselt weiterreicht (optional) |
+| `PUSH_RELAY_ENABLED` | Nur beim Herausgeber der App: Mitteilungen anderer Server weiterreichen, Standard aus |
 
 **webservice**
 
@@ -58,6 +61,7 @@ Ein komplettes, lauffähiges Beispiel aller Dienste ist
 | :--- | :--- |
 | `PUBLIC_BASE_URL` | Öffentliche Adresse der App |
 | `SPRING_API_BASE_URL` | Interne Adresse des baseservice |
+| `APP_LINK_IOS_APP_ID`, `APP_LINK_ANDROID_PACKAGE`, `APP_LINK_ANDROID_SHA256` | Links in die nativen Apps öffnen, nur für den Server, dessen Host beim Bauen in der App steht (optional, siehe [mobile/README.md](../../mobile/README.md)) |
 | `KEYCLOAK_ISSUER_URI`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_CLIENT_SECRET` | Login über den Client `vereint-web` |
 | `SESSION_SECRET`, optional `SESSION_SECRET_PREVIOUS`, `SESSION_COOKIE_SECURE=true` | Sitzungs-Cookie |
 | `APP_STAGE` | `prod` (Standard) oder `qs`: QS zeigt als installierte App eigenes Icon und den Namen „Vereint QS“. Im `:qs`-Image schon gesetzt |
@@ -86,6 +90,36 @@ bricht der baseservice den Start mit einer Meldung samt Abhilfe ab, wenn
   Trennung der Gruppen in der Datenbank wirkungslos.
 
 Mit anderen Kontexten (lokal `dev`) gibt es dafür nur Warnungen im Log.
+
+## Domain und Mitteilungen
+
+Vereint braucht eine eigene Domain mit HTTPS, zum Beispiel
+`verein.example.org` für die App und `auth.example.org` für Keycloak:
+
+1. Beide Namen per DNS auf die öffentliche Adresse des Servers zeigen lassen. An
+   einem Heimanschluss mit wechselnder Adresse hält ein DynDNS-Dienst sie aktuell.
+2. Ports 80 und 443 zum Reverse Proxy durchlassen. Caddy oder Traefik holen und
+   erneuern damit die Zertifikate von Let's Encrypt selbst.
+3. `PUBLIC_BASE_URL` auf die Adresse der App setzen. Mitglieder geben diese Domain
+   in der Android- oder iOS-App ein; die App merkt sie sich.
+
+Mitteilungen verschickt jeder Server selbst, nach dem offenen Standard Web Push:
+
+1. Einmal ein Schlüsselpaar erzeugen: `npx web-push generate-vapid-keys`. Danach
+   nicht mehr wechseln, sonst müssen alle Geräte Mitteilungen neu einschalten.
+2. Am baseservice `VAPID_ENABLED=true`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`
+   und `VAPID_SUBJECT` (`mailto:` und eine eigene Adresse) setzen.
+3. Ausgehende HTTPS-Verbindungen zu den Zustelldiensten erlauben, vor allem
+   `fcm.googleapis.com`, `*.push.apple.com` und `*.push.services.mozilla.com`.
+
+| Gerät | Mitteilungen vom eigenen Server |
+| :--- | :--- |
+| Browser und PWA | ja; auf iPhone und iPad nur vom Home-Bildschirm |
+| Android-App | ja, über die Google-Play-Dienste oder ohne Google über eine App wie [ntfy](https://unifiedpush.org/users/distributors/) |
+| iOS-App | nicht direkt, weil Apple nur vom Herausgeber der App etwas annimmt. Stattdessen die PWA nehmen; mit `PUSH_RELAY_URL` nur, wenn der Herausgeber die Weiterleitung anbietet |
+
+Der Inhalt ist immer für das Gerät verschlüsselt. Zustelldienste sehen nur, an
+welches Gerät wann etwas geht.
 
 ## Erster Start
 

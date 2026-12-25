@@ -1,12 +1,16 @@
 package de.maurer.baseservice
 
+import de.maurer.baseservice.domain.DevicePushTokenEntity
 import de.maurer.baseservice.domain.PushSubscriptionEntity
 import de.maurer.baseservice.domain.UserEntity
+import de.maurer.baseservice.push.DevicePushSender
+import de.maurer.baseservice.push.DevicePushTarget
 import de.maurer.baseservice.push.PushDeliveryResult
 import de.maurer.baseservice.push.PushDispatcher
 import de.maurer.baseservice.push.PushMessage
 import de.maurer.baseservice.push.PushSender
 import de.maurer.baseservice.push.PushTarget
+import de.maurer.baseservice.repository.DevicePushTokenRepository
 import de.maurer.baseservice.repository.PushSubscriptionRepository
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -30,8 +34,10 @@ class PushDispatcherTest {
 
     private val repository = mock(PushSubscriptionRepository::class.java)
     private val sender = mock(PushSender::class.java)
+    private val devices = mock(DevicePushTokenRepository::class.java)
+    private val deviceSender = mock(DevicePushSender::class.java)
     private val executor = DirectExecutor()
-    private val dispatcher = PushDispatcher(repository, sender, null, executor)
+    private val dispatcher = PushDispatcher(repository, sender, devices, deviceSender, null, executor)
 
     private val userId: UUID = UUID.randomUUID()
     private val user = UserEntity(id = userId, keycloakSubject = "sub", displayName = "Mitglied")
@@ -65,6 +71,25 @@ class PushDispatcherTest {
 
         verify(repository).delete(gone)
         verify(repository, never()).delete(live)
+    }
+
+    @Test
+    fun `delivers to native devices and prunes unregistered ones`() {
+        val live = DevicePushTokenEntity(token = "live", platform = "ios", p256dh = "a", auth = "b", user = user)
+        val gone = DevicePushTokenEntity(token = "gone", platform = "android", p256dh = "a", auth = "b", user = user)
+        `when`(repository.findByUserId(userId)).thenReturn(emptyList())
+        `when`(devices.findByUserId(userId)).thenReturn(listOf(live, gone))
+        `when`(deviceSender.isEnabled()).thenReturn(true)
+        `when`(deviceSender.send(any(DevicePushTarget::class.java) ?: DevicePushTarget("", "", "", ""), anyMessage()))
+            .thenAnswer {
+                val target = it.arguments[0] as DevicePushTarget
+                PushDeliveryResult(target.deviceId, success = target.token == "live", gone = target.token == "gone")
+            }
+
+        assertEquals(1, dispatcher.deliver(userId, message))
+
+        verify(devices).delete(gone)
+        verify(devices, never()).delete(live)
     }
 
     @Test

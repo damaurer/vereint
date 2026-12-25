@@ -1,0 +1,4 @@
+"NSCameraUsageDescription" = "Vereint uses the camera to scan barcodes and for photos and videos you share.";
+"NSMicrophoneUsageDescription" = "Vereint uses the microphone for the sound of videos you record.";
+"NSLocationWhenInUseUsageDescription" = "Vereint uses your location when you add it to a Moment.";
+"NSPhotoLibraryAddUsageDescription" = "Vereint saves pictures to your photos when you choose to.";

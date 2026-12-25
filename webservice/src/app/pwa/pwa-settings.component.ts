@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, input } from '@angular/core';
 import { TranslatePipe } from '../i18n';
 import { InstallPromptService } from './install-prompt.service';
+import { isIosDevice, isNativeApp } from './platform';
 import { PushNotificationsService } from './push-notifications.service';
 
 /**
@@ -35,7 +36,7 @@ import { PushNotificationsService } from './push-notifications.service';
 
       <ng-content />
 
-      @if (showInstall()) {
+      @if (showInstall() && !native) {
         <div class="pwa-row pwa-row-sep">
           <div class="pwa-text">
             <span class="pwa-title">{{ 'pwa.install.title' | t }}</span>
@@ -125,6 +126,8 @@ export class PwaSettingsComponent implements OnInit {
   readonly showInstall = input(true);
 
   protected readonly installMode = this.installer.mode;
+  protected readonly native = isNativeApp();
+  private readonly ios = isIosDevice();
 
   ngOnInit(): void {
     void this.push.sync();
@@ -142,11 +145,13 @@ export class PwaSettingsComponent implements OnInit {
       case 'off':
         return 'pwa.push.hint.off';
       case 'blocked':
-        return 'pwa.push.hint.blocked';
+        return this.native ? 'pwa.push.hint.blockedNative' : 'pwa.push.hint.blocked';
       case 'needs-install':
         return 'pwa.push.hint.needsInstall';
+      case 'server-unsupported':
+        return this.ios ? 'pwa.push.hint.serverUnsupportedIos' : 'pwa.push.hint.serverUnsupported';
       case 'unsupported':
-        return 'pwa.push.hint.unsupported';
+        return this.native ? 'pwa.push.hint.unsupportedNative' : 'pwa.push.hint.unsupported';
       default:
         return 'pwa.push.hint.checking';
     }

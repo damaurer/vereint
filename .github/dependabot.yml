@@ -29,6 +29,24 @@ updates:
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
 
+  # Native App. Capacitor-Pakete zusammen anheben; Firebase fuer iOS und die
+  # Versionen in android/variables.gradle von Hand (siehe mobile/README.md).
+  - package-ecosystem: npm
+    directory: /mobile
+    schedule:
+      interval: weekly
+    groups:
+      capacitor:
+        patterns: ['*']
+
+  - package-ecosystem: gradle
+    directory: /mobile/android
+    schedule:
+      interval: weekly
+    groups:
+      android:
+        patterns: ['*']
+
   # E2E-Tests (Playwright). Die Typen folgen der Node-Laufzeit im E2E-Workflow.
   - package-ecosystem: npm
     directory: /e2e

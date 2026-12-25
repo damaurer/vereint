@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { applyTestEnvironmentOverrides, serverEnvironment } from '../config/environment';
 import {
   MAX_SESSION_COOKIE_CHUNKS,
+  SIGNED_OUT_COOKIE,
   SESSION_COOKIE_CHUNK_SIZE,
   appendCookie,
   clearLegacySessionCookie,
@@ -40,6 +41,30 @@ function createMockResponse(): Response {
     },
   } as unknown as Response;
 }
+
+describe('signed-out marker for the native app', () => {
+  const NATIVE = 'Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 VereintApp/1.0.0';
+  const marker = (res: Response) =>
+    ((res.getHeader('set-cookie') as string[]) ?? []).find((cookie) => cookie.startsWith(`${SIGNED_OUT_COOKIE}=`));
+  const responseTo = (headers: Record<string, string>) =>
+    Object.assign(createMockResponse(), { req: { headers } }) as Response;
+
+  it('marks a deliberate sign-out in the native app only', () => {
+    const native = responseTo({ 'user-agent': NATIVE });
+    clearSessionCookie(native);
+    expect(marker(native)).toMatch(/^vereint\.signed-out=1; .*Max-Age=[1-9]/);
+
+    const browser = responseTo({ 'user-agent': 'Mozilla/5.0 Safari/604.1' });
+    clearSessionCookie(browser);
+    expect(marker(browser)).toBeUndefined();
+  });
+
+  it('removes the marker with the next sign-in', () => {
+    const res = responseTo({ 'user-agent': NATIVE, cookie: `${SIGNED_OUT_COOKIE}=1` });
+    setSessionCookie(res, 'neu', true);
+    expect(marker(res)).toContain('Max-Age=0');
+  });
+});
 
 describe('cookie.service', () => {
   it('reads single and multiple cookies correctly', () => {

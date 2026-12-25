@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '../i18n';
 
-/** Fußzeile mit Impressum und AGB für öffentliche Seiten und das Menü. */
+/** Fußzeile mit Impressum, AGB und Datenschutz für öffentliche Seiten und das Menü. */
 @Component({
   selector: 'app-legal-links',
   imports: [RouterLink, TranslatePipe],
@@ -11,6 +11,9 @@ import { TranslatePipe } from '../i18n';
       <a routerLink="/impressum">{{ 'legal.imprint' | t }}</a>
       <span aria-hidden="true">·</span>
       <a routerLink="/agb">{{ 'legal.terms' | t }}</a>
+      <span aria-hidden="true">·</span>
+      <!-- Liefert der Betreiber vor der App aus, daher ohne routerLink (docs/domains/rechtliches.md). -->
+      <a href="/datenschutz">{{ 'legal.privacy' | t }}</a>
     </nav>
   `,
   styles: [

@@ -73,6 +73,28 @@ export function appendCookie(res: Response, cookieString: string): void {
   }
 }
 
+/**
+ * Zeigt der nativen App, dass die Session absichtlich beendet wurde.
+ *
+ * Auf iOS sichert die App die Session-Cookies im Schlüsselbund, weil WebKit
+ * auch dauerhafte Cookies gelegentlich verliert (`mobile/ios/App/App/SessionVault.swift`).
+ * Fehlen sie, schreibt sie die Sicherung zurück, außer dieses Cookie ist da:
+ * Dann hat der Server sie gelöscht, und die Sicherung muss weg. Der Wert
+ * enthält nichts Vertrauliches.
+ */
+export const SIGNED_OUT_COOKIE = 'vereint.signed-out';
+
+function signedOutCookie(value: string, maxAgeSeconds: number): string {
+  return [
+    `${SIGNED_OUT_COOKIE}=${value}`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Lax',
+    ...(serverEnvironment.sessionCookieSecure ? ['Secure'] : []),
+    `Max-Age=${maxAgeSeconds}`,
+  ].join('; ');
+}
+
 function readChunkedCookie(req: Request, baseName: string): string | undefined {
   const first = readCookie(req, sessionChunkName(0, baseName));
   if (first === undefined) return undefined;
@@ -148,6 +170,9 @@ export function setSessionCookie(
   for (let index = chunks.length; index < MAX_SESSION_COOKIE_CHUNKS; index++) {
     appendCookie(res, clearSessionChunkFlags(sessionChunkName(index)));
   }
+  if (value && res.req && readCookie(res.req as Request, SIGNED_OUT_COOKIE)) {
+    appendCookie(res, signedOutCookie('', 0));
+  }
 }
 
 function clearSessionChunkFlags(name: string): string {
@@ -166,6 +191,14 @@ export function clearSessionCookie(res: Response): void {
   for (let index = 0; index < MAX_SESSION_COOKIE_CHUNKS; index++) {
     appendCookie(res, clearSessionChunkFlags(sessionChunkName(index)));
   }
+  if (res.req && isNativeAppRequest(res.req as Request)) {
+    appendCookie(res, signedOutCookie('1', Math.floor(serverEnvironment.sessionMaxLifespanMs / 1000)));
+  }
+}
+
+/** Kommt die Anfrage aus der WebView der nativen App (`mobile/`)? */
+function isNativeAppRequest(req: Request): boolean {
+  return /\bVereintApp\/\d/.test(req.headers?.['user-agent'] ?? '');
 }
 
 /** Löscht die Session-Cookies unter dem früheren Namen ohne `__Host-`. */

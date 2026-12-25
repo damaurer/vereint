@@ -9,7 +9,6 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.security.AlgorithmParameters
 import java.security.KeyFactory
-import java.security.MessageDigest
 import java.security.Signature
 import java.security.spec.ECGenParameterSpec
 import java.security.spec.ECParameterSpec
@@ -57,7 +56,7 @@ class VapidPushSender(
     override fun send(target: PushTarget, message: PushMessage): PushDeliveryResult {
         return try {
             val token = buildVapidToken(target.endpoint)
-            val body = WebPushEncryption.encrypt(payloadOf(message), target.p256dh, target.auth)
+            val body = WebPushEncryption.encrypt(PushPayload.of(message, objectMapper), target.p256dh, target.auth)
             val builder = HttpRequest.newBuilder()
                 .uri(URI.create(target.endpoint))
                 .timeout(Duration.ofSeconds(15))
@@ -66,7 +65,7 @@ class VapidPushSender(
                 .header("Urgency", "high")
                 .header("Content-Encoding", "aes128gcm")
                 .header("Content-Type", "application/octet-stream")
-            topicOf(message.tag)?.let { builder.header("Topic", it) }
+            PushPayload.topicOf(message.tag)?.let { builder.header("Topic", it) }
             // Kein eigener `Content-Length`-Header: der HttpClient setzt ihn selbst
             // und lehnt ihn als eingeschränkten Header ab.
             val request = builder.POST(HttpRequest.BodyPublishers.ofByteArray(body)).build()
@@ -88,33 +87,6 @@ class VapidPushSender(
             PushDeliveryResult(target.subscriptionId, success = false, error = ex.javaClass.simpleName)
         }
     }
-
-    /** JSON für den Service Worker; Texte gekürzt, damit die Nutzlast klein bleibt (max. ca. 4 KB). */
-    internal fun payloadOf(message: PushMessage): ByteArray {
-        val payload = linkedMapOf<String, Any>(
-            "title" to truncate(message.title, MAX_TITLE_LENGTH),
-            "body" to truncate(message.body, MAX_BODY_LENGTH),
-            "type" to message.type
-        )
-        message.link?.takeIf { it.startsWith("/") && !it.startsWith("//") }?.let { payload["url"] = it }
-        message.stammtischId?.let { payload["stammtischId"] = it }
-        message.tag?.let { payload["tag"] = it }
-        message.notificationId?.let { payload["notificationId"] = it }
-        return objectMapper.writeValueAsBytes(payload)
-    }
-
-    /**
-     * `Topic` darf höchstens 32 Zeichen aus dem base64url-Alphabet enthalten
-     * (RFC 8030); daher ein Hash des Tags.
-     */
-    internal fun topicOf(tag: String?): String? {
-        if (tag.isNullOrBlank()) return null
-        val digest = MessageDigest.getInstance("SHA-256").digest(tag.toByteArray())
-        return urlEncoder.encodeToString(digest.copyOf(24))
-    }
-
-    private fun truncate(value: String, max: Int): String =
-        if (value.length > max) value.take(max - 1) + "…" else value
 
     private fun ttlSeconds(): Long = properties.ttlSeconds.coerceIn(0, MAX_TTL_SECONDS)
 
@@ -197,7 +169,5 @@ class VapidPushSender(
     companion object {
         private const val COMPONENT_LENGTH = 32
         private const val MAX_TTL_SECONDS = 2_419_200L
-        private const val MAX_TITLE_LENGTH = 120
-        private const val MAX_BODY_LENGTH = 400
     }
 }

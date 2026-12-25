@@ -4,9 +4,12 @@ import de.maurer.baseservice.dto.BroadcastNotificationRequest
 import de.maurer.baseservice.dto.BroadcastResultDto
 import de.maurer.baseservice.dto.NotificationDto
 import de.maurer.baseservice.dto.PushSubscriptionDto
+import de.maurer.baseservice.dto.RegisterPushDeviceRequest
 import de.maurer.baseservice.dto.RegisterPushSubscriptionRequest
+import de.maurer.baseservice.dto.RemovePushDeviceRequest
 import de.maurer.baseservice.dto.SendNotificationRequest
 import de.maurer.baseservice.dto.UnreadCountDto
+import de.maurer.baseservice.dto.DevicePushServiceDto
 import de.maurer.baseservice.dto.VapidPublicKeyDto
 import de.maurer.baseservice.security.AuthContext
 import de.maurer.baseservice.service.NotificationService
@@ -98,6 +101,29 @@ class NotificationController(
         val principal = authContext.getRequiredPrincipal()
         val id = Identifiers.parseUuid(subscriptionIdValue, "subscriptionId")
         notificationService.deleteSubscription(id, principal)
+        return ResponseEntity.noContent().build()
+    }
+
+    @GetMapping("/devices/service")
+    @Operation(summary = "Push-Dienst für die iOS-App abrufen", description = "Sagt, ob und mit welchem Firebase-Projekt dieser Server die iOS-App erreicht")
+    fun devicePushService(): ResponseEntity<DevicePushServiceDto> {
+        authContext.getRequiredPrincipal()
+        return ResponseEntity.ok(notificationService.devicePushService())
+    }
+
+    @PostMapping("/devices")
+    @Operation(summary = "Gerät mit nativer App anmelden", description = "Meldet das Gerät des Aufrufers für Mitteilungen der iOS-App an oder frischt es auf")
+    fun registerDevice(@Valid @RequestBody request: RegisterPushDeviceRequest): ResponseEntity<Void> {
+        val principal = authContext.getRequiredPrincipal()
+        notificationService.registerDevice(request, principal)
+        return ResponseEntity.noContent().build()
+    }
+
+    @PostMapping("/devices/remove")
+    @Operation(summary = "Gerät mit nativer App abmelden", description = "Entfernt ein eigenes Gerät; das Token steht im Rumpf, damit es nicht in Zugriffslogs landet")
+    fun removeDevice(@Valid @RequestBody request: RemovePushDeviceRequest): ResponseEntity<Void> {
+        val principal = authContext.getRequiredPrincipal()
+        notificationService.removeDevice(request.token.orEmpty(), principal)
         return ResponseEntity.noContent().build()
     }
 

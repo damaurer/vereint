@@ -17,9 +17,11 @@ in diesen Fällen:
 - von Hand (*Run workflow*) auf einem dieser drei Branches, `Security`
   zusätzlich jeden Montag auf `develop`.
 
-Pull Requests von Feature-Branches nach `develop` bekommen keine CI; geprüft
-wird erst der Stand auf `develop` nach dem Merge. Vor dem Merge nach `develop`
-deshalb lokal testen (`node local/vereint.mjs test`). Jeder andere
+Pull Requests von Feature-Branches nach `develop` bekommen keine CI, mit einer
+Ausnahme: Ändert sich `mobile/`, bauen `mobile Android` und `mobile iOS` die
+Apps auch dort. iOS lässt sich nur auf einem Mac bauen, und der Lauf kommt ohne
+Secrets aus. Alles andere wird erst nach dem Merge auf `develop` geprüft. Vor dem
+Merge nach `develop` deshalb lokal testen (`node local/vereint.mjs test`). Jeder andere
 Pull Request (zum Beispiel ein Feature-Branch direkt nach `qs`) zeigt die Jobs
 nur als übersprungen.
 
@@ -31,11 +33,12 @@ nur als übersprungen.
 | `webservice CI/CD` | Tests, Docker-Image bauen, Trivy-Scan des Images; auf `main`/`qs` zusätzlich pushen und signieren |
 | `keycloak CI/CD` | Keycloak-Image mit Realm und Theme bauen und scannen (nur für den lokalen Stack und die E2E-Tests, wird nicht veröffentlicht) |
 | `Security` | Gitleaks (Secrets in der gesamten Historie), Trivy auf Abhängigkeiten und Konfiguration, Verweise auf nicht vorhandene Markdown-Dateien; zusätzlich jeden Montag |
+| `mobile Android`, `mobile iOS` | Tests und Build der nativen Apps mit Beispielwerten; von Hand gestartet zusätzlich das signierte Paket ([mobile/README.md](../../mobile/README.md)) |
 | `E2E-Tests` | Playwright gegen den kompletten Stack ([E2E-Tests](../../e2e/README.md)) |
 
 GitHub Actions sind auf Commit-SHAs gepinnt, Images auf genaue Versionen (die
 Basis-Images des baseservice zusätzlich auf Digests). Dependabot hält beides und
-die Abhängigkeiten aktuell: Gradle, npm (webservice, e2e), alle Dockerfiles und
+die Abhängigkeiten aktuell: Gradle, npm (webservice, e2e, mobile), alle Dockerfiles und
 die Compose-Dateien ([.github/dependabot.yml](../../.github/dependabot.yml)).
 Ausgenommen ist das Playwright-Image des Seed-Dienstes in
 `local/compose.local.yaml`; es wird zusammen mit `local/seed.package.json` von

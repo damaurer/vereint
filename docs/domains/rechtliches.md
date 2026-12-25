@@ -6,6 +6,7 @@ Vereint zeigt Impressum und AGB als öffentliche Seiten ohne Anmeldung:
 | :--- | :--- | :--- |
 | Impressum (§ 5 DDG, Kontaktstelle nach DSA, Verbraucherstreitbeilegung) | `/impressum` | `webservice/src/app/legal/impressum.component.ts` |
 | AGB für die unentgeltliche Nutzung | `/agb` (Sprungmarken z. B. `#inhalte`, `#haftung`) | `webservice/src/app/legal/agb.component.ts` |
+| Datenschutzerklärung | `/datenschutz` | liefert der Betreiber vor der App aus, nicht Teil des Repos |
 
 Die Texte gibt es nur auf Deutsch; in anderen Sprachen steht ein Hinweis, dass
 die deutsche Fassung gilt. Beide Seiten werden serverseitig gerendert und

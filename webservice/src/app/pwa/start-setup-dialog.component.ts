@@ -20,6 +20,7 @@ import {
   requestLocation,
 } from './device-permissions';
 import { InstallPromptService } from './install-prompt.service';
+import { isNativeApp } from './platform';
 import { PushNotificationsService } from './push-notifications.service';
 import { markStartSetupDone } from './start-setup';
 
@@ -47,6 +48,9 @@ function rowOf(permission: DevicePermission): RowState | null {
  * scannen) und Standort (Moments) per Knopfdruck ein; Browser lassen solche
  * Abfragen nur nach einer Nutzeraktion zu. Was beim Schließen nicht erlaubt
  * ist, fragt der Dialog nie wieder; die Funktion fragt erst bei Benutzung.
+ *
+ * In der nativen App entfällt die Installation; dafür bietet er an, einen Passkey
+ * einzurichten, damit eine spätere Anmeldung nur Gesicht oder Finger braucht.
  *
  * Gibt es nichts zu fragen (alles erlaubt und installiert), schließt sich der
  * Dialog sofort und unsichtbar.
@@ -123,6 +127,18 @@ function rowOf(permission: DevicePermission): RowState | null {
             />
           </li>
         }
+        @if (native) {
+          <li class="setup-row">
+            <vereint-icon class="setup-icon" name="lock" />
+            <div class="setup-text">
+              <strong>{{ 'pwa.setup.passkey.title' | t }}</strong>
+              <span>{{ 'pwa.setup.passkey.why' | t }}</span>
+            </div>
+            <button type="button" class="member-button" (click)="setUpPasskey()">
+              {{ 'pwa.setup.passkey.button' | t }}
+            </button>
+          </li>
+        }
       </ul>
 
       <ng-template #action let-state="state" let-run="run">
@@ -141,7 +157,7 @@ function rowOf(permission: DevicePermission): RowState | null {
             </span>
           }
           @case ('denied') {
-            <span class="setup-status">{{ 'pwa.setup.denied' | t }}</span>
+            <span class="setup-status">{{ (native ? 'pwa.setup.deniedNative' : 'pwa.setup.denied') | t }}</span>
           }
           @default {
             <span class="setup-status">{{ 'pwa.setup.later' | t }}</span>
@@ -149,7 +165,7 @@ function rowOf(permission: DevicePermission): RowState | null {
         }
       </ng-template>
 
-      <p class="setup-note">{{ 'pwa.setup.note' | t }}</p>
+      <p class="setup-note">{{ (native ? 'pwa.setup.noteNative' : 'pwa.setup.note') | t }}</p>
       <div class="setup-actions">
         <button type="button" class="member-button" (click)="finish()">
           {{ (allDone() ? 'pwa.setup.done' : 'pwa.setup.skip') | t }}
@@ -253,6 +269,7 @@ export class StartSetupDialogComponent implements OnInit {
   /** Dialog ist fertig (geschlossen oder es gab nichts zu fragen). */
   readonly closed = output<void>();
 
+  protected readonly native = isNativeApp();
   protected readonly ready = signal(false);
   protected readonly installMode = this.installer.mode;
   protected readonly camera = signal<RowState | null>(null);
@@ -299,7 +316,7 @@ export class StartSetupDialogComponent implements OnInit {
     const rows = [this.pushRow(), this.camera(), this.location()];
     const pushUnknown = this.push.state() === 'unknown';
     const nothingToAsk = !pushUnknown && !rows.includes('ask') && !rows.includes('later');
-    if (nothingToAsk && this.installMode() === 'installed') {
+    if (nothingToAsk && this.installMode() === 'installed' && !this.native) {
       this.finish();
       return;
     }
@@ -324,6 +341,12 @@ export class StartSetupDialogComponent implements OnInit {
     this.location.set('busy');
     this.location.set(rowOf(await requestLocation()));
   };
+
+  /** Führt zu Keycloak und danach ins Profil; der Dialog gilt damit als erledigt. */
+  protected setUpPasskey(): void {
+    markStartSetupDone();
+    globalThis.location.assign('/api/auth/passkey-setup');
+  }
 
   protected install(): void {
     void this.installer.install();

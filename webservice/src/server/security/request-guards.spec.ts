@@ -20,6 +20,7 @@ describe('request-guards', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     app = express();
     app.use(crossSiteRequestGuard);
+    app.use(express.json());
     app.use('/api', apiRateLimits);
     app.use('/tiny', tinyLimit);
     app.use((_req, res) => {
@@ -131,6 +132,18 @@ describe('request-guards', () => {
 
       // Andere API-Pfade bleiben davon unberührt.
       expect((await fetch(`${baseUrl}/api/v1/events`)).status).toBe(200);
+    });
+
+    it('limits relayed push messages per device, not per sender', async () => {
+      const send = (fid: string) =>
+        fetch(`${baseUrl}/api/v1/push-relay`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fid }),
+        });
+      for (let i = 0; i < 60; i++) expect((await send('device-1')).status).toBe(200);
+      expect((await send('device-1')).status).toBe(429);
+      expect((await send('device-2')).status).toBe(200);
     });
 
     it('limits the open signup per client like the invite registration', async () => {

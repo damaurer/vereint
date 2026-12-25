@@ -242,6 +242,48 @@ class PushSubscriptionEntity(
     var version: Long = 0
 )
 
+/** Gerät mit nativer App; Gegenstück zu [PushSubscriptionEntity] für den Versand über Firebase. */
+@Entity
+@Table(name = "device_push_tokens")
+@EntityListeners(AuditingEntityListener::class)
+class DevicePushTokenEntity(
+    @Id
+    @Column(name = "id", nullable = false)
+    var id: UUID = UUID.randomUUID(),
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    var user: UserEntity? = null,
+
+    /** `android` oder `ios`. */
+    @Column(name = "platform", length = 16, nullable = false)
+    var platform: String = "",
+
+    @Column(name = "token", length = 512, nullable = false)
+    var token: String = "",
+
+    @Column(name = "p256dh", length = 255, nullable = false)
+    var p256dh: String = "",
+
+    @Column(name = "auth", length = 255, nullable = false)
+    var auth: String = "",
+
+    @Column(name = "app_version", length = 32)
+    var appVersion: String? = null,
+
+    @CreatedDate
+    @Column(name = "created_at", nullable = false, updatable = false)
+    var createdAt: Instant = Instant.now(),
+
+    @LastModifiedDate
+    @Column(name = "updated_at", nullable = false)
+    var updatedAt: Instant = Instant.now(),
+
+    @Version
+    @Column(name = "version", nullable = false)
+    var version: Long = 0
+)
+
 @Entity
 @Table(name = "moment_sessions")
 @EntityListeners(AuditingEntityListener::class)

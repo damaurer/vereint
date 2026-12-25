@@ -204,12 +204,26 @@ export const apiRateLimit = rateLimit({
   key: sessionOrClientKey,
 });
 
+const PUSH_RELAY_PATH = '/api/v1/push-relay';
+
+/** Weiterleitung von Mitteilungen: Andere Server senden gebündelt von einer IP. */
+export const pushRelayRateLimit = rateLimit({ name: 'push_relay', windowMs: 60_000, max: 3000 });
+
+/** Je Gerät, damit ein Absender niemanden mit Mitteilungen überschüttet. */
+export const pushRelayDeviceRateLimit = rateLimit({
+  name: 'push_relay_device',
+  windowMs: 60_000,
+  max: 60,
+  key: (req) => String((req.body as { fid?: unknown } | undefined)?.fid ?? '').slice(0, 512),
+});
+
 const GUEST_CHAT_PATH = /^\/api\/v1\/events\/[^/]+\/chat\/guest(?:\/|$)/;
 
 /** Ordnet einer Anfrage die passenden Begrenzer zu. */
 export const apiRateLimits: RequestHandler = (req, res, next) => {
   const path = req.originalUrl.split('?')[0];
-  const limiters: RequestHandler[] = [apiRateLimit];
+  const limiters: RequestHandler[] =
+    path === PUSH_RELAY_PATH ? [pushRelayRateLimit, pushRelayDeviceRateLimit] : [apiRateLimit];
   if (PUBLIC_TOKEN_PATHS.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))) {
     limiters.push(publicTokenRateLimit);
   } else if (GUEST_CHAT_PATH.test(path)) {

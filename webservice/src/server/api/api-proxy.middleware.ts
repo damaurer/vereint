@@ -83,6 +83,8 @@ function isPublicOrGuestRequest(req: Request): boolean {
     '/api/v1/member-invites/register',
     // Stammtisch eröffnen ohne Konto: legt Konto und Stammtisch an.
     '/api/v1/signup',
+    // Verschlüsselte Mitteilungen anderer Server (nur mit `PUSH_RELAY_ENABLED` im Fachservice).
+    '/api/v1/push-relay',
     '/api/v1/auth/access/guest',
     '/api/v1/health',
     '/api/v1/info',

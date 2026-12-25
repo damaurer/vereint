@@ -83,6 +83,7 @@ baseservice mit AES-256-GCM, bevor sie gespeichert werden.
 | :--- | :--- | :--- |
 | `baseservice/` | Kotlin 2.3, Spring Boot 4.1, Java 25 | REST-API, Fachlogik, Trennung der Gruppen (Row-Level-Security), PostgreSQL/Liquibase, Verschlüsselung, Dateispeicher (Verzeichnis oder S3), Web Push |
 | `webservice/` | Angular 22, Express 5, TypeScript 6 | Oberfläche, PWA, SSR, BFF mit Session-Cookie und API-Proxy |
+| `mobile/` | Capacitor 9, Kotlin, Swift | Native Apps für Android und iOS, laden die Web-App ([Anleitung](mobile/README.md)) |
 | `keycloak/` | Keycloak 26.8.1 | Realm-Definitionen und Login-Theme, Image für den lokalen Stack |
 | `local/` | Docker Compose, Caddy | Kompletter Stack für den lokalen Start und die E2E-Tests |
 | `e2e/` | Playwright | Tests gegen den kompletten Stack |

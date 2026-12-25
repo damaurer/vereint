@@ -651,6 +651,12 @@ interface PushSubscriptionRepository : JpaRepository<PushSubscriptionEntity, UUI
 }
 
 @Repository
+interface DevicePushTokenRepository : JpaRepository<DevicePushTokenEntity, UUID> {
+    fun findByUserId(userId: UUID): List<DevicePushTokenEntity>
+    fun findByToken(token: String): Optional<DevicePushTokenEntity>
+}
+
+@Repository
 interface MomentSessionRepository : JpaRepository<MomentSessionEntity, UUID> {
     fun findByEventIdAndActiveTrue(eventId: UUID): List<MomentSessionEntity>
     fun findByEventIdAndCreatorIdAndActiveTrue(eventId: UUID, creatorId: UUID): List<MomentSessionEntity>

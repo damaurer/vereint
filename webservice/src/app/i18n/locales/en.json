@@ -374,7 +374,8 @@
       "loggedOutTitle": "Signed out",
       "loggedOutMessage": "You have been signed out successfully.",
       "retryLogin": "Sign in again",
-      "openOwn": "Open your own group"
+      "openOwn": "Open your own group",
+      "otherServer": "Use another server"
     },
     "errors": {
       "invalidState": "The sign-in has expired. Please start again.",
@@ -428,6 +429,19 @@
     },
     "eyebrow": "Error {code}"
   },
+  "serverChoice": {
+    "eyebrow": "Sign in",
+    "title": "Which server?",
+    "intro": "Vereint runs on many servers. Enter the address your group gave you.",
+    "address": "Server address",
+    "invalid": "This is not a valid address. Example: verein.example.org",
+    "submit": "Connect",
+    "remembered": "You last used Vereint on {host}.",
+    "continue": "Continue to {host}",
+    "other": "Another server",
+    "pwaHint": "This installed app belongs to its address. Install Vereint again from the other server to use it full screen and get notifications.",
+    "stay": "Sign in on {host}"
+  },
   "routes": {
     "placeholder": {
       "title": "Feature placeholder",
@@ -453,6 +467,10 @@
     "loggedOut": {
       "title": "Signed out",
       "description": "Signed out successfully."
+    },
+    "serverChoice": {
+      "title": "Choose server",
+      "description": "Connect to another Vereint server."
     },
     "inviteAccept": {
       "title": "Accept invitation",
@@ -2543,7 +2561,11 @@
         "blocked": "Blocked in your browser. Allow notifications in the site settings.",
         "needsInstall": "On iPhone and iPad this only works after adding the app to your home screen.",
         "unsupported": "This browser does not support notifications.",
-        "checking": "Checking …"
+        "checking": "Checking …",
+        "blockedNative": "Turned off for Vereint. Allow notifications in your device settings.",
+        "unsupportedNative": "This version of the app cannot receive notifications on this device.",
+        "serverUnsupported": "This server has not set up notifications.",
+        "serverUnsupportedIos": "On iPhone, this server can only send notifications to the web app. To get them, open it in Safari and add Vereint to your home screen."
       },
       "message": {
         "permissionDenied": "Vereint can't send notifications without your permission.",
@@ -2585,7 +2607,14 @@
       "later": "After installing",
       "note": "Whatever you don't allow now, Vereint won't ask again at startup. The browser only asks again when you use that feature. You can change everything later in your profile or in the browser settings.",
       "skip": "Later",
-      "done": "Done"
+      "done": "Done",
+      "deniedNative": "Not allowed",
+      "noteNative": "Whatever you don't allow now, Vereint won't ask again at startup. You can change everything later in your profile or in your device settings.",
+      "passkey": {
+        "title": "Sign in with your face or finger",
+        "why": "You stay signed in to the app. If you ever need to sign in again, a passkey lets you do it with a glance or a fingerprint.",
+        "button": "Set up"
+      }
     }
   },
   "scan": {
@@ -2596,7 +2625,10 @@
       "label": "Camera view for scanning",
       "starting": "Starting camera …",
       "denied": "The app is not allowed to use the camera. Allow camera access in your browser settings or type the number below.",
-      "unavailable": "No camera is available here. Type the number under the barcode below."
+      "unavailable": "No camera is available here. Type the number under the barcode below.",
+      "deniedNative": "Vereint is not allowed to use the camera. Allow it in your device settings or type the number below.",
+      "cancelled": "Scanning cancelled.",
+      "again": "Scan again"
     },
     "manual": {
       "label": "Or type the number under the barcode",
@@ -2840,7 +2872,8 @@
     "export": {
       "title": "Data export",
       "hint": "All data of this group as a JSON file.",
-      "button": "Export data"
+      "button": "Export data",
+      "native": "Download the export in your browser: sign in there with the same account and open this page."
     },
     "kind": {
       "label": "Kind of group",
@@ -2883,7 +2916,8 @@
       "decline": "Do not accept and sign out",
       "deleteHint": "If you do not want to accept, sign out. We delete your account on request: just send an email to {email} (terms § 10 (3)).",
       "failed": "Your consent could not be saved. Please try again."
-    }
+    },
+    "privacy": "Privacy"
   },
   "rounds": {
     "title": "Buy a round",
