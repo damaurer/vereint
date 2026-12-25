@@ -14,7 +14,8 @@ Die Benutzerverwaltung in **Vereint** verbindet das externe Identitätsmanagemen
    - In Produktion gibt es keine offene Registrierung und kein „Passwort vergessen“ auf der Keycloak-Seite.
 2. **Profilpflege**:
    - Mitglieder ändern Anzeigenamen (`displayName`) und E-Mail-Adresse selbst (`PUT /api/v1/users/me`); das Profilbild läuft über die Bilder-API.
-   - **Zwei-Faktor-Anmeldung (freiwillig)**: „Zwei-Faktor-Anmeldung einrichten“ im Profil öffnet die Keycloak-Kontoverwaltung (`/kc/realms/vereint/account/account-security/signing-in`). Wer dort eine Authenticator-App hinterlegt, wird beim Login nach dem Code gefragt. Pflicht ist sie für niemanden.
+   - **Zwei-Faktor-Anmeldung (freiwillig)**: „Zwei-Faktor und Passkeys verwalten“ im Profil öffnet die Keycloak-Kontoverwaltung (`/kc/realms/vereint/account/account-security/signing-in`). Wer dort eine Authenticator-App hinterlegt, wird beim Login nach dem Code gefragt. Pflicht ist sie für niemanden.
+   - **Passkey (freiwillig)**: „Passkey einrichten“ im Profil ruft `GET /api/auth/passkey-setup` auf. Der BFF startet den OIDC-Login mit `kc_action=webauthn-register-passwordless` und `returnTo=/profile`; Keycloak registriert einen auffindbaren WebAuthn-Schlüssel mit Nutzerprüfung. Danach meldet die Anmeldeseite ohne Passwort an (Passkeys in der Webauthn Passwordless Policy eingeschaltet). Ansehen und Entfernen in der Kontoverwaltung.
 3. **Rollen & Vorstandsfunktion**:
    - Rollen gelten je Gruppe (`stammtisch_roles`); neben den Systemrollen `member`, `board`, `admin` und `tabletRecorder` kann jede Gruppe eigene Rollen anlegen. Keycloak-Realmrollen zählen nicht, außer `admin` für die Plattform-Administration. Siehe [Gruppen](stammtische.md#rollen-je-gruppe).
    - Wer `roles.manage` hat, weist im Bearbeiten-Formular eines Mitglieds alle Rollen der Gruppe zu, auch eigene Rollen.

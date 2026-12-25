@@ -16,3 +16,6 @@ e7534961d297698a24cc31a831bba6e0f8355268:webservice/src/app/auth/register.compon
 25bd2d8f6cb3570a6fed316980fee7b9c7a10407:baseservice/src/test/kotlin/de/maurer/baseservice/VapidPushSenderTest.kt:private-key:135
 # Test-Idempotency-Key (Korrektur einer Speisen-Buchung), im Folgecommit umbenannt
 360c7d3215edc828ffde5cc098c4b95de5aa2227:baseservice/src/test/kotlin/de/maurer/baseservice/LedgerServiceTest.kt:generic-api-key:335
+# PEM-Rahmen um einen im Test frisch erzeugten Schluessel (Branch der nativen Apps;
+# Gitleaks prueft bei PRs alle Branches der vollen Historie)
+b94c63e98edecf89e8150aa8fb791be99e29416f:baseservice/src/test/kotlin/de/maurer/baseservice/FcmPushSenderTest.kt:private-key:85

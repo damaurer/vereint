@@ -243,8 +243,10 @@
     "recordingActive": "Tally recording active",
     "security": {
       "title": "Security",
-      "hint": "Protect your account with an authenticator app (e.g. Google Authenticator). Login then asks for your password and a 6-digit code. Optional, but recommended for board members and admins.",
-      "setupTwoFactor": "Set up two-factor sign-in"
+      "passkeyHint": "Sign in with your fingerprint, face or device PIN instead of a password. Set it up once per device; your password keeps working.",
+      "setupPasskey": "Set up a passkey",
+      "hint": "Extra protection with an authenticator app: after your password, login asks for a 6-digit code. Recommended for board members and admins. This is also where you view and remove your passkeys.",
+      "setupTwoFactor": "Manage two-factor and passkeys"
     },
     "since": "since {date}",
     "deletion": {

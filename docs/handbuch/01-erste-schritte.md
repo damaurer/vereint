@@ -44,6 +44,7 @@ Du bist sofort Mitglied und landest auf der Startseite der neuen Gruppe. Dein Ko
 
 Weitere Möglichkeiten auf dieser Seite:
 
+- **Mit Fingerabdruck oder Gesicht (Passkey)**: Hast du auf dem Gerät einen Passkey eingerichtet (siehe [Profil](#profil-darstellung-und-sprache)), schlägt das Handy ihn schon beim Antippen von **Benutzername oder E-Mail** vor. Alternativ tippst du auf **Mit Passkey anmelden** und bestätigst mit Fingerabdruck, Gesicht oder der PIN des Geräts. Ein Passwort brauchst du dann nicht.
 - Ein Häkchen „Angemeldet bleiben“ brauchst du nicht: Vereint hält dich auf jedem Gerät angemeldet, solange du die App mindestens einmal in 30 Tagen öffnest.
 - Einen Link „Passwort vergessen?“ gibt es nicht, weil Vereint keine E-Mails verschickt. Hast du dein Passwort vergessen, melde dich beim Admin deiner Gruppe. Ein neues, vorläufiges Passwort setzt, wer Zugang zur Keycloak-Verwaltung hat (meist der Betreiber von Vereint); du änderst es beim nächsten Anmelden.
 - Oben kannst du die Sprache der Anmeldeseite wählen.
@@ -155,7 +156,8 @@ Unter **Mehr → Profil** siehst du deine Kontodaten und deine Rollen.
 - **Anzeigename**: So sehen dich die anderen, etwa im Chat, in Teilnehmerlisten und am Thekenterminal. Ändern und **Speichern** tippen.
 - **Darstellung**: **System** folgt der Einstellung deines Geräts, **Hell** und **Dunkel** legen das Aussehen fest.
 - **Sprache**: **Deutsch** oder **English**. Die Wahl gilt sofort für die ganze App und auch für die Anmeldeseite. Hast du nichts gewählt, nimmt Vereint die Sprache deines Browsers.
-- **Sicherheit**: **Zwei-Faktor-Anmeldung einrichten** öffnet die Kontoverwaltung. Dort hinterlegst du eine Authenticator-App (z. B. Google Authenticator); danach fragt die Anmeldung nach Passwort und einem 6-stelligen Code. Das ist freiwillig, für Vorstand und Administration aber empfohlen.
+- **Sicherheit**: **Passkey einrichten** speichert auf diesem Gerät einen Passkey. Das Gerät fragt nach Fingerabdruck, Gesicht oder seiner PIN, danach nach einem Namen für den Passkey. Nimm je Gerät einen eigenen Namen, etwa „iPhone“ oder „Laptop“. Danach bist du wieder im Profil. Ab dann meldest du dich auf diesem Gerät ohne Passwort an. Richte ihn auf jedem Gerät ein, das du nutzt (Passkeys in iCloud oder im Google-Konto gelten auch auf deinen anderen Geräten). Dein Passwort bleibt gültig. Je nachdem, wie lange deine letzte Anmeldung her ist, fragt Vereint vorher noch einmal nach dem Passwort.
+  **Zwei-Faktor und Passkeys verwalten** öffnet die Kontoverwaltung. Dort hinterlegst du eine Authenticator-App (z. B. Google Authenticator); danach fragt die Anmeldung nach Passwort und einem 6-stelligen Code. Das ist freiwillig, für Vorstand und Administration aber empfohlen. Unter **Passkey** siehst du dort deine Passkeys und entfernst einen, etwa wenn ein Handy verloren ist.
 - **Konto löschen**: Ganz unten im Profil (Bild unten). Vereint zeigt vorher, in welchen Gruppen deine Mitgliedschaft endet, ob du noch Guthaben hast und ob eine Gruppe archiviert wird, weil sonst niemand mehr drin ist. Bist du in einer Gruppe die letzte Person mit Verwaltungsrechten, gib diese Rechte erst an ein anderes Mitglied weiter. Zum Bestätigen tippst du **LÖSCHEN** ein. Gelöscht werden deine Nachrichten mit Fotos und Videos, Direktchats, Moments, Freundschaften, Mitteilungen, Statistikdaten und dein Login. Buchungen und das Protokoll der Gruppe bleiben für die Kasse erhalten und zeigen nur noch „Gelöschtes Konto“. Das Löschen lässt sich nicht rückgängig machen.
 
 <br clear="right">
