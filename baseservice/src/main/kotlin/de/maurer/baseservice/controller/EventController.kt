@@ -8,6 +8,7 @@ import de.maurer.baseservice.security.AuthContext
 import de.maurer.baseservice.service.EventDeletionService
 import de.maurer.baseservice.service.EventSeriesService
 import de.maurer.baseservice.service.EventService
+import de.maurer.baseservice.service.SeriesRsvpService
 import de.maurer.baseservice.support.Identifiers
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -23,6 +24,7 @@ class EventController(
     private val eventService: EventService,
     private val eventSeriesService: EventSeriesService,
     private val eventDeletionService: EventDeletionService,
+    private val seriesRsvpService: SeriesRsvpService,
     private val authContext: AuthContext
 ) {
 
@@ -147,6 +149,9 @@ class EventController(
         @Valid @RequestBody request: RsvpRequest
     ): ResponseEntity<EventDto> {
         val principal = authContext.getRequiredPrincipal()
+        if (request.scope == EventSeriesService.SCOPE_FOLLOWING) {
+            return ResponseEntity.ok(seriesRsvpService.respondFollowing(eventId(id), request, principal))
+        }
         return ResponseEntity.ok(eventService.respond(eventId(id), request, principal))
     }
 

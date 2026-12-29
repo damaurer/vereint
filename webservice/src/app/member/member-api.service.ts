@@ -93,9 +93,13 @@ export class MemberApiService {
     return this.api.post<RecurrencePreview>('/events/recurrence-preview', { startsAt, recurrence, limit });
   }
 
-  /** Eigene Antwort auf eine Einladung (`PUT /api/v1/events/{id}/rsvp`). */
-  respondToEvent(eventId: string, status: RsvpAnswer): Observable<EventDetail> {
-    return this.api.put<EventDetail>(`/events/${encodeURIComponent(eventId)}/rsvp`, { status });
+  /**
+   * Eigene Antwort auf eine Einladung (`PUT /api/v1/events/{id}/rsvp`); bei
+   * Serien mit `following` für diesen und alle folgenden Termine.
+   */
+  respondToEvent(eventId: string, status: RsvpAnswer, scope: RsvpScope = 'this'): Observable<EventDetail> {
+    const body = scope === 'following' ? { status, scope } : { status };
+    return this.api.put<EventDetail>(`/events/${encodeURIComponent(eventId)}/rsvp`, body);
   }
 
   /** Mitgliederverzeichnis zur Auswahl per Name (`GET /api/v1/users/directory`). */
@@ -293,6 +297,9 @@ function eventQuery(eventId?: string | null): string {
 
 /** Antwort, die ein Eingeladener selbst geben kann. */
 export type RsvpAnswer = Exclude<RsvpStatus, 'invited'>;
+
+/** Antwort nur für diesen Termin oder für diesen und alle folgenden einer Serie. */
+export type RsvpScope = 'this' | 'following';
 
 /** Übersetzungsschlüssel des RSVP-Status (Chips, Teilnehmerliste). */
 export function rsvpLabelKey(status: RsvpStatus): string {

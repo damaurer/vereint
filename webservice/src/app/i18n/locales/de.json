@@ -16,7 +16,8 @@
     "failed": "Speichern fehlgeschlagen",
     "deleteFailed": "Löschen fehlgeschlagen",
     "actionFailed": "Aktion fehlgeschlagen",
-    "rsvpSaved": "Antwort gespeichert"
+    "rsvpSaved": "Antwort gespeichert",
+    "rsvpSavedSeries": "Antwort für alle folgenden Termine gespeichert"
   },
   "errors": {
     "api": {
@@ -118,6 +119,16 @@
       "until": "bis {date}",
       "openRoute": "Route öffnen",
       "rsvpHeading": "Deine Antwort",
+      "rsvpScope": {
+        "label": "Antwort gilt für",
+        "this": "Nur diesen Termin",
+        "following": "Diesen und alle folgenden"
+      },
+      "rsvpStanding": {
+        "accepted": "Für die Serie hast du zugesagt. Neue Termine übernehmen das, einzelne Termine kannst du weiter ändern.",
+        "maybe": "Für die Serie hast du mit Vielleicht geantwortet. Neue Termine übernehmen das, einzelne Termine kannst du weiter ändern.",
+        "declined": "Für die Serie hast du abgesagt. Neue Termine übernehmen das, einzelne Termine kannst du weiter ändern."
+      },
       "attendance": {
         "one": "Anwesenheit ({count} Personen)",
         "other": "Anwesenheit ({count} Personen)"
@@ -780,6 +791,10 @@
       "otherDeclinedFor": "{name} hat für {date} abgesagt",
       "ownAcceptedFor": "Du hast für {date} zugesagt",
       "ownDeclinedFor": "Du hast für {date} abgesagt",
+      "otherAcceptedFollowing": "{name} hat ab {date} für alle Termine zugesagt",
+      "otherDeclinedFollowing": "{name} hat ab {date} für alle Termine abgesagt",
+      "ownAcceptedFollowing": "Du hast ab {date} für alle Termine zugesagt",
+      "ownDeclinedFollowing": "Du hast ab {date} für alle Termine abgesagt",
       "badgeAccepted": "Zugesagt",
       "badgeDeclined": "Abgesagt",
       "previewAccepted": "{name} hat zugesagt",

@@ -16,7 +16,8 @@
     "failed": "Saving failed",
     "deleteFailed": "Deleting failed",
     "actionFailed": "Action failed",
-    "rsvpSaved": "Response saved"
+    "rsvpSaved": "Response saved",
+    "rsvpSavedSeries": "Response saved for all following dates"
   },
   "errors": {
     "api": {
@@ -118,6 +119,16 @@
       "until": "until {date}",
       "openRoute": "Open route",
       "rsvpHeading": "Your response",
+      "rsvpScope": {
+        "label": "Response applies to",
+        "this": "This date only",
+        "following": "This and all following"
+      },
+      "rsvpStanding": {
+        "accepted": "You accepted for the series. New dates take this over; you can still change single dates.",
+        "maybe": "You answered maybe for the series. New dates take this over; you can still change single dates.",
+        "declined": "You declined for the series. New dates take this over; you can still change single dates."
+      },
       "attendance": {
         "one": "Attendance ({count} person)",
         "other": "Attendance ({count} people)"
@@ -792,6 +803,10 @@
       "otherDeclinedFor": "{name} can't make it on {date}",
       "ownAcceptedFor": "You're coming on {date}",
       "ownDeclinedFor": "You can't make it on {date}",
+      "otherAcceptedFollowing": "{name} is coming to every date from {date}",
+      "otherDeclinedFollowing": "{name} can't make any date from {date}",
+      "ownAcceptedFollowing": "You're coming to every date from {date}",
+      "ownDeclinedFollowing": "You can't make any date from {date}",
       "badgeAccepted": "Coming",
       "badgeDeclined": "Not coming",
       "previewAccepted": "{name} is coming",

@@ -6,7 +6,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin, of, catchError, type Subscription } from 'rxjs';
 import { describeApiError } from '../api/api-client.service';
 import { AsyncState } from './async-state';
-import { MemberApiService, rsvpLabelKey, rsvpTone, type RsvpAnswer } from './member-api.service';
+import { MemberApiService, rsvpLabelKey, rsvpTone, type RsvpAnswer, type RsvpScope } from './member-api.service';
 import { eventStatusLabel, formatDateTime, formatEventWhen, formatTime } from './member-format';
 import type {
   EventSeries,
@@ -162,6 +162,24 @@ const READ_ONLY_CHAT_STATUS: readonly EventStatus[] = ['cancelled', 'archived'];
           @if (view.event.myRsvp) {
             <section class="detail-card" aria-labelledby="rsvp-title">
               <h2 id="rsvp-title" class="detail-card-title">{{ 'member.eventDetail.rsvpHeading' | t }}</h2>
+              @if (view.event.series) {
+                <div class="rsvp-scope" role="radiogroup" [attr.aria-label]="'member.eventDetail.rsvpScope.label' | t">
+                  @for (scope of rsvpScopes; track scope) {
+                    <label class="rsvp-scope-option" [class.is-selected]="rsvpScope() === scope">
+                      <input
+                        type="radio"
+                        class="visually-hidden"
+                        name="rsvp-scope"
+                        [value]="scope"
+                        [checked]="rsvpScope() === scope"
+                        [attr.data-scope]="scope"
+                        (change)="rsvpScope.set(scope)"
+                      />
+                      {{ 'member.eventDetail.rsvpScope.' + scope | t }}
+                    </label>
+                  }
+                </div>
+              }
               <div class="rsvp-row" role="group" [attr.aria-label]="'member.eventDetail.rsvpHeading' | t">
                 @for (option of rsvpOptions; track option.value) {
                   <button
@@ -178,6 +196,9 @@ const READ_ONLY_CHAT_STATUS: readonly EventStatus[] = ['cancelled', 'archived'];
                 }
               </div>
               <p class="rsvp-state" role="status">{{ myRsvpText(view.event.myRsvp) }}</p>
+              @if (view.event.series?.myStandingRsvp; as standing) {
+                <p class="rsvp-state" data-testid="rsvp-standing">{{ 'member.eventDetail.rsvpStanding.' + standing | t }}</p>
+              }
               @if (rsvpError(); as error) {
                 <p class="member-hint rsvp-error" role="alert">{{ error }}</p>
               }
@@ -397,6 +418,36 @@ const READ_ONLY_CHAT_STATUS: readonly EventStatus[] = ['cancelled', 'archived'];
       .rsvp-error {
         color: var(--color-danger);
       }
+      .rsvp-scope {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.25rem;
+        padding: 0.25rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        background-color: var(--color-surface-raised);
+      }
+      .rsvp-scope-option {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.5rem;
+        padding: 0.3rem 0.5rem;
+        border-radius: var(--radius-sm);
+        color: var(--color-text-muted);
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-align: center;
+        cursor: pointer;
+      }
+      .rsvp-scope-option.is-selected {
+        background-color: var(--color-surface);
+        color: var(--color-text);
+        box-shadow: var(--vereint-shadow);
+      }
+      .rsvp-scope-option:focus-within {
+        outline: 2px solid var(--color-brand);
+      }
       .rsvp-row {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -515,6 +566,9 @@ export class EventDetailComponent implements OnInit, OnDestroy {
   protected readonly load = new AsyncState<EventDetailView>();
   protected readonly rsvpBusy = signal(false);
   protected readonly rsvpError = signal<string | null>(null);
+  /** Bei Serien: Antwort nur für diesen Termin oder auch für alle folgenden. */
+  protected readonly rsvpScope = signal<RsvpScope>('this');
+  protected readonly rsvpScopes: readonly RsvpScope[] = ['this', 'following'];
   protected readonly formatDateTime = formatDateTime;
   protected readonly eventStatusLabel = eventStatusLabel;
   protected readonly rsvpLabelKey = rsvpLabelKey;
@@ -617,11 +671,12 @@ export class EventDetailComponent implements OnInit, OnDestroy {
     if (!view || this.rsvpBusy()) return;
     this.rsvpBusy.set(true);
     this.rsvpError.set(null);
-    this.api.respondToEvent(view.event.id, answer).subscribe({
+    const scope = view.event.series ? this.rsvpScope() : 'this';
+    this.api.respondToEvent(view.event.id, answer, scope).subscribe({
       next: (event) => {
         this.rsvpBusy.set(false);
         this.load.data.update((curr) => (curr ? { ...curr, event } : curr));
-        this.toast.saved('toast.rsvpSaved');
+        this.toast.saved(scope === 'following' ? 'toast.rsvpSavedSeries' : 'toast.rsvpSaved');
         this.api.listParticipants(view.event.id).subscribe({
           next: (participants) =>
             this.load.data.update((curr) => (curr ? { ...curr, participants } : curr)),

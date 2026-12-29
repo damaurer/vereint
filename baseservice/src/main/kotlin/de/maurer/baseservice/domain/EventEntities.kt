@@ -121,6 +121,14 @@ class EventParticipantEntity(
     @Column(name = "reminder_sent_at")
     var reminderSentAt: Instant? = null,
 
+    /**
+     * Die Antwort kam aus einer Antwort für die ganze Serie („dieser und alle
+     * folgenden Termine“), nicht für genau diesen Termin. Solche Antworten
+     * zählen beim Umplanen der Serie nicht als Änderung am Termin.
+     */
+    @Column(name = "rsvp_from_series", nullable = false)
+    var rsvpFromSeries: Boolean = false,
+
     @CreatedDate
     @Column(name = "joined_at", nullable = false, updatable = false)
     var joinedAt: Instant = Instant.now()
@@ -323,4 +331,38 @@ class EventSeriesInviteeEntity(
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     var createdAt: Instant = Instant.now()
+) : StammtischScoped()
+
+/**
+ * Antwort einer Person für eine Serie ab einem Termin: Jeder neu angelegte
+ * Termin der Serie übernimmt sie, solange die Person eingeladen ist. Einzelne
+ * Termine lassen sich danach weiter einzeln beantworten.
+ */
+@Entity
+@Table(
+    name = "event_series_rsvps",
+    uniqueConstraints = [UniqueConstraint(name = "uk_event_series_rsvps_series_user", columnNames = ["series_id", "user_id"])]
+)
+@EntityListeners(AuditingEntityListener::class)
+class EventSeriesRsvpEntity(
+    @Id
+    @Column(name = "id", nullable = false)
+    var id: UUID = UUID.randomUUID(),
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "series_id", nullable = false)
+    var series: EventSeriesEntity? = null,
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    var user: UserEntity? = null,
+
+    /** `accepted`, `maybe` oder `declined`. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "rsvp", length = 16, nullable = false)
+    var rsvp: RsvpStatus = RsvpStatus.accepted,
+
+    @LastModifiedDate
+    @Column(name = "updated_at", nullable = false)
+    var updatedAt: Instant = Instant.now()
 ) : StammtischScoped()

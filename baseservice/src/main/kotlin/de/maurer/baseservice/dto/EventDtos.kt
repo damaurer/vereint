@@ -149,7 +149,9 @@ data class EventSeriesDto(
     val detached: Boolean,
     val inviteAllMembers: Boolean,
     /** Nächste Termine der Serie (bereits angelegt). */
-    val upcoming: List<EventOccurrenceDto> = emptyList()
+    val upcoming: List<EventOccurrenceDto> = emptyList(),
+    /** Eigene Antwort für die ganze Serie (übernehmen neue Termine), sonst `null`. */
+    val myStandingRsvp: String? = null
 )
 
 data class EventOccurrenceDto(
@@ -243,7 +245,13 @@ data class RsvpCountsDto(
 data class RsvpRequest(
     @field:NotBlank(message = "status {validation.notBlank}")
     @field:Pattern(regexp = "^(accepted|maybe|declined)$", message = "status {validation.rsvp.allowed}")
-    val status: String? = null
+    val status: String? = null,
+    /**
+     * Bei Serien: `this` (Standard) nur für diesen Termin, `following` für
+     * diesen und alle folgenden Termine, auch künftig angelegte.
+     */
+    @field:Pattern(regexp = "^(this|following)$", message = "scope {validation.rsvp.scope}")
+    val scope: String? = null
 )
 
 /** Mehrere Mitglieder auf einmal einladen. */

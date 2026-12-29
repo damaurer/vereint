@@ -571,7 +571,7 @@ export class ChatComponent implements OnInit, OnDestroy {
     const last = row.lastMessage;
     if (!last) return '';
     if (last.kind) {
-      return translate(last.kind === 'rsvp_accepted' ? 'chat.rsvp.previewAccepted' : 'chat.rsvp.previewDeclined', { name: last.senderName });
+      return translate(last.kind.endsWith('accepted') ? 'chat.rsvp.previewAccepted' : 'chat.rsvp.previewDeclined', { name: last.senderName });
     }
     // Nur Foto/Video ohne Text: „📷 Foto“ bzw. „🎥 Video“ wie bei bekannten Messengern.
     const text = last.poll ? translate('chat.list.poll', { question: last.message }) : last.message || (last.mediaKind ? translate(last.mediaKind === 'video' ? 'chat.list.video' : 'chat.list.photo') : '');

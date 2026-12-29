@@ -90,6 +90,7 @@ class EventSeriesService(
     private val eventFoodRepository: EventFoodRepository,
     private val stammtischJobs: StammtischJobs,
     private val ownerParticipation: EventOwnerParticipation,
+    private val seriesRsvps: SeriesRsvpService,
     transactionManager: PlatformTransactionManager
 ) {
 
@@ -428,6 +429,7 @@ class EventSeriesService(
         seriesInviteeRepository.findBySeriesId(series.id).forEach {
             seriesInviteeRepository.save(EventSeriesInviteeEntity(series = savedNext, user = it.user))
         }
+        seriesRsvps.copyStanding(series, savedNext)
         endSeries(series, date)
         seriesRepository.save(series)
         eventRepository.findBySeriesIdOrderBySeriesDateAsc(series.id)
@@ -521,7 +523,9 @@ class EventSeriesService(
     /** Ist an dem Termin schon etwas passiert, das nicht verloren gehen darf? */
     private fun isTouched(event: EventEntity): Boolean =
         // Die automatische Zusage des Owners zählt nicht als Antwort.
-        eventParticipantRepository.findByEventId(event.id).any { it.rsvp != RsvpStatus.invited && it.user?.id != event.owner?.id } ||
+        // Ebenso wenig Antworten für die ganze Serie.
+        eventParticipantRepository.findByEventId(event.id)
+            .any { it.rsvp != RsvpStatus.invited && it.user?.id != event.owner?.id && !it.rsvpFromSeries } ||
             eventGuestRepository.findByEventId(event.id).isNotEmpty() ||
             conversationRepository.findByEventId(event.id).any { chatMessageRepository.countByConversationId(it.id) > 0 } ||
             ledgerEntryRepository.findByEventId(event.id).isNotEmpty() ||
@@ -588,6 +592,8 @@ class EventSeriesService(
                     EventParticipantEntity(event = event, user = it, role = EventService.PARTICIPANT_ROLE_DEFAULT)
                 )
             }
+        // Wer für die Serie schon geantwortet hat, ist auch hier gleich beantwortet.
+        seriesRsvps.applyStanding(event)
     }
 
     private fun requireEvent(id: UUID): EventEntity =

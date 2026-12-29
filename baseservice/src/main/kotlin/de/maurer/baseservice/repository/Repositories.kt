@@ -127,7 +127,17 @@ interface EventRepository : JpaRepository<EventEntity, UUID> {
 }
 
 @Repository
-interface EventSeriesRepository : JpaRepository<EventSeriesEntity, UUID>
+interface EventSeriesRepository : JpaRepository<EventSeriesEntity, UUID> {
+    /** Eine Serie samt aller aus ihr abgeteilten Serien. */
+    @Query("select s from EventSeriesEntity s where s.id = :rootId or s.chatRootId = :rootId")
+    fun findByChatRoot(@Param("rootId") rootId: UUID): List<EventSeriesEntity>
+}
+
+@Repository
+interface EventSeriesRsvpRepository : JpaRepository<EventSeriesRsvpEntity, UUID> {
+    fun findBySeriesId(seriesId: UUID): List<EventSeriesRsvpEntity>
+    fun findBySeriesIdAndUserId(seriesId: UUID, userId: UUID): Optional<EventSeriesRsvpEntity>
+}
 
 @Repository
 interface EventSeriesInviteeRepository : JpaRepository<EventSeriesInviteeEntity, UUID> {

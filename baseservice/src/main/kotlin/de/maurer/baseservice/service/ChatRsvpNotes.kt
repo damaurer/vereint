@@ -50,6 +50,26 @@ class ChatRsvpNotes(
         chatNotifier.changed(conversation)
     }
 
+    /**
+     * Nach einer Antwort für diesen und alle folgenden Termine einer Serie:
+     * ein einziger Hinweis statt einer Zeile je Termin.
+     */
+    fun seriesRsvpChanged(event: EventEntity, user: UserEntity, status: RsvpStatus) {
+        if (event.status == EventStatus.draft) return
+        val conversation = chatService.requireEventConversation(event)
+        val kind = when (status) {
+            RsvpStatus.accepted -> KIND_SERIES_ACCEPTED
+            RsvpStatus.declined -> KIND_SERIES_DECLINED
+            else -> null
+        }
+        if (kind != null) {
+            chatMessageRepository.save(
+                ChatMessageEntity(conversation = conversation, sender = user, message = "", kind = kind, rsvpEvent = event)
+            )
+        }
+        chatNotifier.changed(conversation)
+    }
+
     /** Antwort je Nachricht (`accepted`/`declined`) für die Anzeige unter der Nachricht. */
     fun badges(conversation: ConversationEntity, messages: List<ChatMessageEntity>, now: Instant = Instant.now()): Map<UUID, String> {
         if (conversation.type != ChatService.CONVERSATION_TYPE_EVENT) return emptyMap()
@@ -84,6 +104,8 @@ class ChatRsvpNotes(
     companion object {
         const val KIND_ACCEPTED = "rsvp_accepted"
         const val KIND_DECLINED = "rsvp_declined"
+        const val KIND_SERIES_ACCEPTED = "rsvp_series_accepted"
+        const val KIND_SERIES_DECLINED = "rsvp_series_declined"
 
         /** Ohne Ende gilt ein Termin bis sechs Stunden nach Beginn (wie in der Eventliste). */
         private val OPEN_END: Duration = Duration.ofHours(6)

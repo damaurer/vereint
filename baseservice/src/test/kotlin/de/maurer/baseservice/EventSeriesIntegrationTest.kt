@@ -44,7 +44,8 @@ class EventSeriesIntegrationTest @Autowired constructor(
     private val eventRepository: EventRepository,
     private val eventParticipantRepository: EventParticipantRepository,
     private val chatService: de.maurer.baseservice.service.ChatService,
-    private val conversationService: de.maurer.baseservice.service.ConversationService
+    private val conversationService: de.maurer.baseservice.service.ConversationService,
+    private val seriesRsvpService: de.maurer.baseservice.service.SeriesRsvpService
 ) {
     private val zone = ZoneId.of("Europe/Berlin")
 
@@ -240,6 +241,74 @@ class EventSeriesIntegrationTest @Autowired constructor(
         val maybe = conversationService.listMessages(chatId, ben)
         assertEquals(2, maybe.count { it.kind != null })
         assertNull(maybe.single { it.message == "Ich bringe Kuchen" }.senderRsvp)
+    }
+
+    @Test
+    fun `answer for this and all following dates, also new ones, single dates stay changeable`() {
+        val (annaP, anna) = person("Anna")
+        val (benP, ben) = person("Ben")
+        val start = nextWeekday(DayOfWeek.THURSDAY)
+        val first = create(start, RecurrenceRequest(frequency = "WEEKLY", count = 5), listOf(anna, ben))
+        val seriesId = first.series!!.id
+        val events = occurrences(seriesId)
+        fun answer(event: UUID, user: UserEntity) = eventParticipantRepository.findByEventIdAndUserId(event, user.id).orElseThrow()
+
+        val dto = seriesRsvpService.respondFollowing(events[1].id, RsvpRequest(status = "accepted", scope = "following"), annaP)
+        assertEquals("accepted", dto.myRsvp)
+        assertEquals("accepted", dto.series!!.myStandingRsvp)
+        assertEquals(de.maurer.baseservice.domain.RsvpStatus.invited, answer(events[0].id, anna).rsvp, "frühere Termine bleiben offen")
+        events.drop(1).forEach { assertEquals(de.maurer.baseservice.domain.RsvpStatus.accepted, answer(it.id, anna).rsvp) }
+        assertFalse(answer(events[1].id, anna).rsvpFromSeries, "der gewählte Termin ist direkt beantwortet")
+        assertTrue(answer(events[2].id, anna).rsvpFromSeries)
+        events.forEach { assertEquals(de.maurer.baseservice.domain.RsvpStatus.invited, answer(it.id, ben).rsvp, "Ben bleibt unberührt") }
+        assertNull(eventService.getEvent(events[1].id, benP).series!!.myStandingRsvp)
+
+        val chatId = UUID.fromString(chatService.getConversation(events[1].id, annaP).id)
+        assertEquals(listOf("rsvp_series_accepted"), conversationService.listMessages(chatId, benP).mapNotNull { it.kind }, "ein Hinweis für alle Termine")
+
+        // Einzelne Termine bleiben änderbar.
+        eventService.respond(events[3].id, RsvpRequest(status = "declined"), annaP)
+        assertEquals(de.maurer.baseservice.domain.RsvpStatus.declined, answer(events[3].id, anna).rsvp)
+        assertEquals(de.maurer.baseservice.domain.RsvpStatus.accepted, answer(events[4].id, anna).rsvp)
+
+        // Neue Termine übernehmen die Antwort, die einzelne Absage bleibt.
+        eventSeriesService.update(
+            events[0].id,
+            UpdateEventRequest(scope = "all", recurrence = RecurrenceRequest(frequency = "WEEKLY", count = 7)),
+            board
+        )
+        val after = occurrences(seriesId)
+        assertEquals(7, after.size)
+        after.drop(5).forEach {
+            val row = answer(it.id, anna)
+            assertEquals(de.maurer.baseservice.domain.RsvpStatus.accepted, row.rsvp, "neuer Termin gleich zugesagt")
+            assertNotNull(row.invitationSentAt, "keine Einladung mehr nötig")
+            assertEquals(de.maurer.baseservice.domain.RsvpStatus.invited, answer(it.id, ben).rsvp)
+        }
+        assertEquals(de.maurer.baseservice.domain.RsvpStatus.declined, answer(events[3].id, anna).rsvp)
+
+        // Weniger Termine: nur per Serie beantwortete verschwinden still statt abgesagt zu werden.
+        eventSeriesService.update(
+            events[0].id,
+            UpdateEventRequest(scope = "all", recurrence = RecurrenceRequest(frequency = "WEEKLY", count = 3)),
+            board
+        )
+        assertFalse(eventRepository.existsById(after[5].id), "nur über die Serie beantwortet: gelöscht")
+        assertEquals(EventStatus.cancelled, eventRepository.findById(events[3].id).orElseThrow().status, "einzelne Absage: abgesagt")
+
+        // Absage für alle folgenden ersetzt die Zusagen.
+        seriesRsvpService.respondFollowing(events[0].id, RsvpRequest(status = "declined", scope = "following"), annaP)
+        occurrences(seriesId).filter { it.status != EventStatus.cancelled }
+            .forEach { assertEquals(de.maurer.baseservice.domain.RsvpStatus.declined, answer(it.id, anna).rsvp) }
+
+        // Ohne Serie gibt es kein „alle folgenden“.
+        val single = eventService.createEvent(
+            CreateEventRequest(title = "Einmalig", startsAt = at(start, "19:00"), status = "published", inviteUserIds = listOf(anna.id.toString())),
+            board
+        )
+        assertThrows(InvalidRequestException::class.java) {
+            seriesRsvpService.respondFollowing(UUID.fromString(single.id), RsvpRequest(status = "accepted", scope = "following"), annaP)
+        }
     }
 
     @Test

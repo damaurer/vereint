@@ -218,9 +218,32 @@ describe('EventDetailComponent', () => {
     expect(buttons.every((b) => !b.disabled)).toBe(true);
     buttons.find((b) => b.textContent?.includes('Zusagen'))!.click();
     fixture.detectChanges();
-    expect(api.respondToEvent).toHaveBeenCalledWith('e-1', 'accepted');
+    expect(api.respondToEvent).toHaveBeenCalledWith('e-1', 'accepted', 'this');
     expect(api.listParticipants).toHaveBeenCalledTimes(2);
+    expect(root.querySelector('.rsvp-scope')).toBeNull();
     expect((root.querySelector('.rsvp-button.is-active') as HTMLElement).textContent).toContain('Zusagen');
+  });
+
+  it('lets a series member answer for this and all following dates', async () => {
+    const series = {
+      id: 's-1', rrule: 'FREQ=WEEKLY', frequency: 'WEEKLY', interval: 1, weekdays: [], positions: [], monthDays: [], months: [],
+      count: null, until: null, extraDates: [], excludedDates: [], inviteLeadDays: null, startsOn: '2026-01-01',
+      timeZone: 'Europe/Berlin', occurrenceDate: '2026-01-08', detached: false, inviteAllMembers: false, upcoming: [],
+    };
+    api.getEvent.mockReturnValue(of({ ...event, myRsvp: 'invited', series }));
+    api.respondToEvent.mockImplementation((_id: string, status: string) =>
+      of({ ...event, myRsvp: status, series: { ...series, myStandingRsvp: status } }),
+    );
+    const fixture = await create();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.rsvp-scope')).not.toBeNull();
+    const following = root.querySelector<HTMLInputElement>('input[data-scope="following"]')!;
+    following.click();
+    fixture.detectChanges();
+    Array.from(root.querySelectorAll<HTMLButtonElement>('.rsvp-button')).find((b) => b.textContent?.includes('Zusagen'))!.click();
+    fixture.detectChanges();
+    expect(api.respondToEvent).toHaveBeenCalledWith('e-1', 'accepted', 'following');
+    expect(root.querySelector('[data-testid="rsvp-standing"]')?.textContent).toContain('Für die Serie hast du zugesagt');
   });
 
   it('hides the answer buttons when the member is not invited', async () => {
