@@ -195,6 +195,8 @@ export interface EventSeries {
   detached: boolean;
   inviteAllMembers: boolean;
   upcoming: { eventId: string; startsAt: string; status: EventStatus }[];
+  /** Eigene Antwort für die ganze Serie; neue Termine übernehmen sie. */
+  myStandingRsvp?: 'accepted' | 'maybe' | 'declined' | null;
 }
 
 /** Vorschau (`POST /api/v1/events/recurrence-preview`). */
@@ -1005,7 +1007,7 @@ export interface MessageInfoRecipient {
 }
 
 /** Zu- oder Absage als Hinweiszeile im Event-Chat. */
-export type ChatNoteKind = 'rsvp_accepted' | 'rsvp_declined';
+export type ChatNoteKind = 'rsvp_accepted' | 'rsvp_declined' | 'rsvp_series_accepted' | 'rsvp_series_declined';
 
 /** Foto oder Video einer Chatnachricht; `url` ist der berechtigungsgeprüfte Abruf. */
 export interface ChatMedia {

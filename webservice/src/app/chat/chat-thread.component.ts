@@ -175,7 +175,7 @@ export const QUICK_REACTIONS = [DRINK_EMOJI, '👍', '❤️', '😂', '🎉'] a
             @if (message.kind) {
               <p class="chat-rsvp-note" [attr.data-kind]="message.kind" data-testid="chat-rsvp-note">
                 <span>
-                  <vereint-icon [name]="message.kind === 'rsvp_accepted' ? 'check' : 'close'" />
+                  <vereint-icon [name]="message.kind.endsWith('accepted') ? 'check' : 'close'" />
                   {{ noteText(message) }}
                   <time [attr.datetime]="message.createdAt">{{ formatTime(message.createdAt) }}</time>
                 </span>
@@ -576,11 +576,11 @@ export const QUICK_REACTIONS = [DRINK_EMOJI, '👍', '❤️', '😂', '🎉'] a
         font-weight: 600;
         text-align: center;
       }
-      .chat-rsvp-note[data-kind='rsvp_accepted'] > span {
+      .chat-rsvp-note[data-kind$='accepted'] > span {
         background-color: color-mix(in srgb, var(--color-success) 16%, var(--color-surface));
         color: var(--color-success);
       }
-      .chat-rsvp-note[data-kind='rsvp_declined'] > span {
+      .chat-rsvp-note[data-kind$='declined'] > span {
         background-color: color-mix(in srgb, var(--color-danger) 14%, var(--color-surface));
         color: var(--color-danger);
       }
@@ -1285,11 +1285,15 @@ export class ChatThreadComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   /** Zugänglicher Text zu den Haken einer eigenen Nachricht. */
-  /** „Anna hat zugesagt“ bzw. „Du hast abgesagt“, bei Serien mit Termin. */
+  /**
+   * „Anna hat zugesagt“ bzw. „Du hast abgesagt“, bei Serien mit Termin; nach
+   * einer Antwort für alle folgenden Termine „… ab Do, 7. Jan für alle Termine …“.
+   */
   protected noteText(message: ChatMessageDto): string {
-    const accepted = message.kind === 'rsvp_accepted';
+    const accepted = !!message.kind?.endsWith('accepted');
     const own = this.isOwn(message);
-    const key = `chat.rsvp.${own ? 'own' : 'other'}${accepted ? 'Accepted' : 'Declined'}${message.rsvpEventStartsAt ? 'For' : ''}`;
+    const scope = message.kind?.startsWith('rsvp_series') ? 'Following' : message.rsvpEventStartsAt ? 'For' : '';
+    const key = `chat.rsvp.${own ? 'own' : 'other'}${accepted ? 'Accepted' : 'Declined'}${scope}`;
     return translate(key, {
       name: message.senderName,
       // „Sa, 28. Nov“: kurz, damit die Zeile meist einzeilig bleibt.

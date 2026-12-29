@@ -163,6 +163,16 @@ describe('ChatThreadComponent', () => {
     expect(own[0].textContent).toContain('Du');
   });
 
+  it('shows one note for an answer to all following dates of a series', async () => {
+    api.messages.mockReturnValue(
+      of([chatMessage({ id: 'n-3', message: '', kind: 'rsvp_series_accepted', rsvpEventStartsAt: '2026-12-02T18:30:00Z' })]),
+    );
+    const fixture = await create(summary({ id: 'c-event', type: 'event', title: 'Stammtisch' }));
+    const note = root(fixture).querySelector<HTMLElement>('[data-testid="chat-rsvp-note"]')!;
+    expect(note.textContent).toContain('Anna Beispiel hat ab');
+    expect(note.textContent).toContain('für alle Termine zugesagt');
+  });
+
   it('shows answers as green and red notes and under later messages', async () => {
     api.messages.mockReturnValue(
       of([

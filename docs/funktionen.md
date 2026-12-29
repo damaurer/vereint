@@ -121,6 +121,17 @@ Thekenterminals.
   die aktuelle eigene Antwort und bietet nur noch die andere an; Push-
   Mitteilungen bekommen keine Zu-/Absage-Knöpfe mehr, wenn schon geantwortet
   wurde.
+- Bei Serien wählt man auf der Eventseite, ob die Antwort **nur für diesen
+  Termin** oder für **diesen und alle folgenden** gilt (Standard: nur dieser).
+  „Alle folgenden“ ersetzt die eigene Antwort auf jedem kommenden Termin der
+  Serie, auch über eine Teilung hinweg, und bleibt an der Serie stehen
+  (`event_series_rsvps`): Neu angelegte Termine übernehmen sie, die Einladung
+  dazu entfällt, die Erinnerung kommt wie sonst. Einzelne Termine lassen sich
+  danach einzeln ändern; eine solche Einzelantwort bleibt beim Nachlegen
+  erhalten. Im Serien-Chat steht ein Hinweis („… ab Do, 7. Jan für alle Termine
+  zugesagt“), in der Statistik eine Antwort. So übernommene Antworten zählen
+  nicht als Antwort, wenn wegfallende Serientermine gelöscht oder abgesagt
+  werden (`event_participants.rsvp_from_series`).
 - Jedes Event hat einen eigenen Chat für die Eingeladenen; alle Termine einer
   Serie teilen sich einen Chat.
 - Wiederkehrende Events (Serien, angelehnt an RFC 5545 `RRULE`): täglich,
@@ -130,7 +141,8 @@ Thekenterminals.
   Datum oder am n-ten Wochentag eines Monats. Ende nie, nach Anzahl oder am
   Datum. Einzelne Termine auslassen, zusätzliche Termine ergänzen oder nur
   eigene, unregelmäßige Termine wählen. Vorschau der nächsten Termine schon
-  beim Anlegen. Jeder Termin ist ein eigenes Event mit eigener Zu-/Absage,
+  beim Anlegen. Jeder Termin ist ein eigenes Event mit eigener Zu-/Absage
+  (auf Wunsch für alle folgenden auf einmal, siehe oben),
   eigener Erinnerung, eigener Statistik und eigenem Eintrag im Kalender. Der
   Chat gehört der ganzen Serie: Wer zu irgendeinem Termin eingeladen ist oder
   einen ausrichtet, schreibt dort mit, auch nachdem die Serie mit „dieser und

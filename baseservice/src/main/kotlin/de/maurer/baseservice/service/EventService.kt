@@ -15,6 +15,7 @@ import de.maurer.baseservice.error.Msg
 import de.maurer.baseservice.error.ResourceNotFoundException
 import de.maurer.baseservice.repository.EventParticipantRepository
 import de.maurer.baseservice.repository.EventRepository
+import de.maurer.baseservice.repository.EventSeriesRsvpRepository
 import de.maurer.baseservice.security.Permission
 import de.maurer.baseservice.security.UserPrincipal
 import de.maurer.baseservice.tenancy.StammtischAccess
@@ -44,7 +45,8 @@ class EventService(
     private val statisticsRecorder: StatisticsRecorder,
     private val chatRsvpNotes: ChatRsvpNotes,
     private val eventDeletionRules: EventDeletionRules,
-    private val ownerParticipation: EventOwnerParticipation
+    private val ownerParticipation: EventOwnerParticipation,
+    private val seriesRsvpRepository: EventSeriesRsvpRepository
 ) {
 
     fun createEvent(request: CreateEventRequest, principal: UserPrincipal): EventDto {
@@ -117,6 +119,7 @@ class EventService(
         if (status == previous) return toEventDto(event, caller, principal)
         participant.rsvp = status
         participant.rsvpAt = Instant.now()
+        participant.rsvpFromSeries = false
         eventParticipantRepository.save(participant)
         // Zu- und Absagen stehen im Event-Chat.
         chatRsvpNotes.rsvpChanged(event, caller, previous, status)
@@ -392,7 +395,10 @@ class EventService(
                     .filter { it.id != event.id && !it.startsAt.isBefore(now) && canViewEvent(caller, principal, it) }
                     .sortedBy { it.startsAt }
                     .take(UPCOMING_IN_DETAIL)
-                EventSeriesSupport.toDto(series, event, upcoming)
+                EventSeriesSupport.toDto(series, event, upcoming).copy(
+                    myStandingRsvp = seriesRsvpRepository.findBySeriesIdAndUserId(series.id, caller.id)
+                        .map { it.rsvp.name }.orElse(null)
+                )
             }
         )
     }

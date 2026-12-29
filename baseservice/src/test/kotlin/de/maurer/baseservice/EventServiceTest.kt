@@ -78,7 +78,8 @@ class EventServiceTest {
             mock(de.maurer.baseservice.service.StatisticsRecorder::class.java),
             mock(de.maurer.baseservice.service.ChatRsvpNotes::class.java),
             mock(de.maurer.baseservice.service.EventDeletionRules::class.java),
-            EventOwnerParticipation(eventParticipantRepository)
+            EventOwnerParticipation(eventParticipantRepository),
+            mock(de.maurer.baseservice.repository.EventSeriesRsvpRepository::class.java)
         )
         `when`(eventParticipantRepository.countByEventId(any(UUID::class.java) ?: eventId)).thenReturn(0L)
         `when`(userRoleRepository.findByIdUserId(any(UUID::class.java) ?: ownerId)).thenReturn(emptyList())
